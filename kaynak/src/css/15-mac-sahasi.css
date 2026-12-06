@@ -6,7 +6,7 @@
 .pitch.mp .slot{position:absolute;transform:translate(-50%,-50%);text-align:center}
 .pitch.mp .slot.full{display:flex;flex-direction:column;align-items:center}
 .mp-lbl{position:absolute;left:6px;font:800 12px var(--cond);letter-spacing:.6px;text-transform:uppercase;background:#0d0216cc;padding:2px 7px;border-radius:3px;z-index:3}
-.mp-lt{top:6px;max-width:36%;white-space:normal;line-height:1.1;overflow-wrap:anywhere}.mp-lb{bottom:6px;color:var(--gold)}
+.mp-lt{top:6px;max-width:40%;white-space:normal;line-height:1.1;overflow-wrap:normal;word-break:normal;hyphens:none}.mp-lt.mp-uzun{font-size:10px;letter-spacing:.2px}.mp-lt.mp-cokuzun{font-size:9px;letter-spacing:0}.mp-lb{bottom:6px;color:var(--gold)}
 .mp-edit .slot.full{cursor:grab}
 
 @media(max-width:900px){

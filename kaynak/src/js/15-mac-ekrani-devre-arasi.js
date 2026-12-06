@@ -93,7 +93,7 @@ function matchPitchHTML(M,T,o,ht){
     let prev=""; if (selP && sel && sel[0]==="b"){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
     return `<div class="slot full mp-m ${sel==="x:"+k?"selx":""} ${pen?"offp":""}" style="--x:${s.x};--y:${y}" ${act} ${ht?"":`onclick="kartMine(${k})" role="button"`} aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, dup:dupM, drop:pen>0, pre:subIn?"🔁 ":""})}${lrTag(rate(p,0))}${prev}</div>`; }).join("");
   MPL = {meP, oppP, T, o};
-  return `<div class="pitch mp ${ht?"mp-edit":""}"><div class="mp-lbl mp-lt" title="${esc(o.name)}">${kit(o.t.team)}${esc(shortName(o.name))}</div><div class="mp-lbl mp-lb">${esc(myName())}</div>${opp}${me}</div>`;
+  return `<div class="pitch mp ${ht?"mp-edit":""}"><div class="mp-lbl mp-lt ${(()=>{const w=Math.max(...String(shortName(o.name)).split(/\s+/).map(x=>x.length));return w>13?"mp-cokuzun":w>10?"mp-uzun":"";})()}" title="${esc(o.name)}">${kit(o.t.team)}${esc(shortName(o.name))}</div><div class="mp-lbl mp-lb">${esc(myName())}</div>${opp}${me}</div>`;
 }
 function onPitchHTML(M,T){
   return T.xi.map((s,k)=>{ const p=slotPlayer(M,T,k); if(!p) return `<div class="row" style="gap:6px;padding:2px 0;opacity:.6"><span class="pos ${LINE(s.pos)}">${LABEL[s.pos]}</span>— boş (oyundan çıktı)</div>`;

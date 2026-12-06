@@ -59,7 +59,8 @@ with sync_playwright() as p:
         n=pg.evaluate("()=>S.cur.players.length")
         ok(pg.locator(".dk").count()==n, tag+"aday listesi kart ızgarası")
         cols=pg.evaluate("()=>getComputedStyle(document.getElementById('dkgrid')).gridTemplateColumns.split(' ').length")
-        ok((cols==3) if w<=700 else (4<=cols<=6), tag+f"sütun sayısı uygun ({cols})")
+        exp = (3 if w<360 else 4) if (w<=700 and h>=540) else 3 if w<=700 else None  # telefonda sabit saha düzeninde 360px ve üstü 4 sütun
+        ok((cols==exp) if exp else (4<=cols<=6), tag+f"sütun sayısı uygun ({cols})")
         ok(pg.locator(".dk.open").count()<n, tag+"takım çekilince kartlar kapalı gelir")
         t0=time.time()
         for _ in range(40):

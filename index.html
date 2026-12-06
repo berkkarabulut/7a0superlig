@@ -1036,7 +1036,7 @@ body.kl-lock{overflow:hidden}
 
   .grid.draft #restartbox{order:-3}
   /* seçilen kart kutusu ve klavyeyle odaklanan kart sabit sahanın arkasında kalmasın */
-  .grid.draft #selcard,.grid.draft .dk{scroll-margin-top:calc(clamp(390px,46svh,440px) + 70px)}
+  .grid.draft #selcard,.grid.draft .dk,.grid.draft>div:first-child :is(button,a,input,select,[tabindex]){scroll-margin-top:calc(clamp(390px,46svh,440px) + 70px)}
   .grid.draft .dk-pb{display:none}
   /* yedek seçerken saha + kulübe birlikte çok yer tutar: orada saha üstte ama sabit değil */
   .grid.draft>.side:has(.bench){position:static;box-shadow:none}

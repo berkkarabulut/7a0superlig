@@ -7,6 +7,7 @@ GK: 01-temel.css, 02-tema-tv.css
 L: 01-temel.css, 02-tema-tv.css
 MF: 01-temel.css, 02-tema-tv.css
 W: 01-temel.css, 02-tema-tv.css
+am-q: 28-yeni-akis.css, 29-sabit-saha.css
 away: 01-temel.css, 02-tema-tv.css
 badge: 01-temel.css, 02-tema-tv.css
 bar: 01-temel.css, 02-tema-tv.css

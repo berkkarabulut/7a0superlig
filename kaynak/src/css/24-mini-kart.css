@@ -129,3 +129,12 @@ body.kl-lock{overflow:hidden}
 :where(a:not([class])){color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 .mk-bd{position:absolute;left:.35em;top:.25em;z-index:2;font-size:max(9px,1.9em);line-height:1}
 .pitch.mp .slot.full>.mk{align-self:stretch}
+/* ===== kimya çizgileri (kc-): kartların altında, dokunmayı engellemez ===== */
+.kc-svg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.kc-pill{position:absolute;left:5px;top:5px;z-index:3;pointer-events:none;background:#0d0216d9;color:#fff;border:1px solid #ffd23f99;border-radius:20px;padding:1px 8px 1px 6px;font:800 12px/1.5 var(--cond);letter-spacing:.2px;white-space:nowrap}
+.kc-pill span{opacity:.65;font-size:.85em}
+.kc-pill.kc-max{border-color:#ffd23f;color:#ffd23f}
+.kc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:6px 0 0;font:600 12px/1.3 var(--cond);color:var(--mut)}
+.kc-leg span{display:inline-flex;align-items:center;gap:5px}
+.kc-sw{display:inline-block;width:18px;height:0;border-top:3px solid #fff}
+.kc-sw-club{border-top:2px dashed #7fd4ff}.kc-sw-duo{border-top:3px solid #ffd23f}

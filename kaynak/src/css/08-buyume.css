@@ -29,3 +29,4 @@
 .quiz .qz-pitch{margin-top:14px;max-width:520px;margin-left:auto;margin-right:auto;aspect-ratio:4/5}
 .quiz .qz-pitch .qz-form{position:absolute;left:8px;bottom:8px;background:#0d0216d9;padding:2px 8px;border-radius:3px;font-weight:800;font-size:13px;z-index:2}
 .quiz .qz-pitch{--sw:clamp(42px,min(16cqw,12.5cqh),78px)}
+@media (prefers-reduced-motion:reduce){.golfx{animation:none;opacity:1}}

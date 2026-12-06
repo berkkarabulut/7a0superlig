@@ -1,0 +1,11 @@
+/* ===== kura animasyonu (kz-): torbadan top çekme, sadece görsel ===== */
+.kz{width:84px;height:54px;margin:0 auto 4px;position:relative}
+.kz-jar{position:absolute;left:6px;right:6px;bottom:0;height:46px;border:2px solid #c9a3e0aa;border-top-color:transparent;border-radius:6px 6px 24px 24px;background:#ffffff0d;overflow:hidden}
+.kz-b{position:absolute;bottom:2px;left:var(--l);width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 58%,#0007);animation:kzbob 1.5s ease-in-out infinite;animation-delay:var(--d)}
+.kz-name{min-height:24px;line-height:1.2;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.ball.kz-shake .kz{animation:kzshake .14s linear infinite}
+.ball.kz-shake .kz-b{animation-duration:.28s}
+.ball.kz-shake .kz-name{color:var(--txt)}
+@keyframes kzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes kzshake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-3deg)}75%{transform:translateX(3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.kz-b,.ball.kz-shake .kz,.ball.kz-shake .kz-b{animation:none}}

@@ -282,6 +282,7 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 .ball.rev{background:linear-gradient(90deg,#e30a1733,#0d0216);animation:pop .35s ease-out}
 .pot.big .ball{font-size:24px;min-height:64px}
 @keyframes pop{0%{transform:scale(.85);opacity:.3}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ball.rev{animation:none}}
 /* maç önü */
 .score.pre .vs{font-size:40px;padding:0 14px}
 .talks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
@@ -326,6 +327,7 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 @media(max-width:520px){.score.pre{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px}.score.pre>:nth-child(2){grid-column:1/-1;grid-row:2;order:3}.score.pre>:nth-child(1){grid-row:1}.score.pre>:nth-child(3){grid-row:1;grid-column:2}}
 .wz .chip.on,#htbox .chip.on{background:var(--gold);color:#1d1200;border-color:#fff;box-shadow:0 0 0 2px #ffffff40;font-weight:800}
 .wz .chip.on:before,#htbox .chip.on:before{content:"✓ "}
+@media (prefers-reduced-motion:reduce){.score .big.flash{animation:none}}
 .lp .slot.full{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .rv.rb.drop{background:#ff4d6d!important;color:#fff!important;box-shadow:0 0 0 2px #fff}
 .neg{color:#ff6b84}
@@ -372,6 +374,7 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 .quiz .qz-pitch{margin-top:14px;max-width:520px;margin-left:auto;margin-right:auto;aspect-ratio:4/5}
 .quiz .qz-pitch .qz-form{position:absolute;left:8px;bottom:8px;background:#0d0216d9;padding:2px 8px;border-radius:3px;font-weight:800;font-size:13px;z-index:2}
 .quiz .qz-pitch{--sw:clamp(42px,min(16cqw,12.5cqh),78px)}
+@media (prefers-reduced-motion:reduce){.golfx{animation:none;opacity:1}}
 
 /* ===== çıkış butonu ===== */
 .pathbar{display:flex;justify-content:flex-start;margin:0 0 12px}
@@ -864,6 +867,63 @@ body.kl-lock{overflow:hidden}
 :where(a:not([class])){color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 .mk-bd{position:absolute;left:.35em;top:.25em;z-index:2;font-size:max(9px,1.9em);line-height:1}
 .pitch.mp .slot.full>.mk{align-self:stretch}
+/* ===== kimya çizgileri (kc-): kartların altında, dokunmayı engellemez ===== */
+.kc-svg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.kc-pill{position:absolute;left:5px;top:5px;z-index:3;pointer-events:none;background:#0d0216d9;color:#fff;border:1px solid #ffd23f99;border-radius:20px;padding:1px 8px 1px 6px;font:800 12px/1.5 var(--cond);letter-spacing:.2px;white-space:nowrap}
+.kc-pill span{opacity:.65;font-size:.85em}
+.kc-pill.kc-max{border-color:#ffd23f;color:#ffd23f}
+.kc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:6px 0 0;font:600 12px/1.3 var(--cond);color:var(--mut)}
+.kc-leg span{display:inline-flex;align-items:center;gap:5px}
+.kc-sw{display:inline-block;width:18px;height:0;border-top:3px solid #fff}
+.kc-sw-club{border-top:2px dashed #7fd4ff}.kc-sw-duo{border-top:3px solid #ffd23f}
+/* ===== maçta karar anı (kr-) ===== */
+.kr{border:1px solid var(--gold);border-left-width:4px;margin:10px 0 4px;padding:12px;background:#170528}
+.kr-red{border-color:#ff4d6d}
+.kr-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kr-t{font:800 clamp(17px,4.6vw,20px)/1.15 var(--cond);text-transform:uppercase;letter-spacing:.3px}
+.kr-cd{flex:none;font:800 15px var(--cond);color:var(--gold);white-space:nowrap}
+.kr-bar{height:5px;border-radius:3px;background:#ffffff1f;margin:8px 0 8px;overflow:hidden}
+.kr-bar i{display:block;height:100%;width:100%;background:var(--gold)}
+.kr-s{margin:0 0 8px;font-size:14px}
+.kr-n{font-size:12.5px;margin:8px 0 0}
+.kr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kr-btns .kr-go{grid-column:1/-1}
+.kr-btns .btn{min-height:46px;padding:8px 10px;font-size:15px;width:auto}
+.kr-chips{gap:6px}
+.kr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.kr-p{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;text-align:left;text-transform:none;border-radius:8px}
+.kr-pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-p .pos{flex:none}.kr-p .neg{color:#ff8da1}
+@media(max-width:520px){.kr-list{grid-template-columns:1fr}}
+@media(max-width:380px){.kr-btns{grid-template-columns:1fr}.kr-btns .kr-go{grid-column:auto}}
+/* ===== gol anı (ga-): skor tabelası vurgusu + golcü mini kartı ===== */
+.ga-host{position:relative}
+.ga{position:absolute;left:50%;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:14px;background:#0d0216ee;border:2px solid var(--gold);box-shadow:0 8px 26px #000b;pointer-events:none;max-width:calc(100% - 16px);box-sizing:border-box;transform:translateX(-50%);animation:gain .22s ease-out,gaout .25s ease-in 1.05s forwards}
+.ga-op{border-color:#ffffff80}
+.ga-k{--sw:58px;width:58px;flex:none}
+.ga-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ga-t b{font:800 22px/1 var(--cond);letter-spacing:.06em;color:var(--gold)}
+.ga-op .ga-t b{color:#ffffffc0}
+.ga-n{font:800 18px/1.1 var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.ga-t small{font-size:12px;color:var(--mut);white-space:nowrap}
+.ga-hl-me{box-shadow:0 0 0 2px var(--gold),0 0 24px #ffd23f66;animation:gahl 1.2s ease-out}
+.ga-hl-op{box-shadow:0 0 0 2px #ffffff90,0 0 18px #ffffff30;animation:gahl 1.2s ease-out}
+@keyframes gain{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes gaout{to{opacity:0}}
+@keyframes gahl{0%{filter:brightness(1.6)}100%{filter:none}}
+@media(max-width:380px){.ga{gap:8px;padding:6px 10px 6px 8px}.ga-k{--sw:50px;width:50px}.ga-t b{font-size:19px}.ga-n{font-size:16px;max-width:130px}}
+@media (prefers-reduced-motion:reduce){.ga{animation:none}.ga-hl-me,.ga-hl-op{animation:none}}
+/* ===== kura animasyonu (kz-): torbadan top çekme, sadece görsel ===== */
+.kz{width:84px;height:54px;margin:0 auto 4px;position:relative}
+.kz-jar{position:absolute;left:6px;right:6px;bottom:0;height:46px;border:2px solid #c9a3e0aa;border-top-color:transparent;border-radius:6px 6px 24px 24px;background:#ffffff0d;overflow:hidden}
+.kz-b{position:absolute;bottom:2px;left:var(--l);width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 58%,#0007);animation:kzbob 1.5s ease-in-out infinite;animation-delay:var(--d)}
+.kz-name{min-height:24px;line-height:1.2;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.ball.kz-shake .kz{animation:kzshake .14s linear infinite}
+.ball.kz-shake .kz-b{animation-duration:.28s}
+.ball.kz-shake .kz-name{color:var(--txt)}
+@keyframes kzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes kzshake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-3deg)}75%{transform:translateX(3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.kz-b,.ball.kz-shake .kz,.ball.kz-shake .kz-b{animation:none}}
 /* ===== Paket A: ana menü (am-), kurulum satırı, yedek seçimi, terim baloncukları, sonuç ekranı ===== */
 .am-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* ana menü */
@@ -1798,6 +1858,57 @@ function renderReady(){
   if (fresh) toTop();
 }
 
+// ---------- kimya çizgileri: sahada kimya bağı olan oyuncular arasında ince çizgi ----------
+// SADECE gösterir: chemistry() ve chemOf() hesabına dokunmaz, onlarla aynı kurallara (aynı takım-sezon, aynı kulüp 3+, efsane ikili) bakar.
+// Karmaşa olmasın diye: aynı takım-sezon grubunda ve aynı kulüp grubunda tüm çiftler değil, en yakın komşuları bağlayan en kısa ağaç (n oyuncu -> n-1 çizgi) çizilir.
+// Aynı kulüp ağacı, zaten aynı takım-sezon çizgisiyle bağlı oyuncuları ikinci kez bağlamaz. Efsane ikili çizgisi her zaman çizilir.
+// items: [{p, x, y}] x ve y sahadaki slot yüzdeleridir (FORMATIONS ile aynı); saha 3:4 olduğundan uzaklık 3x, 4y ile ölçülür.
+function kcLinks(items){
+  const out = [], pl = (items||[]).filter(it=>it && it.p);
+  if (pl.length<2 || !pl[0].p.key) return out;   // teamPower ile aynı: anahtarsız modlarda kimya yok
+  const d = (a,b) => Math.hypot((a.x-b.x)*3, (a.y-b.y)*4);
+  const par = pl.map((_,i)=>i), find = i => par[i]===i ? i : (par[i]=find(par[i]));
+  const link = (i,j,kind) => { const a=find(i), b=find(j); if (a===b) return false; par[a]=b; out.push({a:pl[i],b:pl[j],kind}); return true; };
+  const tree = (idx, kind) => { const ed=[]; for (let u=0;u<idx.length;u++) for (let v=u+1;v<idx.length;v++) ed.push([d(pl[idx[u]],pl[idx[v]]), idx[u], idx[v]]);
+    ed.sort((p,q)=>p[0]-q[0] || p[1]-q[1] || p[2]-q[2]); for (const e of ed) link(e[1], e[2], kind); };
+  const group = f => { const g = {}; pl.forEach((it,i)=>{ const k=f(it.p); if (k!=null) (g[k]=g[k]||[]).push(i); }); return Object.values(g); };
+  group(p=>p.key).filter(g=>g.length>1).forEach(g=>tree(g,"key"));
+  group(p=>p.team).filter(g=>g.length>=3).forEach(g=>tree(g,"club"));
+  const at = {}; pl.forEach(it=>{ at[it.p.n] = it; });
+  for (const [a,b] of DUOS) if (at[a] && at[b]) out.push({a:at[a],b:at[b],kind:"duo"});
+  return out;
+}
+const KC_STYLE = { key:{c:"#fff",w:2.6,d:""}, club:{c:"#7fd4ff",w:2.2,d:"5 4"}, duo:{c:"#ffd23f",w:3,d:""} };
+// saha yüzdesi -> SVG koordinatı (slot CSS'i: left = 8% + x*.84%, top = y%)
+const kcX = x => 8 + x*.84;
+function kcTotal(items){ const pl=(items||[]).filter(it=>it&&it.p).map(it=>it.p); return pl.length && pl[0].key ? chemistry(pl).total : 0; }
+// sahanın İÇİNE konan katman: çizgiler (kartların altında, tıklamayı engellemez) + toplam kimya rozeti
+function kcLayer(items){
+  const pl = (items||[]).filter(it=>it&&it.p); if (!pl.length || !pl[0].p.key) return "";
+  const ln = kcLinks(pl), t = kcTotal(pl), tt = (t%1 ? t.toFixed(1) : String(t));
+  const seg = l => `x1="${kcX(l.a.x).toFixed(2)}" y1="${l.a.y}" x2="${kcX(l.b.x).toFixed(2)}" y2="${l.b.y}"`;
+  const svg = ln.length ? `<svg class="kc-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    ${ln.map(l=>`<line ${seg(l)} class="kc-sh" stroke="#000" stroke-opacity=".38" stroke-width="${KC_STYLE[l.kind].w+2.4}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}
+    ${ln.map(l=>`<line ${seg(l)} class="kc-l kc-${l.kind}" stroke="${KC_STYLE[l.kind].c}" stroke-width="${KC_STYLE[l.kind].w}" ${KC_STYLE[l.kind].d?`stroke-dasharray="${KC_STYLE[l.kind].d}"`:""} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}</svg>` : "";
+  return `${svg}<div class="kc-pill ${t>=5?"kc-max":""}" aria-hidden="true">⚗️ +${tt}<span>/5</span></div>`;
+}
+// sahanın ALTINA konan küçük açıklama: sadece sahada gerçekten çizilen bağ türleri
+function kcLegend(items){
+  const ln = kcLinks(items), has = k => ln.some(l=>l.kind===k); if (!ln.length) return "";
+  const sw = k => `<i class="kc-sw kc-sw-${k}"></i>`;
+  return `<div class="kc-leg">${has("key")?`<span>${sw("key")}Aynı takım-sezon</span>`:""}${has("club")?`<span>${sw("club")}Aynı kulüp</span>`:""}${has("duo")?`<span>${sw("duo")}Efsane ikili</span>`:""}</div>`;
+}
+// draft sahası ve hazır ekranı: pitchHTML (07-kadro-kurma.js) çıktısına katman eklenir
+const kcSlots = () => (S.slots||[]).filter(s=>s.p).map(s=>({p:{...s.p}, x:s.x, y:s.y}));
+if (typeof pitchHTML === "function" && !pitchHTML.kc){
+  const kcOrig = pitchHTML;
+  pitchHTML = function(){
+    const h = kcOrig.apply(this, arguments), it = kcSlots(), i = h.indexOf(">");
+    if (i<0 || !it.length) return h;
+    return h.slice(0,i+1) + kcLayer(it) + h.slice(i+1) + kcLegend(it);
+  };
+  pitchHTML.kc = true;
+}
 // ---------- simülasyon ----------
 function poisson(l){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=Math.random();}while(p>L); return k-1; }
 function scorer(pl){
@@ -2000,15 +2111,31 @@ function drawCeremony(title, note, items, doneTxt, onDone){
   let k=0, busy=false;
   const nm = t => esc(t.season.slice(2)+" "+t.team);
   const resHTML = r => Array.isArray(r) ? `${kit(r[0].team)}${nm(r[0])} <span class="mut">–</span> ${kit(r[1].team)}${nm(r[1])}` : `${kit(r.team)}${nm(r)}${coachOf(r)?`<div class="mut" style="font-size:12px;font-weight:500">TD: ${esc(coachOf(r))}</div>`:""}`;
+  // Hızlı mod: ANINDA hızı, hareket azaltma tercihi, Son 16 (çok top) ya da kurayı daha önce görmüş oyuncu.
+  // Sonuçlar (items[i].res) önceden belli: animasyon sadece görseldir, hiç rastgele sayı çekmez (kura/seed akışına dokunmaz).
+  const seen = (typeof store!=="undefined" && store.get) ? +store.get("kura_say", 0) || 0 : 0;
+  const reduced = (() => { try { return typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } })();
+  const quick = SPEEDS[S.speed]===0 || reduced || items.length>3 || seen>=1;
+  const withJar = items.length<=3;   // grup kurası: üç torba
+  if (withJar && typeof store!=="undefined" && store.set) store.set("kura_say", seen+1);
+  const jar = it => `<div class="kz" aria-hidden="true"><div class="kz-jar">${[0,1,2,3,4].map(j=>{ const t = it.pool[(j*3+1)%it.pool.length], c = t ? kitC(t.team) : ["#c9a3e0","#5a2a7a"]; return `<i class="kz-b" style="--c:${c[0]};--l:${6+j*13}px;--d:${-j*.27}s"></i>`; }).join("")}</div></div>`;
   $("play").innerHTML = `<div class="pathbar">${exitBtn("Turnuvan başlamadan bitecek, kurduğun kadro kaybolur.")}</div><div class="card kura"><h1>🎱 ${esc(title)}</h1><p class="mut">${esc(note)}</p>
-    <div class="pots">${items.map((it,i)=>`<div class="pot ${it.big?"big":""}"><div class="ph">${esc(it.label)}</div><div class="ball" id="ball${i}"><span class="q">?</span></div></div>`).join("")}</div>
+    <div class="pots">${items.map((it,i)=>`<div class="pot ${it.big?"big":""}"><div class="ph">${esc(it.label)}</div><div class="ball" id="ball${i}">${withJar?`${jar(it)}<div class="kz-name" id="kzn${i}">?</div>`:`<span class="q">?</span>`}</div></div>`).join("")}</div>
     <div class="row" style="margin-top:14px" id="kbtns"><button class="btn" id="kdraw">🎱 Top çek</button><button class="btn ghost" id="kskip">Kurayı atla</button></div></div>`;
+  let skipNow = false;
   const reveal = async (i, fast) => { const b=$("ball"+i), it=items[i]; b.classList.add("spin");
-    if (!fast){ for (let j=0;j<12;j++){ const t=rnd(it.pool); b.innerHTML=`<span class="roll">${kit(t.team)}${nm(t)}</span>`; await sleep(60+j*12); } }
+    if (!fast && !skipNow){
+      b.classList.add("kz-shake");   // torba sallanır, adlar akar: ilk seferde ~0,95 sn, hızlı modda ~0,35 sn
+      const n = quick ? 7 : 15, nmEl = $("kzn"+i);
+      for (let j=0;j<n && !skipNow;j++){ const t=it.pool[(i*5+j*7)%it.pool.length]; const h=`<span class="roll">${kit(t.team)}${nm(t)}</span>`; if (withJar && nmEl) nmEl.innerHTML=h; else b.innerHTML=h; await sleep(quick?50:62); }
+      b.classList.remove("kz-shake");
+    }
     b.classList.remove("spin"); b.classList.add("rev"); b.innerHTML = resHTML(it.res); };
   const done = () => { $("kbtns").innerHTML = `<button class="btn gold" id="kgo">${esc(doneTxt)} ▶</button>`; $("kgo").onclick = onDone; };
-  $("kdraw").onclick = async () => { if (busy) return; busy=true; await reveal(k++, false); busy=false; if (k>=items.length) done(); };
-  $("kskip").onclick = async () => { if (busy) return; busy=true; while (k<items.length) await reveal(k++, true); done(); };
+  const rest = async () => { while (k<items.length) await reveal(k++, true); done(); };
+  $("kdraw").onclick = async () => { if (busy || skipNow) return; busy=true; await reveal(k++, false); busy=false; if (skipNow) return rest(); if (k>=items.length) done(); };
+  // Atla: animasyon sürüyorsa hemen keser (sonuçlar zaten belli), kalan toplar anında açılır
+  $("kskip").onclick = async () => { skipNow = true; if (busy) return; busy = true; await rest(); busy = false; };
 }
 // ---------- maç önü: kadro + takım konuşması ----------
 function talkCtx(T,o){ const me=teamPower(lineup(T),T.style), d=(me.att+me.def)-(o.pw.att+o.pw.def); return d>3?"fav":d<-3?"dog":"even"; }
@@ -2130,10 +2257,11 @@ const pAt = id => { const T=S.T, [k,i]=id.split(":"); return k==="x" ? T.xi[+i]?
 function xiPitch(){
   const T=S.T, sel=T.sel, selP = sel ? pAt(sel) : null;
   const dup = dupSur(T.xi.map(s=>s.p));
-  return `<div class="pitch lp">${T.xi.map((s,k)=>{ const p=s.p, pen=penOf(p,s.pos), r=Math.round(effR(T,p,s.pos)), out=isOut(T,p.n), me=sel==="x:"+k;
+  const kc = T.xi.filter(s=>s.p && !isOut(T,s.p.n)).map(s=>({p:s.p, x:s.x, y:s.y}));   // kimya çizgileri: cezalı/sakat oyuncu sahada sayılmaz (lineup ile aynı)
+  return `<div class="pitch lp">${kcLayer(kc)}${T.xi.map((s,k)=>{ const p=s.p, pen=penOf(p,s.pos), r=Math.round(effR(T,p,s.pos)), out=isOut(T,p.n), me=sel==="x:"+k;
     let prev=""; if (selP && !me){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
     return `<div class="slot full ${me?"selx":""} ${out?"outx":""} ${p.r>=LEGEND?"leg":""}" style="--x:${s.x};--y:${s.y}" data-drag="x:${k}" data-drop="x:${k}" aria-label="${esc(p.n)}, ${showR(r)}, ${LABEL[s.pos]}">
-      ${miniKart(p, {r, dup, drop:pen>0, pre:out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""})}${mkPos(LABEL[s.pos], pen?`<b class="neg">−${pen}</b>`:"")}${prev}</div>`; }).join("")}</div>`;
+      ${miniKart(p, {r, dup, drop:pen>0, pre:out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""})}${mkPos(LABEL[s.pos], pen?`<b class="neg">−${pen}</b>`:"")}${prev}</div>`; }).join("")}</div>${kcLegend(kc)}`;
 }
 // seçili oyuncu (sahadan ya da yedekten) için alttan kart şeridi
 function preStripHTML(){
@@ -2194,9 +2322,9 @@ function choosePens(avail){
 }
 // ---------- maç ----------
 const MENTS = { "Aynen devam":{att:0,def:0}, "Hücuma geç":{att:2,def:-2}, "Skoru koru":{att:-2,def:2} };
-function halfTime(M, a, b){
+function halfTime(M, a, b, st0){
   return new Promise(res => {
-    const T=S.T; let style=T.style, ment="Aynen devam", sel=null, msg=null, hstep=0;
+    const T=S.T; let style=st0||T.style, ment="Aynen devam", sel=null, msg=null, hstep=0;
     const cur = k => slotPlayer(M,T,k);
     const benchAv = () => { const used=new Set(M.pl[0].map(p=>p.n)); return T.bench.map((p,i)=>({p,i})).filter(x=>!isOut(T,x.p.n)&&!used.has(x.p.n)); };
     const doSub = (k, bi) => { const outP=cur(k), bp=T.bench[bi], pos=T.xi[k].pos; if(!outP||!bp) return;
@@ -2341,7 +2469,7 @@ async function runMatchInner(rid){
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
   const anim = async (m0,m1) => { for (let m=m0;m<=m1;m++){
     while (ei<M.ev.length && M.ev[ei].m<=m){
-      const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); }
+      const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
       if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?` · 🟥 Rakip ${11-rr[1]} kişi`:""); }
@@ -2351,13 +2479,31 @@ async function runMatchInner(rid){
     if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m/len*100)+"%";
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
       await nap(ms); } } };
+  // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)
+  let kararN = 0, curStyle = T.style;
+  const playHalf = async (m0, m1, half) => {
+    if (!ms || !kararAcik()){ M.run(m0,m1); await anim(m0,m1); return; }
+    for (let m=m0; m<=m1; m++){
+      const e0 = M.ev.length, a0 = a, b0 = b;
+      M.run(m,m); await anim(m,m);
+      if (kararN>=KARAR_MAX || !kararUygunDk(half,m)) continue;
+      const why = kararSebep(M.ev.slice(e0), a0, b0); if (!why) continue;
+      kararN++;
+      const left = 11 - redsTxt()[0];
+      const r = await kararAni(M, T, o, {m, kind:why.kind, who:why.who, a, b, left, style:curStyle}); if (S.runId!==rid) throw "iptal";
+      $("after").innerHTML = "";
+      if (r.how==="sure") add(`<li class="penh"><span>⏱️ Süre doldu, maç devam ediyor</span></li>`);
+      if (r.style!==curStyle){ curStyle = r.style; add(`<li class="penh"><span>📋 Tarz değişti: ${STYLES[curStyle].e} ${esc(curStyle)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[curStyle].e} ${curStyle}`; }
+      { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
+    }
+  };
   add(`<li class="penh"><span>🟢 Hakem ${esc(T.ref)} başlama düdüğünü çaldı</span></li>`); sfx("start");
   if (missing) $("rc").innerHTML = `Senin takım ${11-missing} kişi`;
-  M.run(1,45); await anim(1,45);
+  await playHalf(1,45,1);
   $("clk").textContent="Devre arası"; sfx("half"); add(`<li class="penh"><span>⏸️ ${esc(T.ref)} ilk yarıyı bitirdi: ${a}-${b}</span></li>`);
-  if (ms){ const h = await halfTime(M,a,b); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
+  if (ms){ const h = await halfTime(M,a,b,curStyle); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
   { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
-  M.run(46,90); await anim(46,90);
+  await playHalf(46,90,2);
   let et=false;
   if (isKo && M.g[0]===M.g[1]){ et=true; len=120; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
   const r = M.result(et);
@@ -2425,6 +2571,93 @@ function miniScore(){
     new IntersectionObserver(es => { for (const e of es) mini.classList.toggle("on", !e.isIntersecting); }).observe(box);
     sync();
   } catch(e){}
+}
+// ---------- maçta karar anları ----------
+// Maç iki durumda kısa duraklar: bizim takım GERİYE DÜŞÜNCE (berabere ya da öndeyken yedik, şimdi gerideyiz) ve bizim takıma KIRMIZI KART çıkınca.
+// Oyuncu 3 şey yapabilir: tarz değiştir, oyuncu değiştir (kalan hak, devre arasıyla aynı mantık), devam et. Dokunmazsa KARAR_SN saniye sonra kendiliğinden devam edilir.
+// Kurallar: maç başına en fazla KARAR_MAX karar anı; ANINDA hızında ve TikTok yayın modunda karar anı yok; ilk yarıda 42', ikinci yarıda 85' sonrası yok (uzatmada yok).
+// RASTGELELİK: bu dosya hiç rastgele sayı çekmez ve motorun (zarliMac) zarına dokunmaz. Karar anı sadece M.run(m0,m1) çağrılarının dakika dakika bölünmesini sağlar,
+// bu da run(1,45) ile birebir aynı diziyi üretir. "Devam et" seçilirse maç karar anı olmasaydı nasıl gidecekse aynen öyle gider (test/karar-ani.js bunu kanıtlar).
+let KARAR_SN = 9, KARAR_MAX = 2;
+// yeni olaylardan karar sebebi: "red" (bizim takıma kırmızı) | "geri" (geriye düştük) | null. a0,b0: o dakikadan önceki skor.
+function kararSebep(evs, a0, b0){
+  let a = a0, b = b0, geri = false, red = null;
+  for (const e of evs){
+    if (e.type==="goal"){ if (e.side===0) a++; else { const was = a>=b; b++; if (was && a<b) geri = true; } }
+    else if (e.type==="red" && e.side===0 && !red) red = e.p;
+  }
+  return red ? {kind:"red", who:red} : geri ? {kind:"geri"} : null;
+}
+// o dakikada karar anına izin var mı? half: 1 ya da 2
+const kararUygunDk = (half, m) => half===1 ? m<=42 : (m>=46 && m<=85);
+const kararAcik = () => !(typeof stIsOn==="function" && stIsOn());
+
+// k: {m, kind, who, a, b, style}. Dönüş: {style, how:"devam"|"sure"|"iptal"}; tarz değişikliği burada uygulanır, oyuncu değişikliği anında yapılır.
+function kararAni(M, T, o, k){
+  return new Promise(res => {
+    const rid = S.runId, cur = i => slotPlayer(M,T,i), os = o.pw.style;
+    let style = k.style, panel = "ana", outK = null, msg = null, touched = false, done = false, t0 = Date.now();
+    const benchAv = () => { const used = new Set(M.pl[0].map(p=>p.n)); return T.bench.map((p,i)=>({p,i})).filter(x=>!isOut(T,x.p.n) && !used.has(x.p.n)); };
+    const finish = how => { if (done) return; done = true; delete window.__kr;
+      if (how!=="iptal" && style!==k.style) M.setTactic(style);
+      res({style, how}); };
+    const doSub = bi => { const outP = cur(outK), bp = T.bench[bi], pos = T.xi[outK].pos; outK = null; panel = "ana"; if (!outP || !bp) return;
+      if (M.subsLeft()<=0){ msg = ["bad","Değişiklik hakkın bitti"]; return; }
+      const inP = {...bp, r:Math.round(effR(T,bp,pos)), pos:LINE(pos), role:pos}, pen = penOf(bp,pos);
+      if (M.sub(outP, inP, k.m)) msg = [pen?"bad":"good", `🔁 ${esc(short(outP.n))} çıktı, ${esc(short(bp.n))} girdi${pen?` (mevki dışı, −${pen})`:""}`]; };
+    const cd = () => { const el = $("krcd"); if (!el) return; if (touched){ el.innerHTML = `<span>⏸️</span> <span>Süre durdu</span>`; const br = $("krbar"); if (br && br.parentElement) br.parentElement.style.visibility = "hidden"; return; }
+      const left = Math.max(0, KARAR_SN*1000 - (Date.now()-t0)); const s = $("krsec"), bar = $("krbar");
+      if (s) s.textContent = Math.ceil(left/1000); if (bar) bar.style.width = (left/(KARAR_SN*1000)*100)+"%"; };
+    const draw = () => {
+      const el = $("after"); if (!el) return;
+      const left = M.subsLeft(), bl = benchAv(), canSub = left>0 && bl.length>0;
+      const title = k.kind==="red"
+        ? `<span>🟥</span> <span>${k.m}'</span> <span>·</span> <span>Kırmızı kart</span>`
+        : `<span>⏸️</span> <span>${k.m}'</span> <span>·</span> <span>Geriye düştün</span> <span>(${k.a}-${k.b})</span>`;
+      const sub = k.kind==="red" ? `<span>${esc(short(k.who.n))}</span> <span>oyundan atıldı</span> <span>·</span> <span>${k.left} kişi kaldın</span>` : `<span>Ne yapalım?</span>`;
+      let body = "";
+      if (panel==="ana"){
+        body = `<div class="kr-btns"><button class="btn ghost kr-b" onclick="window.__kr.p('tac')">📋 Taktik değiştir</button>
+          <button class="btn ghost kr-b" onclick="window.__kr.p('out')" ${canSub?"":"disabled"}>🔁 Oyuncu değiştir</button>
+          <button class="btn gold kr-go" onclick="window.__kr.go()">▶ Devam et</button></div>
+          ${left<=0?`<div class="mut kr-n">Değişiklik hakkın bitti</div>`:!bl.length?`<div class="mut kr-n">Kulübede girebilecek oyuncu kalmadı.</div>`:`<div class="mut kr-n"><span>${left} hakkın kaldı</span></div>`}`;
+      } else if (panel==="tac"){
+        body = `<div class="ph">Oyun tarzı</div><div class="row kr-chips">${Object.keys(STYLES).map(s=>`<button class="chip ${s===style?"on":""}" onclick="window.__kr.s('${s}')">${STYLES[s].e} ${s}${ctrOf(s,os)>0?" ✓":ctrOf(os,s)>0?" ⚠":""}</button>`).join("")}</div>
+          <p class="mut kr-n">${STYLES[style].e} <b style="color:var(--txt)">${esc(style)}:</b> ${esc(STYLES[style].d)}. ${ctrOf(style,os)>0?`<span style="color:var(--win)">✓ Rakibe karşı avantajlı.</span>`:ctrOf(os,style)>0?`<span style="color:var(--loss)">⚠ Rakibin tarzı buna karşı avantajlı.</span>`:""}</p>
+          <div class="kr-btns"><button class="btn ghost kr-b" onclick="window.__kr.p('ana')">← Geri</button><button class="btn gold kr-go" onclick="window.__kr.go()">▶ Devam et</button></div>`;
+      } else if (panel==="out"){
+        body = `<div class="ph">Kimi çıkaralım?</div><div class="kr-list">${T.xi.map((s,i)=>{ const p = cur(i); if (!p) return ""; const pen = penOf(p,s.pos);
+          return `<button class="chip kr-p" onclick="window.__kr.o(${i})"><span class="pos ${LINE(s.pos)}">${LABEL[s.pos]}</span><span class="kr-pn">${esc(p.n)}</span><span class="rv ${tier(p.r)} ${pen?"drop":""}">${showR(p.r)}</span></button>`; }).join("")}</div>
+          <div class="kr-btns"><button class="btn ghost kr-b" onclick="window.__kr.p('ana')">← Geri</button></div>`;
+      } else {
+        const pos = T.xi[outK].pos, op = cur(outK);
+        body = `<div class="ph">Kim girsin? <span class="mut" style="text-transform:none">· ${esc(short(op.n))} <span>çıkıyor</span></span></div><div class="kr-list">${bl.map(({p,i})=>{ const pen = penOf(p,pos), r = Math.round(effR(T,p,pos));
+          return `<button class="chip kr-p" onclick="window.__kr.i(${i})"><span class="pos ${p.p[0]}">${roles(p).map(x=>LABEL[x]).join("/")}</span><span class="kr-pn">${esc(p.n)}</span><span class="rv ${tier(r)} ${pen?"drop":""}">${showR(r)}</span>${pen?`<small class="neg">−${pen}</small>`:""}</button>`; }).join("")}</div>
+          <div class="kr-btns"><button class="btn ghost kr-b" onclick="window.__kr.p('out')">← Geri</button></div>`;
+      }
+      el.innerHTML = `<div class="card kr kr-${k.kind}" id="krbox" role="group" aria-live="polite" onpointerdown="window.__kr&&window.__kr.t()" onkeydown="window.__kr&&window.__kr.t()">
+        <div class="kr-h"><b class="kr-t">${title}</b><span class="kr-cd" id="krcd"><span id="krsec">${KARAR_SN}</span> <span>sn</span></span></div>
+        <div class="kr-bar"><i id="krbar"></i></div>
+        <p class="kr-s">${sub}</p>
+        ${msg?`<div class="tacnote ${msg[0]}" style="margin:6px 0">${msg[1]}</div>`:""}
+        ${body}</div>`;
+      msg = null; cd();
+    };
+    window.__kr = {
+      t: () => { if (!touched){ touched = true; cd(); } },
+      p: x => { touched = true; panel = x; outK = x==="ana" ? null : outK; draw(); },
+      s: x => { touched = true; style = x; draw(); },
+      o: i => { touched = true; outK = i; panel = "in"; draw(); },
+      i: bi => { touched = true; doSub(bi); draw(); },
+      go: () => finish("devam")
+    };
+    const tick = () => { if (done) return; if (S.runId!==rid) return finish("iptal");
+      if (!touched){ if (Date.now()-t0 >= KARAR_SN*1000) return finish("sure"); cd(); }
+      setTimeout(tick, 100); };
+    try { document.querySelectorAll(".ga").forEach(x=>x.remove()); } catch(e){}   // gol kartı karar kutusunun üstünde kalmasın
+    draw(); setTimeout(tick, 100);
+    try { sfx("start"); $("krbox").scrollIntoView({block:"nearest",behavior:"smooth"}); } catch(e){}
+  });
 }
 function simMatch(a,b){
   const r=simGoals(a.pw,b.pw,a.pl,b.pl); let pen=null, et=false;
@@ -3307,6 +3540,25 @@ function goalFx(mine){
   box.style.position="relative"; box.appendChild(d); setTimeout(()=>d.remove(), 1500);
 }
 function paintSoundBtn(){ /* ses ayarı sadece ⚙️ Ayarlar menüsünde */ }
+// ---------- gol anı: skor tabelası vurgusu + golcü mini kartı (yaklaşık 1,3 sn) ----------
+// Maç ekranında gol olunca (15-mac-ekrani-devre-arasi.js, goalFx'in yanında) çağrılır. ANINDA hızında ve DOM yokken hiçbir şey yapmaz.
+// Mevcut gol sesi (sfx("goal")) ve "GOL!" yazısı (goalFx) aynen çalışır; bu sadece üstüne görsel bir an ekler. Rastgele sayı çekmez.
+const GOL_ANI_MS = 1300;
+function golAni(e, o){
+  try {
+    if (typeof document==="undefined" || typeof document.querySelector!=="function" || typeof document.createElement!=="function") return;
+    if (!e || !e.p || !SPEEDS[S.speed]) return;
+    const sc = document.querySelector("#play .score"), host = sc && sc.parentElement; if (!sc || !host) return;
+    const mine = e.side===0, c = mine ? undefined : kitC(o.t.team);
+    host.querySelectorAll(".ga").forEach(x=>x.remove());
+    const d = document.createElement("div"); d.className = "ga "+(mine?"ga-me":"ga-op"); d.setAttribute("aria-hidden","true");
+    d.innerHTML = `<div class="ga-k">${miniKart(e.p, {r:e.p.r, c})}</div><div class="ga-t"><b>${mine?"GOL!":"GOL…"}</b><span class="ga-n">${esc(short(e.p.n))}</span><small>${e.m>90?"U"+e.m:e.m}'${e.pen?" · ⚽":""}</small>${e.a?`<small class="ga-a"><span>Asist:</span> <span>${esc(short(e.a.n))}</span></small>`:""}</div>`;
+    host.classList.add("ga-host"); host.appendChild(d);
+    d.style.top = (sc.offsetTop + sc.offsetHeight + 6) + "px";   // host konumlandıktan sonra ölç (offsetTop host'a göre olsun)
+    sc.classList.remove("ga-hl-me","ga-hl-op"); void sc.offsetWidth; sc.classList.add(mine?"ga-hl-me":"ga-hl-op");
+    setTimeout(() => { d.remove(); sc.classList.remove("ga-hl-me","ga-hl-op"); }, GOL_ANI_MS);
+  } catch(err){}
+}
 // ---------- her ekranda: ← Geri (bir önceki ekran) ve ⌂ Ana sayfa ----------
 // Sayfa çizen her fonksiyon navPush ile kendini geçmişe yazar; aynı sayfanın yeniden çizimi kaydı tekrarlamaz, sadece günceller.
 const NAV = [];
@@ -3524,6 +3776,8 @@ DICT_ROWS.push(["⚔️ Güncel derbi simülasyonu","⚔️ Current derby simula
 DICT_ROWS.push(["🎮 Kendi 11'ini kur","🎮 Build your own XI","🎮 Crea tu propio once"],["Kendi 11'ini kur","Build your own XI","Crea tu propio once"],["Bu sezonun Süper Lig takımlarından takım çek, oyuncularını seç, 11'ini kur ve yine güncel takımlara karşı oyna. Sonuç sıralamaya yazılmaz.","Draw this season's Süper Lig teams, pick their players, build your XI and play the current teams. The result isn't ranked.","Saca equipos de la Süper Lig de esta temporada, elige sus jugadores, arma tu once y juega contra los equipos actuales. El resultado no entra en la clasificación."],["🏟️ Güncel bir takımla gir","🏟️ Enter with a current team","🏟️ Entra con un equipo actual"],["Güncel bir takımla gir","Enter with a current team","Entra con un equipo actual"],["Takımlar ve güçleri","Teams and their strength","Equipos y su fuerza"],[" · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz."," · You draw this season's Süper Lig teams and play against them too. Results in this mode aren't ranked."," · En el sorteo salen equipos de la Süper Lig de esta temporada y también son tus rivales. Los resultados de este modo no se clasifican."],["Kapat","Close","Cerrar"],["Güçlüler","Strongest","Los fuertes"],["Orta sıra","Mid-table","Zona media"],["Diğerleri","The rest","El resto"]);
 DICT_ROWS.push(["← Süper Lig turnuvası","← Süper Lig tournament","← Torneo Süper Lig"]);
 DICT_ROWS.push(["BAŞLA","START","EMPEZAR"],["Sınırsız oyna","Play unlimited","Juega sin límite"],["Diğer modlar","Other modes","Otros modos"],["Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.","Draw a player from every season, build your legendary XI, win 7 out of 7 matches.","Saca un jugador de cada temporada, arma tu once legendario y gana 7 de 7 partidos."],["❓ Nasıl oynanır?","❓ How to play?","❓ ¿Cómo se juega?"],["11'ini kur → 7 maçlık turnuva (grup + eleme). Hedef 7'de 7.","Build your XI → 7-match tournament (group + knockout). Goal: 7 out of 7.","Arma tu once → torneo de 7 partidos (grupo + eliminatorias). Objetivo: 7 de 7."],["Bilmiyorsan olduğu gibi bırak: 4-3-3 · Dengeli iyi bir başlangıç.","Not sure? Leave it as is: 4-3-3 · Balanced is a good start.","¿No sabes? Déjalo como está: 4-3-3 · Equilibrado es un buen comienzo."],["11'in tamam! 🎉","Your 11 is complete! 🎉","¡Tu once está completo! 🎉"],["Yedek kulübesi kırmızı kart ya da sakatlıkta oyuna girer. İstersen kendin seç, istersen biz dolduralım.","Subs come on after a red card or an injury. Pick them yourself or let us fill them in.","Los suplentes entran tras una roja o una lesión. Elígelos tú o los rellenamos nosotros."],["Yedekleri seç (7 oyuncu)","Pick subs (7 players)","Elegir suplentes (7 jugadores)"],["1 kaleci, 2 defans, 2 orta saha, 2 forvet","1 keeper, 2 defenders, 2 midfielders, 2 forwards","1 portero, 2 defensas, 2 centrocampistas, 2 delanteros"],["Yedekleri otomatik doldur","Fill subs automatically","Rellenar suplentes automáticamente"],["Her mevkiye en iyi uygun oyuncu gelir","The best fitting player for every position","El mejor jugador disponible para cada posición"],["Yedeksiz devam et","Continue without subs","Continuar sin suplentes"],["Yedeksiz oynarsan kırmızı kart ya da sakatlıkta 10 kişi kalırsın.","Without subs you play with 10 after a red card or an injury.","Sin suplentes juegas con 10 tras una roja o una lesión."],["Yedekler otomatik dolduruldu. İstediğini aşağıdan değiştirebilirsin.","Subs filled automatically. You can change any of them below.","Suplentes rellenados automáticamente. Puedes cambiar los que quieras abajo."],["Özet","Summary","Resumen"],["Saha","Pitch","Campo"],["Tablo","Table","Tabla"]);
+DICT_ROWS.push(["Aynı takım-sezon","Same team-season","Mismo equipo y temporada"],["Aynı kulüp","Same club","Mismo club"],["Efsane ikili","Legendary duo","Dúo legendario"]);   // kimya çizgisi açıklaması
+DICT_ROWS.push(["Geriye düştün","You've fallen behind","Vas perdiendo"],["Kırmızı kart","Red card","Tarjeta roja"],["oyundan atıldı","sent off","expulsado"],["Ne yapalım?","What do we do?","¿Qué hacemos?"],["sn","s","s"],["Süre durdu","Timer paused","Tiempo detenido"],["📋 Taktik değiştir","📋 Change tactics","📋 Cambiar táctica"],["🔁 Oyuncu değiştir","🔁 Substitute","🔁 Cambiar jugador"],["Kimi çıkaralım?","Who comes off?","¿Quién sale?"],["Kim girsin?","Who comes on?","¿Quién entra?"],["çıkıyor","coming off","sale"],["⏱️ Süre doldu, maç devam ediyor","⏱️ Time's up, play resumes","⏱️ Se acabó el tiempo, el partido sigue"],["Asist:","Assist:","Asistencia:"],["Değişiklik hakkın bitti","No substitutions left","No te quedan cambios"],["Kulübede girebilecek oyuncu kalmadı.","No one left on the bench who can come on.","No queda nadie en el banquillo que pueda entrar."]);   // karar anı, gol anı
 DICT_ROWS.push(["📊 Turnuva istatistikleri","📊 Tournament stats","📊 Estadísticas del torneo"],["Maç","Matches","Partidos"],["G-B-M","W-D-L","G-E-P"],["Atılan-Yenilen","For-Against","A favor-En contra"],["Şut / isabet","Shots / on target","Tiros / a puerta"],["Topa sahip olma","Possession","Posesión"],["Gol yemeden","Clean sheets","Porterías a cero"],["Sarı / kırmızı","Yellow / red","Amarillas / rojas"],["Maç başı gol","Goals per match","Goles por partido"],["Turnuvanın yıldızı:","Player of the tournament:","Jugador del torneo:"],["⚽ Gol krallığı","⚽ Top scorers","⚽ Goleadores"],["🅰️ Asist","🅰️ Assists","🅰️ Asistencias"],["🎯 Rakiplerin golcüleri","🎯 Opponents' scorers","🎯 Goleadores rivales"],["Kalende gol yok 🧤","No goals conceded 🧤","Portería a cero 🧤"],["Oyuncular","Players","Jugadores"],["Maç maç","Match by match","Partido a partido"],["Oyuncu","Player","Jugador"],["Rakip","Opponent","Rival"],["Skor","Score","Marcador"],["Şut","Shots","Tiros"],["İsabet","On target","A puerta"],["Topa sahip","Possession","Posesión"],["Yok","None","Ninguno"]);
 DICT_ROWS.push(["Efsaneler Draft'ı","Legends Draft","Draft de leyendas"],["1980'den 2026'ya her sezonun ilk 3'ünden takım çek, her takımdan bir oyuncu al, efsane 11'ini kur. Sınırsız oyna.","Draw teams from every season's top 3 from 1980 to 2026, take one player from each and build your legendary XI. Play as much as you like.","Saca equipos del top 3 de cada temporada de 1980 a 2026, toma un jugador de cada uno y arma tu once legendario. Juega sin límite."],["⭐ Efsaneler ","⭐ Legends ","⭐ Leyendas "],["· 1980–2026","· 1980–2026","· 1980–2026"],["Süper Lig tarihinin her sezonundan ilk 3 takım ve oyuncuları.","The top 3 teams and their players from every season in Süper Lig history.","Los 3 primeros equipos y sus jugadores de cada temporada de la historia de la Süper Lig."],["🔥 Bu sezon ","🔥 This season ","🔥 Esta temporada "],["Draft","Draft","Draft"],["Efsaneler Draft'ı tabloda","Legends Draft table:","Tabla Draft de leyendas:"]);
 DICT_ROWS.push(["⚡ Tek maç","⚡ Single match","⚡ Partido único"],["Tarihin ya da bu sezonun herhangi iki takımı, tek maç.","Any two teams from history or this season, one match.","Dos equipos cualesquiera de la historia o de esta temporada, un partido."],["Santra","Kick-off","Saque inicial"],["⚽ Santra","⚽ Kick-off","⚽ Saque inicial"],["İstediğin takımla istediğin takıma karşı tek maç oyna. 2000 Galatasaray mı, 2026-27 Fenerbahçe mi? Sen seç, maçı sen yönet.","Play a single match with any team against any team. 2000 Galatasaray or 2026-27 Fenerbahçe? You pick, you manage.","Juega un partido con cualquier equipo contra cualquier equipo. ¿Galatasaray 2000 o Fenerbahçe 2026-27? Tú eliges, tú diriges."],["İstediğin takımla istediğin takıma karşı tek maç. Kendi takımının dizilişini ve ilk 11'ini ayarlarsın, maç öncesi konuşmanı yaparsın, devre arasında taktik ve değişiklik yaparsın.","A single match, any team against any team. Set your formation and XI, give your team talk, change tactics and make subs at half-time.","Un partido, cualquier equipo contra cualquiera. Elige formación y once, da la charla previa y cambia táctica y jugadores en el descanso."],["Senin takımın","Your team","Tu equipo"],["Rakip","Opponent","Rival"],["Berabere biterse uzatma ve penaltı","Extra time and penalties if level","Prórroga y penaltis si hay empate"],["· kapalıysa beraberlik geçerli","· if off, a draw stands","· si está apagado, vale el empate"],["Kadroyu ayarla ▶","Set up your squad ▶","Prepara la plantilla ▶"],["⚽ Santra: maçı başlat","⚽ Kick off","⚽ Empezar el partido"],["Takımları değiştir","Change teams","Cambiar equipos"],["⚽ Santra · tek maç","⚽ Kick-off · single match","⚽ Saque inicial · partido único"],["🏆 Kazandın!","🏆 You won!","🏆 ¡Ganaste!"],["😔 Kaybettin.","😔 You lost.","😔 Perdiste."],["🤝 Berabere.","🤝 Draw.","🤝 Empate."],["🔁 Rövanş","🔁 Rematch","🔁 Revancha"],["Kadroyu değiştir","Change squad","Cambiar plantilla"],["⚽ Yeni maç","⚽ New match","⚽ Nuevo partido"]);
@@ -3646,6 +3900,7 @@ const RX = [
  [/^Tarzın rakibe karşı avantajlı \((.+) > (.+)\)$/, m => (LI===0?"Your style has the edge":"Tu estilo tiene ventaja")+` (${tcore(m[1])} > ${tcore(m[2])})`],
  [/^11'im: (.+)$/, m => (LI===0?"My XI: ":"Mi once: ")+m[1]],
 ];
+RX.push([/^(\d+) kişi kaldın$/, m => LI===0?`you're down to ${m[1]} men`:`te quedas con ${m[1]}`], [/^Tarz değişti: (.+)$/, m => (LI===0?"Style changed: ":"Estilo cambiado: ")+tcore(m[1])]);
 // "kenar" sembollerini ayırıp çekirdeği çevir
 const EDGE = /^([🧪⚙🔊🔇🌐⚗\s ·•✕↺▶✓⚠✅❌⚽🔁🟥🟨🚑📋🎲🧠⚔️🔥📒🗓️🎮👑🏅📸📤⬇️🧘🤝☝️🎯⚡🏹🪽🚀🚌⚖️🌙🟩📺🎱🥅🗣️🏁🟢⏸️⏱️💔🚩➕📲️‍]*)([\s\S]*?)([\s ▶✓⚠…️]*)$/u;
 function tcore(s){

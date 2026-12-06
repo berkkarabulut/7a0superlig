@@ -1,0 +1,20 @@
+/* ===== maçta karar anı (kr-) ===== */
+.kr{border:1px solid var(--gold);border-left-width:4px;margin:10px 0 4px;padding:12px;background:#170528}
+.kr-red{border-color:#ff4d6d}
+.kr-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kr-t{font:800 clamp(17px,4.6vw,20px)/1.15 var(--cond);text-transform:uppercase;letter-spacing:.3px}
+.kr-cd{flex:none;font:800 15px var(--cond);color:var(--gold);white-space:nowrap}
+.kr-bar{height:5px;border-radius:3px;background:#ffffff1f;margin:8px 0 8px;overflow:hidden}
+.kr-bar i{display:block;height:100%;width:100%;background:var(--gold)}
+.kr-s{margin:0 0 8px;font-size:14px}
+.kr-n{font-size:12.5px;margin:8px 0 0}
+.kr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kr-btns .kr-go{grid-column:1/-1}
+.kr-btns .btn{min-height:46px;padding:8px 10px;font-size:15px;width:auto}
+.kr-chips{gap:6px}
+.kr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.kr-p{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;text-align:left;text-transform:none;border-radius:8px}
+.kr-pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-p .pos{flex:none}.kr-p .neg{color:#ff8da1}
+@media(max-width:520px){.kr-list{grid-template-columns:1fr}}
+@media(max-width:380px){.kr-btns{grid-template-columns:1fr}.kr-btns .kr-go{grid-column:auto}}

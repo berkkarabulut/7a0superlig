@@ -92,7 +92,9 @@ def run(name, vp, b):
     # 4) yedekler
     def s4():
         pg.evaluate(FILL, None); time.sleep(0.3)
-        chk("04-yedek", ".benchintro .btn", ".bench", ".dk")
+        chk("04-yedek-secim", ".benchintro .btn", ".am-bb", ".am-bskip", ".bench")
+        pg.evaluate("()=>benchChoose()"); time.sleep(0.5)
+        chk("04b-yedek", ".bench", ".dk")
         pg.evaluate(BENCH, None); time.sleep(0.3)
         if pg.evaluate("()=>S.phase==='bench'"): pg.evaluate("()=>skipBench()")
         time.sleep(0.3)

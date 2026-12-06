@@ -30,7 +30,7 @@ function atkPaint(v){
   for (const id of ["atk-a", "ms-atk-a"]){ const el = $(id); if (el) el.style.width = pct + "%"; }
 }
 function atkHTML(o, id){
-  return `<div class="atk" style="--atk-o:${atkOppColor(o)}"><div class="atk-tr"><i id="${id}"></i><b></b></div></div>`;
+  return `<div class="atk" style="--atk-o:${atkOppColor(o)}"><div class="atk-tr"><i id="${id}"></i><b></b></div></div>${id==="atk-a"?tip("atak"):""}`;
 }
 // rakip rengi: sarıya çok yakınsa (bizim renk sarı) ya da çok koyuysa (zemin koyu) ikinci renk / açık mavi
 function atkOppColor(o){

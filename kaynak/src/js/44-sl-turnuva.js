@@ -16,7 +16,7 @@ function renderSLSetup(){
   RNG = Math.random;
   $("play").innerHTML = `${topBar("")}
     <h1>🎮 ${GUNCEL.sezon} · Kendi 11'ini kur</h1>
-    <div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz.</div>
+    ${flowLineHTML()}<div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz.</div>
     <div class="card" id="slsetup">
       <h3>Diziliş</h3>
       <div class="row">${Object.keys(FORMATIONS).map(f=>`<button class="chip ${f===S.form?"on":""}" onclick="S.form='${f}';renderSLSetup()">${f}</button>`).join("")}</div>

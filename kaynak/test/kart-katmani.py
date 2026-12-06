@@ -102,6 +102,8 @@ with sync_playwright() as p:
         # ---- yedek aşaması
         pg.evaluate("()=>{S.mode='solo';startDraft()}"); pg.evaluate(FILL,None); time.sleep(.3)
         ok(pg.evaluate("()=>S.phase")=="bench", tag+"11 dolunca yedek aşaması")
+        ok(pg.evaluate("()=>S.benchAsk===true") and pg.locator(".am-bench").count()==1, tag+"11 dolunca yedek seç / otomatik doldur seçimi çıkar")
+        pg.evaluate("()=>benchChoose()")
         time.sleep(1.2); i=pg.evaluate("()=>S.cur.players.findIndex(p=>canPick(p))")
         if i>=0:
             nb0=pg.evaluate("()=>S.bench.filter(s=>s.p).length"); pg.locator(f'.dk[data-i="{i}"]').click(); time.sleep(.3)

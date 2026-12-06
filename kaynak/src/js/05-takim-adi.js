@@ -22,6 +22,7 @@ function renderNameScreen(edit){
   $("play").innerHTML = `
     <div class="card" style="max-width:520px;margin:30px auto;text-align:center">
       <h1 style="margin-top:0">${edit?"Takımının adını değiştir":"Takımını kur ⚽"}</h1>
+      ${edit?"":`<p class="am-goal am-goal-sm">Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.</p>`}
       <p class="mut">Takımının adını yaz, yanından uzantısını seç. Bütün maçlarda, tabloda ve paylaşım görselinde bu ad yazacak.</p>
       <div class="namebox">
         <input id="tname" maxlength="20" placeholder="Örn: BERKO" value="${esc(cur.name)}" autocomplete="off">

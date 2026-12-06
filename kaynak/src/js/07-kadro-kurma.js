@@ -6,7 +6,7 @@ function startDraft(){
     RNG = seeded(S.seed); S.deck = shuffle(S.sl ? CUR : POOL); S.deckI = 0; }
   bump("g");
   S.slots = FORMATIONS[S.form].map(([pos,x,y])=>({pos,x,y,p:null}));
-  S.phase = "xi"; S.bench = [];
+  S.phase = "xi"; S.bench = []; S.benchAsk = false; S.benchAuto = false;
   S.rolls = 0; S.rerolls = REROLLS; S.used = new Set(); S.drawn = new Set(); S.spent = 0; S.counted = S.mode==="daily" && !store.get("daily:"+todayKey(), null);
   roll();
 }
@@ -53,7 +53,7 @@ function canPick(p){
 function minRest(extra){ return Math.max(0, S.slots.filter(s=>!s.p).length - extra); } // her boş yer için en az 1 M kalsın
 function pick(i){
   const p = S.cur.players[i]; if(!canPick(p)) return;
-  if (S.phase==="bench"){ let si = S.bench.findIndex(s=>!s.p && natural(p,s.pos)); if (si<0) si = S.bench.findIndex(s=>!s.p && fits(p,s.pos)); if (si<0) return;
+  if (S.phase==="bench"){ S.benchAsk = false; let si = S.bench.findIndex(s=>!s.p && natural(p,s.pos)); if (si<0) si = S.bench.findIndex(s=>!s.p && fits(p,s.pos)); if (si<0) return;
     S.sel = i; S.lastBench = p.n; return place(si); }
   S.sel = (S.sel===i) ? null : i; renderDraft();
 }
@@ -72,8 +72,61 @@ function place(si){
   if (S.phase==="bench" && S.bench.every(s=>s.p)) return renderReady();
   roll();
 }
-function startBench(){ S.lastBench=null; S.phase="bench"; S.bench = BENCH_SLOTS.map(pos=>({pos,p:null})); S.rerolls = REROLLS; S.forced=false; roll(); }
-function skipBench(){ S.bench = S.bench.filter(s=>s.p); renderReady(); }
+function startBench(){ S.lastBench=null; S.phase="bench"; S.bench = BENCH_SLOTS.map(pos=>({pos,p:null})); S.rerolls = REROLLS; S.forced=false; S.benchAsk=true; roll(); }
+function skipBench(){ S.benchAsk=false; S.bench = S.bench.filter(s=>s.p); renderReady(); }
+// 11 tamamlanınca: yedekleri elle seç ya da otomatik doldur (ikisi de net seçenek, yedeksiz geçmek ikincil)
+function benchChoose(){ S.benchAsk=false; renderDraft(); }
+const hash31 = s => [...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0, 7);
+// Otomatik yedek: aynı tohum + aynı ilk 11 = her zaman aynı yedekler (günlükte tohum günün anahtarı, diğer modlarda kura tohumu / meydan okuma tohumu).
+// Mevcut kura mekanizması gibi takım sırası tohumlu karıştırılır; her takımdan boş yedek yerlerine (asıl mevkisinde) uyan en yüksek reytingli tek oyuncu alınır.
+// Yedekler bütçeye girmez (elle seçimle aynı kural), mevki dışı yedek yok.
+function benchAutoPick(){
+  const slots = BENCH_SLOTS.map(pos=>({pos,p:null}));
+  const used = new Set(S.slots.filter(s=>s.p).map(s=>s.p.n));
+  const base = S.mode==="daily" ? hash31(todayKey()) : S.seed!=null ? S.seed : hash31(S.slots.map(s=>s.p&&s.p.n).join("|"));
+  let rg = seeded((base ^ 0x9e3779b9)>>>0);
+  const deck = [...(S.sl ? CUR : POOL)];
+  for (let i=deck.length-1;i>0;i--){ const j=Math.floor(rg()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  for (let pass=0; pass<2 && slots.some(z=>!z.p); pass++)
+    for (const t of deck){
+      if (!slots.some(z=>!z.p)) break;
+      let best = null;
+      slots.forEach((z,si)=>{ if (z.p) return; t.players.forEach(p=>{ if (used.has(p.n)) return;
+        const ok = pass===0 ? natural(p,z.pos) : natural(p,z.pos) || nearFit(p,z.pos);
+        if (ok && (!best || p.r>best.p.r)) best = {p, si}; }); });
+      if (best){ slots[best.si].p = {...best.p, base:best.p.r, team:t.team, season:t.season, key:t.id}; used.add(best.p.n); }
+    }
+  return slots;
+}
+function benchAuto(){
+  const b = benchAutoPick();
+  S.bench = b.filter(z=>z.p); S.benchAsk = false; S.benchAuto = true;
+  for (const z of S.bench) S.used.add(z.p.key+"|"+z.p.n);
+  renderReady();
+  if (typeof amReadyNote==="function") amReadyNote(S.bench.length<BENCH_SLOTS.length
+    ? I3(`Yedekler otomatik dolduruldu (${S.bench.length}/7). İstediğini aşağıdan değiştirebilirsin.`, `Subs filled automatically (${S.bench.length}/7). You can change any of them below.`, `Suplentes rellenados automáticamente (${S.bench.length}/7). Puedes cambiar los que quieras abajo.`)
+    : I3("Yedekler otomatik dolduruldu. İstediğini aşağıdan değiştirebilirsin.","Subs filled automatically. You can change any of them below.","Suplentes rellenados automáticamente. Puedes cambiar los que quieras abajo."));
+}
+function renderBenchAsk(){
+  $("play").innerHTML = `<div class="pathbar">${exitBtn("Kurduğun kadro silinecek.")}</div>
+  <div class="grid">
+    <div>
+      <div class="card benchintro am-bench">
+        <h2 class="am-bh">11'in tamam! 🎉</h2>
+        <p class="am-bt">Yedek kulübesi kırmızı kart ya da sakatlıkta oyuna girer. İstersen kendin seç, istersen biz dolduralım.</p>
+        <div class="am-bbtns">
+          <button class="btn am-bb" onclick="benchChoose()"><b>Yedekleri seç (7 oyuncu)</b><span>1 kaleci, 2 defans, 2 orta saha, 2 forvet</span></button>
+          <button class="btn gold am-bb" onclick="benchAuto()"><b>Yedekleri otomatik doldur</b><span>Her mevkiye en iyi uygun oyuncu gelir</span></button>
+        </div>
+        <button class="btn ghost am-bskip" onclick="skipBench()">Yedeksiz devam et</button>
+        <p class="mut am-bnote">Yedeksiz oynarsan kırmızı kart ya da sakatlıkta 10 kişi kalırsın.</p>
+      </div>
+      <div id="restartbox"></div>
+      <div class="row drawbtns"><button class="btn ghost restart" onclick="askRestart()">↺ Baştan başla</button></div>
+    </div>
+    <div class="side">${pitchHTML()}${benchHTML()}${statsHTML()}</div>
+  </div>`;
+}
 const anyPickable = () => S.cur.players.some(canPick);
 const showR = r => S.almanac ? "?" : r;
 
@@ -100,6 +153,7 @@ function benchHTML(){
 }
 function renderDraft(){
   kayitAl("draft");
+  if (S.phase==="bench" && S.benchAsk) return renderBenchAsk();
   const bp = S.phase==="bench", filled = curSlots().filter(s=>s.p).length, t = S.cur, free = !anyPickable(), tc = kitC(t.team);
   const natOK = p => canPick(p) && openSlots().some(s=>natural(p,s.pos));
   const natList = t.players.filter(natOK);
@@ -107,8 +161,6 @@ function renderDraft(){
   $("play").innerHTML = `<div class="pathbar">${exitBtn(S.slots.some(s=>s.p)?"Kurduğun kadro silinecek.":"")}</div>
   <div class="grid draft">
     <div>
-      ${bp&&filled===0?`<div class="card hint benchintro"><b>11'in tamam! 🎉 Şimdi yedek kulübesini kur.</b> 7 yedek seçeceksin: 1 kaleci, 2 defans, 2 orta saha, 2 forvet. Kırmızı kart cezası ya da sakatlıkta bunlar oyuna girer, maç öncesi istediğinle değiştirebilirsin. Yedeklerde mevki dışı yok, sadece kendi mevkisindeki oyuncuyu koyabilirsin.
-        <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="skipBench()">Yedeksiz devam et</button></div></div>`:""}
       <div class="draw" style="border-left:6px solid ${tc[0]};box-shadow:inset 6px 0 0 ${tc[1]}33;padding-left:12px">
         <div><span class="badge">${bp?`Yedek ${filled+1}/7`:`${filled+1}. oyuncu`} · ${S.mode==="daily"?"Günün meydan okuması":S.sl?GUNCEL.sezon+" Süper Lig":"Efsaneler Draft'ı"}${S.almanac?" · Almanak":""}</span>
           <h2 style="margin:8px 0 0">${kit(t.team)}${esc(t.season)} ${esc(t.team)}</h2>
@@ -117,7 +169,7 @@ function renderDraft(){
         <button class="btn ghost restart" onclick="askRestart()">↺ Baştan başla</button>${bp?`<button class="btn ghost" onclick="skipBench()">Yedekleri bitir</button>`:""}
         <button class="btn ${(free||noNatural)&&S.rerolls>0?"blink":"ghost"}" onclick="reroll()" ${S.rerolls<=0?"disabled":""}>${S.rerolls>0?`🎲 Yeniden çek (${S.rerolls} hak)`:"Yeniden çekme hakkın bitti"}</button></div>
       </div>
-      ${S.mode==="daily"?`<p>Bütçe: <span class="budget ${S.spent>DAILY_BUDGET?"over":""}">${S.spent} / ${DAILY_BUDGET} M</span> <span class="mut">· kalan ${DAILY_BUDGET-S.spent} M</span></p>`:""}
+      ${S.mode==="daily"?`<p>Bütçe: <span class="budget ${S.spent>DAILY_BUDGET?"over":""}">${S.spent} / ${DAILY_BUDGET} M</span> <span class="mut">· kalan ${DAILY_BUDGET-S.spent} M</span> ${tip("butce")}</p>`:""}
       ${bp&&S.lastBench?`<div class="tacnote good" style="margin-bottom:8px">✓ ${esc(S.lastBench)} yedek kulübesine eklendi</div>`:""}
       <div id="restartbox"></div>
       ${S.forced?`<div class="card hint"><b>Bu takımdan hiçbir oyuncu boş yerlerine uymuyor ve yeniden çekme hakkın bitti.</b> İstediğin oyuncuyu istediğin boş yere zorunlu koyabilirsin: oyuncu −${FORCED} olur, takım gücü −${TEAM_OFF} düşer.</div>`:""}
@@ -133,7 +185,7 @@ function renderDraft(){
       ${dkGridHTML()}
       <div class="row" style="margin:8px 0"><button class="chip" onclick="openMultiReport('${esc(t.season)}','${esc(t.team).replace(/'/g,"\\'")}')">🚩 Bu kadroda hata bildir</button></div>
       <p class="mut" style="font-size:13px">Boş yerler: ${[...openPos()].join(", ")} · ${bp?"Yedek seçerken oyuncuya dokunman yeter, kulübede uygun yere kendisi geçer.":"Oyuncuya dokun, sahada nereye koyacağını seç."} Sarı: asıl mevkisi. Turuncu: mevki dışı (oyuncu −${OFFPOS}, takım gücü −${TEAM_OFF}). Kadro başına ${REROLLS} yeniden çekme hakkın var.</p>
-      ${S.almanac?"":`<div class="legend"><span class="rv r90">92+ efsane</span><span class="rv r87">88-91</span><span class="rv r84">84-87</span><span class="rv r70">83 altı</span></div>`}
+      ${S.almanac?"":`<div class="legend"><span class="rv r90">92+ efsane</span><span class="rv r87">88-91</span><span class="rv r84">84-87</span><span class="rv r70">83 altı</span>${tip("renk")}</div>`}
     </div>
     <div class="side">${pitchHTML()}${bp?benchHTML():""}${statsHTML()}</div>
   </div>`;

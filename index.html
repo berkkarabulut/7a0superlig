@@ -864,6 +864,94 @@ body.kl-lock{overflow:hidden}
 :where(a:not([class])){color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 .mk-bd{position:absolute;left:.35em;top:.25em;z-index:2;font-size:max(9px,1.9em);line-height:1}
 .pitch.mp .slot.full>.mk{align-self:stretch}
+/* ===== Paket A: ana menü (am-), kurulum satırı, yedek seçimi, terim baloncukları, sonuç ekranı ===== */
+.am-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ana menü */
+.am-hero{margin:4px 0 14px}
+.am-hero h1{margin:6px 0 8px}
+.am-goal{margin:0 0 14px;font-size:clamp(18px,4.6vw,22px);line-height:1.3;font-weight:600;color:var(--txt)}
+.am-goal-sm{font-size:16px;margin:0 0 10px;color:var(--gold)}
+.am-start.mode{width:100%;min-height:76px;align-items:center;justify-content:center;text-align:center;gap:2px;padding:16px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 10px 28px #e30a1740,inset 0 0 0 2px #ffffff26;transition:transform .12s,box-shadow .12s}
+.am-start.mode:hover{transform:translateY(-1px);box-shadow:0 14px 32px #e30a1760,inset 0 0 0 2px #ffffff40}
+.am-start.mode:active{transform:scale(.985)}
+.am-start.mode:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.am-start .am-go{font:800 clamp(34px,9vw,46px)/1 var(--cond);letter-spacing:.08em}
+.am-start .am-sub{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:600;opacity:.95}
+.am-start .am-un:before{content:"· "}
+.am-meta{margin:10px 0 0;font-size:13px;text-align:center}
+.am-sec{margin:20px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.modes.am-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin:0}
+.am-row.mode{padding:12px 14px;margin:0}
+.am-row.mode b{font-size:16px;margin-bottom:2px}
+.am-row.mode .mut{font-size:13px;line-height:1.35}
+.am-how{margin:16px 0 4px;text-align:center}
+@media(min-width:900px){.am-hero{max-width:640px}.am-start.mode{max-width:640px}.am-meta{text-align:left;max-width:640px}}
+/* kurulum: tek satırlık turnuva özeti */
+.am-flow{margin:8px 0 12px;padding:9px 12px;border-left:4px solid var(--gold);background:#ffffff0d;border-radius:0 8px 8px 0;font-weight:700;font-size:15px;line-height:1.35}
+.am-defhint{margin:0 0 10px;font-size:13px}
+/* 11 tamam: yedek seçimi */
+.am-bench{border:2px solid var(--gold);background:linear-gradient(135deg,#3a1d00cc,#1d0b2ccc);margin-bottom:12px}
+.am-bh{margin:0 0 6px;font-size:26px}
+.am-bt{margin:0 0 14px;font-size:15px;line-height:1.4}
+.am-bbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.am-bb.btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;min-height:84px;width:100%}
+.am-bb b{font-size:17px;line-height:1.15}
+.am-bb span{font-size:12px;font-weight:600;line-height:1.3;opacity:.9}
+.am-bskip.btn{margin-top:10px;width:100%;font-weight:600}
+.am-bnote{margin:8px 0 0;font-size:12px}
+@media(max-width:560px){.am-bbtns{grid-template-columns:1fr}}
+.am-note{margin:0 0 8px}
+/* terim baloncukları */
+.am-q{position:relative;display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;margin-left:6px;padding:0;border-radius:50%;border:1.5px solid var(--mut);background:transparent;color:var(--mut);font:800 12px/1 var(--cond);cursor:pointer;flex:none;text-transform:none;letter-spacing:0}
+.am-q:before{content:"";position:absolute;inset:-12px}
+.am-q:hover,.am-q[aria-expanded=true]{background:var(--gold);border-color:var(--gold);color:#1d1200}
+.am-q:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.am-has-q{position:relative;padding-right:34px}
+.am-has-q>.am-q{position:absolute;top:8px;right:8px;margin:0}
+.am-tip{position:fixed;z-index:9500;width:max-content;max-width:min(320px,calc(100vw - 16px));box-sizing:border-box;padding:12px 38px 12px 14px;background:var(--card2);color:var(--txt);border:2px solid var(--gold);border-radius:12px;box-shadow:0 12px 34px #000c;font-size:14px;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;font-weight:500}
+.am-tip p{margin:6px 0 0}
+.am-tip-t{display:block;font:800 17px/1.1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.04em}
+.am-tip-x{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:700 16px var(--cond);cursor:pointer}
+.am-tip-x:focus-visible{outline:2px solid #fff}
+.legend .am-q{margin-left:2px}
+/* sonuç ekranı */
+.am-result{position:relative;overflow:hidden}
+.am-pop{animation:ampop .6s cubic-bezier(.2,1.4,.4,1) both}
+.am-rise{animation:amrise .5s ease-out .35s both}
+.am-rise2{animation:amrise .5s ease-out .6s both}
+@keyframes ampop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes amrise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.am-prog{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+.am-pb{flex:0 1 44px;min-width:0;aspect-ratio:1;border-radius:9px;display:grid;place-items:center;align-content:center;background:#2a0f45;border:2px dashed #6b4f86;color:#9b82b3;font:800 11px/1.1 var(--cond);letter-spacing:.03em}
+.am-pb b{display:block;font-size:16px;line-height:1}
+.am-pb.W{background:#00a88f;border:2px solid #00d9b8;color:#fff}
+.am-pb.D{background:#d99a00;border:2px solid #ffb703;color:#1d1200}
+.am-pb.L{background:#c40812;border:2px solid #ff4d6d;color:#fff}
+.am-progcap{margin:6px 0 0;font-size:14px}
+.am-gold-win .am-pb.W{box-shadow:0 0 14px #ffb703aa;background:#c98a00;border-color:#ffb703}
+.am-trophy{font-size:56px;line-height:1;margin:0 0 4px}
+.am-big .am-trophy{font-size:72px}
+.am-big .rec{text-shadow:0 0 30px #ffb70088}
+.am-cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.am-cf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:0;animation:amcf 3.2s ease-in both}
+@keyframes amcf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(420px) rotate(540deg);opacity:0}}
+.am-tabs{display:flex;gap:6px;justify-content:center;margin:16px 0 12px;border-top:1px solid var(--line);padding-top:14px}
+.am-tab{flex:1 1 0;max-width:150px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;font:700 16px var(--cond);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.am-tab[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:#2a2410}
+.am-tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.am-panel{text-align:left}
+.am-panel[hidden]{display:none}
+.am-panel.am-ozet{text-align:center}
+.am-reward{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px auto;max-width:520px;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:#2a2410;text-align:left}
+.am-reward span{flex:1 1 200px;font-size:15px}
+.am-reward .btn{flex:0 0 auto;padding:10px 16px}
+.am-reward .btn.am-rw{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.am-panel .ts-card{margin-top:0}
+.am-panel .am-tbl{margin-top:0}
+@media(max-width:560px){.am-reward .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.am-pop,.am-rise,.am-rise2{animation:none}.am-cf{display:none}.am-start.mode{transition:none}}
+.am-sahawrap{max-width:460px;margin:0 auto}
+.am-recx{display:flex;justify-content:center;align-items:center;flex-wrap:wrap}.am-recx .recx{margin:2px 0 6px}.am-recx .am-q{margin-top:-4px}
 </style>
 </head>
 <body>
@@ -871,7 +959,7 @@ body.kl-lock{overflow:hidden}
   <div class="logo">Süper Lig <b>7-0</b> <button id="betabtn" class="betatag" onclick="openBeta()" title="Deneme sürümü · geri bildirim">BETA</button> <span id="online" class="online hidden" title="Şu an sitede olanlar"><i></i><span id="onlineN">–</span> <span lang="en">online</span></span> <button class="invmob" onclick="openInvite()" title="Davet et">📨</button> <button class="setmob" onclick="openSettings()" title="Ayarlar">⚙️</button></div>
   <nav>
     <button id="myteam" class="myteam hidden" onclick="show('play');renderNameScreen(true)" title="Takım adını değiştir"></button>
-    <button id="n-play" class="on" onclick="show('play')">Oyna</button>
+    <button id="n-play" class="on" onclick="navPlay()">Oyna</button>
     <button id="n-rank" onclick="show('rank')">Sıralama</button>
     <button id="n-squads" onclick="show('squads')">Kadrolar</button>
     <button id="n-profile" onclick="show('profile')">Profil</button>
@@ -1132,6 +1220,7 @@ function renderNameScreen(edit){
   $("play").innerHTML = `
     <div class="card" style="max-width:520px;margin:30px auto;text-align:center">
       <h1 style="margin-top:0">${edit?"Takımının adını değiştir":"Takımını kur ⚽"}</h1>
+      ${edit?"":`<p class="am-goal am-goal-sm">Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.</p>`}
       <p class="mut">Takımının adını yaz, yanından uzantısını seç. Bütün maçlarda, tabloda ve paylaşım görselinde bu ad yazacak.</p>
       <div class="namebox">
         <input id="tname" maxlength="20" placeholder="Örn: BERKO" value="${esc(cur.name)}" autocomplete="off">
@@ -1169,29 +1258,27 @@ function renderStart(){
   RNG = Math.random;
   const seasons = Object.keys(DATA);
   const daily = store.get("daily:"+todayKey(), null);
+  const sum = I3(`${seasons.length} sezon · ${POOL.length} takım · ${POOL.reduce((a,t)=>a+t.players.length,0)} oyuncu`, `${seasons.length} seasons · ${POOL.length} teams · ${POOL.reduce((a,t)=>a+t.players.length,0)} players`, `${seasons.length} temporadas · ${POOL.length} equipos · ${POOL.reduce((a,t)=>a+t.players.length,0)} jugadores`);
   $("play").innerHTML = `
     ${kayitBanner()}
-    <h1>${esc(myName())}, efsane 11'ini kur, 7-0 yap.</h1>
-    <p class="mut">Süper Lig'de 1980'den bugüne her sezonun ilk 3'ü: ${seasons.length} sezon, ${POOL.length} takım, ${POOL.reduce((a,t)=>a+t.players.length,0)} oyuncu.
-    Takım çek, her takımdan bir oyuncu seç, 11'i tamamla, turnuvaya çık. Hedef: 7 maç, 7 galibiyet, kalende tek gol yok.</p>
+    <section class="am-hero">
+      <h1>${esc(myName())}, efsane 11'ini kur, 7-0 yap.</h1>
+      <p class="am-goal">Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.</p>
+      <button class="mode am-start ${S.homePick&&S.mode==="solo"?"on":""}" onclick="pickMode('solo')"><span class="am-go">BAŞLA</span><span class="am-sub"><span>Efsaneler Draft'ı</span><span class="am-un">Sınırsız oyna</span></span></button>
+      <p class="am-meta mut">1980–2026 · ${sum}</p>
+    </section>
     ${challengeBanner()}
     <div id="installbox" class="row" style="margin:6px 0">${installHTML()}</div>
-    <div class="mgroup"><h2 class="mg-h">⭐ Efsaneler <span class="mut">· 1980–2026</span></h2><p class="mut mg-d">Süper Lig tarihinin her sezonundan ilk 3 takım ve oyuncuları.</p>
-    <div class="modes">
-      <button class="card mode ${S.homePick&&S.mode==="solo"?"on":""}" onclick="pickMode('solo')"><b><span class="mi">🎮</span> Efsaneler Draft'ı</b><span class="mut">1980'den 2026'ya her sezonun ilk 3'ünden takım çek, her takımdan bir oyuncu al, efsane 11'ini kur. Sınırsız oyna.</span></button>
-      <button class="card mode ${S.homePick&&S.mode==="daily"?"on":""}" onclick="pickMode('daily')"><b><span class="mi">🗓️</span> Günün Meydan Okuması</b><span class="mut">Herkese bugün aynı takımlar ve ${DAILY_BUDGET} M bütçe. Her oyuncunun bir fiyatı var. Günde bir kez sayılır.${daily?` <br>Bugünkü sonucun: <b style="color:var(--gold)">${esc(daily.title)}</b>`:""}<br>${streakHTML()}</span></button>
-      <button class="card mode realcard" onclick="renderRealPicker()"><b><span class="mi">🏟️</span> Gerçek takımla oyna</b><span class="mut">Bir sezonun gerçek kadrosunu seç, onunla turnuvaya çık. 1998-99 Galatasaray ile 7-0 yapabilir misin?</span></button>
-      <button class="card mode" onclick="startQuiz(false)"><b><span class="mi">🧠</span> Bu kadro hangi sezon?</b><span class="mut">Günlük bilgi yarışması: 11'i gör, hangi sezonun hangi takımı olduğunu bil. 5 soru.${store.get("quiz:"+todayKey(),null)?` <br>Bugünkü skorun: <b style="color:var(--gold)">${store.get("quiz:"+todayKey()).score}/5</b>`:""}</span></button>
-    </div></div>
-    <div class="mgroup"><h2 class="mg-h">🔥 Bu sezon <span class="mut">· ${GUNCEL.sezon}</span></h2><p class="mut mg-d">Bugünkü Süper Lig: ${CUR.length} takımın güncel kadroları.</p>
-    <div class="modes">
-      <button class="card mode slcard ${S.sl?"on":""}" onclick="renderSL()"><b><span class="mi">🏆</span> ${GUNCEL.sezon} Süper Lig turnuvası</b><span class="mut">Rakiplerin bu sezonun ${CUR.length} Süper Lig takımı. Kendi 11'ini kur ya da güncel bir takımla gir.</span></button>
-    </div></div>
-    <div class="mgroup"><h2 class="mg-h">⚡ Tek maç</h2><p class="mut mg-d">Tarihin ya da bu sezonun herhangi iki takımı, tek maç.</p></div>
-    <div class="modes mg-inv">
-      <button class="card mode sacard" onclick="renderSantra()"><b><span class="mi">⚽</span> Santra</b><span class="mut">İstediğin takımla istediğin takıma karşı tek maç oyna. 2000 Galatasaray mı, 2026-27 Fenerbahçe mi? Sen seç, maçı sen yönet.</span></button>
-      <button class="card mode invcard" onclick="openInvite()"><b><span class="mi">📨</span> Arkadaşını davet et</b><span class="mut">Linki WhatsApp'tan at, bakalım o 7-0 yapabilecek mi.</span></button>
+    <h2 class="am-sec">Diğer modlar</h2>
+    <div class="modes am-list">
+      <button class="card mode am-row ${S.homePick&&S.mode==="daily"?"on":""}" onclick="pickMode('daily')"><b><span class="mi">🗓️</span> Günün Meydan Okuması</b><span class="mut">Herkese bugün aynı takımlar ve ${DAILY_BUDGET} M bütçe. Her oyuncunun bir fiyatı var. Günde bir kez sayılır.${daily?` <br>Bugünkü sonucun: <b style="color:var(--gold)">${esc(daily.title)}</b>`:""}<br>${streakHTML()}</span></button>
+      <button class="card mode am-row realcard" onclick="renderRealPicker()"><b><span class="mi">🏟️</span> Gerçek takımla oyna</b><span class="mut">Bir sezonun gerçek kadrosunu seç, onunla turnuvaya çık. 1998-99 Galatasaray ile 7-0 yapabilir misin?</span></button>
+      <button class="card mode am-row" onclick="startQuiz(false)"><b><span class="mi">🧠</span> Bu kadro hangi sezon?</b><span class="mut">Günlük bilgi yarışması: 11'i gör, hangi sezonun hangi takımı olduğunu bil. 5 soru.${store.get("quiz:"+todayKey(),null)?` <br>Bugünkü skorun: <b style="color:var(--gold)">${store.get("quiz:"+todayKey()).score}/5</b>`:""}</span></button>
+      <button class="card mode am-row slcard ${S.sl?"on":""}" onclick="renderSL()"><b><span class="mi">🏆</span> ${GUNCEL.sezon} Süper Lig turnuvası</b><span class="mut">Rakiplerin bu sezonun ${CUR.length} Süper Lig takımı. Kendi 11'ini kur ya da güncel bir takımla gir.</span></button>
+      <button class="card mode am-row sacard" onclick="renderSantra()"><b><span class="mi">⚽</span> Santra</b><span class="mut">İstediğin takımla istediğin takıma karşı tek maç oyna. 2000 Galatasaray mı, 2026-27 Fenerbahçe mi? Sen seç, maçı sen yönet.</span></button>
+      <button class="card mode am-row invcard" onclick="openInvite()"><b><span class="mi">📨</span> Arkadaşını davet et</b><span class="mut">Linki WhatsApp'tan at, bakalım o 7-0 yapabilecek mi.</span></button>
     </div>
+    <p class="am-how"><button class="chip am-howbtn" onclick="show('how')">❓ Nasıl oynanır?</button></p>
     `;
 }
 function pickMode(m){
@@ -1205,9 +1292,11 @@ function renderSetupPage(){
   const title = S.challenge ? "⚔️ Meydan okuma" : S.mode==="daily" ? "🗓️ Günün Meydan Okuması" : "🎮 Efsaneler Draft'ı";
   const desc = S.challenge ? "" : S.mode==="daily" ? `Herkese bugün aynı takımlar ve ${DAILY_BUDGET} M bütçe. Her oyuncunun bir fiyatı var. Günde bir kez sayılır.` : "1980'den 2026'ya her sezonun ilk 3'ünden takım çek, her takımdan bir oyuncu al, efsane 11'ini kur.";
   $("play").innerHTML = `${topBar("")}
-    <h1>${title}</h1>${desc?`<p class="mut">${desc}</p>`:""}
+    <h1>${title}</h1>${desc?`<p class="mut">${desc}${S.mode==="daily"&&!S.challenge?tip("butce"):""}</p>`:""}
+    ${flowLineHTML()}
     ${challengeBanner()}
     ${`<div class="card" id="setupcard">
+      ${S.challenge?"":`<p class="mut am-defhint">Bilmiyorsan olduğu gibi bırak: 4-3-3 · Dengeli iyi bir başlangıç.</p>`}
       <h3>Diziliş</h3>
       <div class="row">${Object.keys(FORMATIONS).map(f=>`<button class="chip ${f===S.form?"on":""}" onclick="S.form='${f}';renderStart()">${f}</button>`).join("")}</div>
       <h3 style="margin-top:16px">Oyun tarzı</h3>
@@ -1231,7 +1320,7 @@ function startDraft(){
     RNG = seeded(S.seed); S.deck = shuffle(S.sl ? CUR : POOL); S.deckI = 0; }
   bump("g");
   S.slots = FORMATIONS[S.form].map(([pos,x,y])=>({pos,x,y,p:null}));
-  S.phase = "xi"; S.bench = [];
+  S.phase = "xi"; S.bench = []; S.benchAsk = false; S.benchAuto = false;
   S.rolls = 0; S.rerolls = REROLLS; S.used = new Set(); S.drawn = new Set(); S.spent = 0; S.counted = S.mode==="daily" && !store.get("daily:"+todayKey(), null);
   roll();
 }
@@ -1278,7 +1367,7 @@ function canPick(p){
 function minRest(extra){ return Math.max(0, S.slots.filter(s=>!s.p).length - extra); } // her boş yer için en az 1 M kalsın
 function pick(i){
   const p = S.cur.players[i]; if(!canPick(p)) return;
-  if (S.phase==="bench"){ let si = S.bench.findIndex(s=>!s.p && natural(p,s.pos)); if (si<0) si = S.bench.findIndex(s=>!s.p && fits(p,s.pos)); if (si<0) return;
+  if (S.phase==="bench"){ S.benchAsk = false; let si = S.bench.findIndex(s=>!s.p && natural(p,s.pos)); if (si<0) si = S.bench.findIndex(s=>!s.p && fits(p,s.pos)); if (si<0) return;
     S.sel = i; S.lastBench = p.n; return place(si); }
   S.sel = (S.sel===i) ? null : i; renderDraft();
 }
@@ -1297,8 +1386,61 @@ function place(si){
   if (S.phase==="bench" && S.bench.every(s=>s.p)) return renderReady();
   roll();
 }
-function startBench(){ S.lastBench=null; S.phase="bench"; S.bench = BENCH_SLOTS.map(pos=>({pos,p:null})); S.rerolls = REROLLS; S.forced=false; roll(); }
-function skipBench(){ S.bench = S.bench.filter(s=>s.p); renderReady(); }
+function startBench(){ S.lastBench=null; S.phase="bench"; S.bench = BENCH_SLOTS.map(pos=>({pos,p:null})); S.rerolls = REROLLS; S.forced=false; S.benchAsk=true; roll(); }
+function skipBench(){ S.benchAsk=false; S.bench = S.bench.filter(s=>s.p); renderReady(); }
+// 11 tamamlanınca: yedekleri elle seç ya da otomatik doldur (ikisi de net seçenek, yedeksiz geçmek ikincil)
+function benchChoose(){ S.benchAsk=false; renderDraft(); }
+const hash31 = s => [...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0, 7);
+// Otomatik yedek: aynı tohum + aynı ilk 11 = her zaman aynı yedekler (günlükte tohum günün anahtarı, diğer modlarda kura tohumu / meydan okuma tohumu).
+// Mevcut kura mekanizması gibi takım sırası tohumlu karıştırılır; her takımdan boş yedek yerlerine (asıl mevkisinde) uyan en yüksek reytingli tek oyuncu alınır.
+// Yedekler bütçeye girmez (elle seçimle aynı kural), mevki dışı yedek yok.
+function benchAutoPick(){
+  const slots = BENCH_SLOTS.map(pos=>({pos,p:null}));
+  const used = new Set(S.slots.filter(s=>s.p).map(s=>s.p.n));
+  const base = S.mode==="daily" ? hash31(todayKey()) : S.seed!=null ? S.seed : hash31(S.slots.map(s=>s.p&&s.p.n).join("|"));
+  let rg = seeded((base ^ 0x9e3779b9)>>>0);
+  const deck = [...(S.sl ? CUR : POOL)];
+  for (let i=deck.length-1;i>0;i--){ const j=Math.floor(rg()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  for (let pass=0; pass<2 && slots.some(z=>!z.p); pass++)
+    for (const t of deck){
+      if (!slots.some(z=>!z.p)) break;
+      let best = null;
+      slots.forEach((z,si)=>{ if (z.p) return; t.players.forEach(p=>{ if (used.has(p.n)) return;
+        const ok = pass===0 ? natural(p,z.pos) : natural(p,z.pos) || nearFit(p,z.pos);
+        if (ok && (!best || p.r>best.p.r)) best = {p, si}; }); });
+      if (best){ slots[best.si].p = {...best.p, base:best.p.r, team:t.team, season:t.season, key:t.id}; used.add(best.p.n); }
+    }
+  return slots;
+}
+function benchAuto(){
+  const b = benchAutoPick();
+  S.bench = b.filter(z=>z.p); S.benchAsk = false; S.benchAuto = true;
+  for (const z of S.bench) S.used.add(z.p.key+"|"+z.p.n);
+  renderReady();
+  if (typeof amReadyNote==="function") amReadyNote(S.bench.length<BENCH_SLOTS.length
+    ? I3(`Yedekler otomatik dolduruldu (${S.bench.length}/7). İstediğini aşağıdan değiştirebilirsin.`, `Subs filled automatically (${S.bench.length}/7). You can change any of them below.`, `Suplentes rellenados automáticamente (${S.bench.length}/7). Puedes cambiar los que quieras abajo.`)
+    : I3("Yedekler otomatik dolduruldu. İstediğini aşağıdan değiştirebilirsin.","Subs filled automatically. You can change any of them below.","Suplentes rellenados automáticamente. Puedes cambiar los que quieras abajo."));
+}
+function renderBenchAsk(){
+  $("play").innerHTML = `<div class="pathbar">${exitBtn("Kurduğun kadro silinecek.")}</div>
+  <div class="grid">
+    <div>
+      <div class="card benchintro am-bench">
+        <h2 class="am-bh">11'in tamam! 🎉</h2>
+        <p class="am-bt">Yedek kulübesi kırmızı kart ya da sakatlıkta oyuna girer. İstersen kendin seç, istersen biz dolduralım.</p>
+        <div class="am-bbtns">
+          <button class="btn am-bb" onclick="benchChoose()"><b>Yedekleri seç (7 oyuncu)</b><span>1 kaleci, 2 defans, 2 orta saha, 2 forvet</span></button>
+          <button class="btn gold am-bb" onclick="benchAuto()"><b>Yedekleri otomatik doldur</b><span>Her mevkiye en iyi uygun oyuncu gelir</span></button>
+        </div>
+        <button class="btn ghost am-bskip" onclick="skipBench()">Yedeksiz devam et</button>
+        <p class="mut am-bnote">Yedeksiz oynarsan kırmızı kart ya da sakatlıkta 10 kişi kalırsın.</p>
+      </div>
+      <div id="restartbox"></div>
+      <div class="row drawbtns"><button class="btn ghost restart" onclick="askRestart()">↺ Baştan başla</button></div>
+    </div>
+    <div class="side">${pitchHTML()}${benchHTML()}${statsHTML()}</div>
+  </div>`;
+}
 const anyPickable = () => S.cur.players.some(canPick);
 const showR = r => S.almanac ? "?" : r;
 
@@ -1325,6 +1467,7 @@ function benchHTML(){
 }
 function renderDraft(){
   kayitAl("draft");
+  if (S.phase==="bench" && S.benchAsk) return renderBenchAsk();
   const bp = S.phase==="bench", filled = curSlots().filter(s=>s.p).length, t = S.cur, free = !anyPickable(), tc = kitC(t.team);
   const natOK = p => canPick(p) && openSlots().some(s=>natural(p,s.pos));
   const natList = t.players.filter(natOK);
@@ -1332,8 +1475,6 @@ function renderDraft(){
   $("play").innerHTML = `<div class="pathbar">${exitBtn(S.slots.some(s=>s.p)?"Kurduğun kadro silinecek.":"")}</div>
   <div class="grid draft">
     <div>
-      ${bp&&filled===0?`<div class="card hint benchintro"><b>11'in tamam! 🎉 Şimdi yedek kulübesini kur.</b> 7 yedek seçeceksin: 1 kaleci, 2 defans, 2 orta saha, 2 forvet. Kırmızı kart cezası ya da sakatlıkta bunlar oyuna girer, maç öncesi istediğinle değiştirebilirsin. Yedeklerde mevki dışı yok, sadece kendi mevkisindeki oyuncuyu koyabilirsin.
-        <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="skipBench()">Yedeksiz devam et</button></div></div>`:""}
       <div class="draw" style="border-left:6px solid ${tc[0]};box-shadow:inset 6px 0 0 ${tc[1]}33;padding-left:12px">
         <div><span class="badge">${bp?`Yedek ${filled+1}/7`:`${filled+1}. oyuncu`} · ${S.mode==="daily"?"Günün meydan okuması":S.sl?GUNCEL.sezon+" Süper Lig":"Efsaneler Draft'ı"}${S.almanac?" · Almanak":""}</span>
           <h2 style="margin:8px 0 0">${kit(t.team)}${esc(t.season)} ${esc(t.team)}</h2>
@@ -1342,7 +1483,7 @@ function renderDraft(){
         <button class="btn ghost restart" onclick="askRestart()">↺ Baştan başla</button>${bp?`<button class="btn ghost" onclick="skipBench()">Yedekleri bitir</button>`:""}
         <button class="btn ${(free||noNatural)&&S.rerolls>0?"blink":"ghost"}" onclick="reroll()" ${S.rerolls<=0?"disabled":""}>${S.rerolls>0?`🎲 Yeniden çek (${S.rerolls} hak)`:"Yeniden çekme hakkın bitti"}</button></div>
       </div>
-      ${S.mode==="daily"?`<p>Bütçe: <span class="budget ${S.spent>DAILY_BUDGET?"over":""}">${S.spent} / ${DAILY_BUDGET} M</span> <span class="mut">· kalan ${DAILY_BUDGET-S.spent} M</span></p>`:""}
+      ${S.mode==="daily"?`<p>Bütçe: <span class="budget ${S.spent>DAILY_BUDGET?"over":""}">${S.spent} / ${DAILY_BUDGET} M</span> <span class="mut">· kalan ${DAILY_BUDGET-S.spent} M</span> ${tip("butce")}</p>`:""}
       ${bp&&S.lastBench?`<div class="tacnote good" style="margin-bottom:8px">✓ ${esc(S.lastBench)} yedek kulübesine eklendi</div>`:""}
       <div id="restartbox"></div>
       ${S.forced?`<div class="card hint"><b>Bu takımdan hiçbir oyuncu boş yerlerine uymuyor ve yeniden çekme hakkın bitti.</b> İstediğin oyuncuyu istediğin boş yere zorunlu koyabilirsin: oyuncu −${FORCED} olur, takım gücü −${TEAM_OFF} düşer.</div>`:""}
@@ -1358,7 +1499,7 @@ function renderDraft(){
       ${dkGridHTML()}
       <div class="row" style="margin:8px 0"><button class="chip" onclick="openMultiReport('${esc(t.season)}','${esc(t.team).replace(/'/g,"\\'")}')">🚩 Bu kadroda hata bildir</button></div>
       <p class="mut" style="font-size:13px">Boş yerler: ${[...openPos()].join(", ")} · ${bp?"Yedek seçerken oyuncuya dokunman yeter, kulübede uygun yere kendisi geçer.":"Oyuncuya dokun, sahada nereye koyacağını seç."} Sarı: asıl mevkisi. Turuncu: mevki dışı (oyuncu −${OFFPOS}, takım gücü −${TEAM_OFF}). Kadro başına ${REROLLS} yeniden çekme hakkın var.</p>
-      ${S.almanac?"":`<div class="legend"><span class="rv r90">92+ efsane</span><span class="rv r87">88-91</span><span class="rv r84">84-87</span><span class="rv r70">83 altı</span></div>`}
+      ${S.almanac?"":`<div class="legend"><span class="rv r90">92+ efsane</span><span class="rv r87">88-91</span><span class="rv r84">84-87</span><span class="rv r70">83 altı</span>${tip("renk")}</div>`}
     </div>
     <div class="side">${pitchHTML()}${bp?benchHTML():""}${statsHTML()}</div>
   </div>`;
@@ -2351,30 +2492,64 @@ function finish(){
     try { const db=await fb(), s=await db.ref("daily/"+todayKey()).once("value"); const rows=rowsOf(s.val());
       const pos=rows.findIndex(r=>r.id===id)+1; el.innerHTML=`🏅 Meydan okuma sıralamasında <b style="color:var(--gold)">${pos}. sıradasın</b> (${rows.length} takım). <a href="#" onclick="show('rank');return false">Sıralamayı gör</a>`; } catch(e){} });
   const hist = store.get("hist", []); hist.unshift({d:Date.now(), title:recStr()+" · "+title, mode:S.mode}); store.set("hist", hist.slice(0,50));
+  const big = champ || seven, nCf = seven ? 52 : champ ? 28 : 0;
+  const confetti = nCf ? `<div class="am-cf" aria-hidden="true">${[...Array(nCf)].map((_,i)=>`<i style="left:${(i*37+11)%100}%;background:${["#ffb703","#00d9b8","#ff4d6d","#b388ff","#ffffff"][i%5]};animation-delay:${((i*13)%17)/10}s;animation-duration:${2.6+((i*7)%10)/10}s"></i>`).join("")}</div>` : "";
+  const tabsL = [["ozet","Özet"],["saha","Saha"],["tablo","Tablo"]];
   $("play").innerHTML = `${pathHTML()}
-    <div class="card result">
-      <div class="rec ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
-      <div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>
-      <div class="big ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
+    <div class="card result am-result ${big?"am-big":""} ${seven?"am-gold-win":""}">
+      ${confetti}
+      ${big?`<div class="am-trophy am-pop" aria-hidden="true">🏆</div>`:""}
+      <div class="rec am-pop ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
+      <div class="am-recx"><div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>${tip("rec")}</div>
+      <div class="big am-rise ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
+      ${progHTML(T)}
       <div class="site">⚽ SÜPER LİG 7-0 · <a href="https://${SITE}/" target="_blank">${SITE}</a></div>
+      <div class="am-tabs" role="tablist" aria-label="${esc(I3("Sonuç bölümleri","Result sections","Secciones del resultado"))}" onkeydown="amTabKey(event)">${tabsL.map(([k,l],i)=>`<button type="button" role="tab" class="am-tab" id="am-t-${k}" aria-selected="${i===0}" aria-controls="am-p-${k}" tabindex="${i===0?0:-1}" onclick="amTab('${k}')">${l}</button>`).join("")}</div>
+      <div class="am-panel am-ozet" role="tabpanel" id="am-p-ozet" aria-labelledby="am-t-ozet">
       <p class="mut">${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}${S.mode==="daily"?` · Bütçe ${S.spent}/${DAILY_BUDGET} M`:""}${S.almanac?" · Almanak":""}</p>
       <p>${sub}</p>
       ${LM?`<p id="solorank" class="mut">Günün sıralamasına bakılıyor…</p>`:""}
       ${S.mode==="daily"?`<p id="dailyrank" class="mut">${submitP?"Sıralamaya ekleniyor…":"Bugünkü hakkını kullanmıştın, bu oyun sıralamaya sayılmadı."}</p>`:""}
       ${challengeResultHTML()}
       ${stk?`<p>🔥 <b style="color:var(--gold)">${stk.n} gün</b> seri! Yarın da oyna, seriyi bozma.</p>`:""}
-      ${newLeg>0?`<p>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi. <a href="#" onclick="show('profile');return false">Albümü gör</a></p>`:""}
-      ${unlocked.length?`<p>Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</p>`:""}
+      ${newLeg>0?`<div class="am-reward"><span>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi.</span><button type="button" class="btn am-rw" onclick="show('profile')">Albümü gör</button></div>`:""}
+      ${unlocked.length?`<div class="am-reward"><span>🏅 Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</span><button type="button" class="btn am-rw" onclick="show('ach')">Başarımlar</button></div>`:""}
       <div class="row" style="justify-content:center;margin-top:12px">
         <button class="btn" onclick="startTournament()">Aynı kadroyla tekrar</button>
         <button class="btn ghost" onclick="renderStart()">Yeni kadro</button>
         <button class="btn gold" onclick="openShare()">📸 Paylaş</button>
         ${S.mode!=="daily"&&S.mode!=="real"&&S.seed!=null?`<button class="btn gold" onclick="shareChallenge()">⚔️ Arkadaşına meydan oku</button>`:""}
       </div><div id="chalout" style="max-width:520px;margin:8px auto 0"></div><p class="mut" id="cp" style="font-size:12px"></p>
-    </div>
-    ${tsHTML(T)}
-    ${T.res.length>3?`<div class="card" style="margin-top:16px"><h3>Eleme ağacı</h3>${bracketHTML()}</div>`:""}
-    <div class="grid" style="margin-top:16px"><div class="card"><h3>Maçlarımız</h3><table>${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table></div><div>${pitchHTML()}${benchHTML()}</div></div>`;
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-saha" aria-labelledby="am-t-saha" hidden>
+        <p class="mut" style="text-align:center;margin:0 0 10px">${S.form} · ${S.style}${S.almanac?" · Almanak":""}</p>
+        <div class="am-sahawrap">${pitchHTML()}${benchHTML()}</div>
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-tablo" aria-labelledby="am-t-tablo" hidden>
+        <h3>Maçlarımız</h3><table class="am-tbl">${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table>
+        ${T.res.length>3?`<h3 style="margin-top:16px">Eleme ağacı</h3>${bracketHTML()}`:""}
+        <div style="margin-top:14px">${tsHTML(T)}</div>
+      </div>
+    </div>`;
+}
+// 7 kutucuk: hedefe (7 galibiyet) ne kadar yaklaştın. Oynanmayan maç boş kalır.
+function progHTML(T){
+  const w = T.res.filter(r=>r.res==="W").length;
+  return `<div class="am-prog am-rise2" role="img" aria-label="${esc(I3(`Kazanılan maç: ${w} / 7`,`Matches won: ${w} of 7`,`Partidos ganados: ${w} de 7`))}">${[0,1,2,3,4,5,6].map(i=>{ const r=T.res[i], c=r?r.res:""; return `<span class="am-pb ${c}" aria-hidden="true"><b>${r?(c==="W"?"✓":c==="D"?"=":"✗"):"·"}</b>${SHORTST[i]}</span>`; }).join("")}</div>
+    <p class="mut am-progcap am-rise2">${I3(`Kazanılan maç: ${w}/7 · hedef 7/7`,`Matches won: ${w}/7 · goal 7/7`,`Partidos ganados: ${w}/7 · objetivo 7/7`)}</p>`;
+}
+function amTab(k, focus){
+  for (const t of ["ozet","saha","tablo"]){
+    const b = $("am-t-"+t), p = $("am-p-"+t); if (!b || !p) continue;
+    const on = t===k; b.setAttribute("aria-selected", on?"true":"false"); b.tabIndex = on?0:-1; if (on) p.removeAttribute("hidden"); else p.setAttribute("hidden","");
+    if (on && focus) b.focus();
+  }
+}
+function amTabKey(e){
+  const ks = ["ozet","saha","tablo"], cur = ks.findIndex(t=>{ const b=$("am-t-"+t); return b && b.getAttribute("aria-selected")==="true"; });
+  let n = -1;
+  if (e.key==="ArrowRight") n = (cur+1)%3; else if (e.key==="ArrowLeft") n = (cur+2)%3; else if (e.key==="Home") n = 0; else if (e.key==="End") n = 2;
+  if (n>=0){ e.preventDefault(); amTab(ks[n], true); }
 }
 const SHORTST = ["G1","G2","G3","S16","ÇF","YF","F"];
 function record(){ const w=S.T.res.filter(r=>r.res==="W").length; return [w,7-w]; }
@@ -2388,6 +2563,14 @@ function shareTextTr(){
 }
 function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 function fitText(c,txt,max){ let s=txt; while(c.measureText(s).width>max && s.length>3) s=s.slice(0,-2); return s===txt?s:s+"…"; }
+// paylaşım görseli oyuncu kartları: yerleşim tek yerde hesaplanır (test de bunu kullanır). Kutu = kart + halka + mevki etiketi, kartın merkezi sahadaki konumda.
+const SHARE_CW = 104;
+const nmFs = sn => sn.length<=6 ? 2.7 : sn.length<=8 ? 2.25 : sn.length<=10 ? 1.95 : 1.75; // mini kartla aynı soyad boyu kuralı (7b: nmLen)
+function shareLayout(slots, px, py, pw, ph){
+  const cw = SHARE_CW, th = Math.round(cw*.54), nh = Math.round(cw*.3), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
+  return slots.map(s => { const cx = px+pw*s.x/100, cy = py+ph*s.y/100, x = Math.round(cx-cw/2), y = Math.round(cy-H/2);
+    return { s, x, y, w:cw, h:H, th, nh, lh, ring, box:{ l:x-ring, t:y-ring, r:x+cw+ring, b:y+H } }; });
+}
 function makeShareCanvas(){
   const T=S.T, W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
   const F = "'Barlow Condensed','Arial Narrow',system-ui,sans-serif";
@@ -2422,13 +2605,23 @@ function makeShareCanvas(){
   c.beginPath(); c.moveTo(px+40,py+ph/2); c.lineTo(px+pw-40,py+ph/2); c.stroke();
   c.beginPath(); c.arc(W/2,py+ph/2,90,0,Math.PI*2); c.stroke();
   c.strokeRect(W/2-170,py+ph-120,340,120); c.strokeRect(W/2-170,py,340,120);
-  const col = r => r>=92?TH("#ffb703"):r>=88?TH("#b388ff"):r>=84?TH("#00c2a8"):TH("#4a3a5a");
-  for(const s of S.slots){ const p=s.p, x=px+pw*s.x/100, y=py+ph*s.y/100;
-    c.fillStyle=col(p.r); c.beginPath(); c.arc(x,y,38,0,Math.PI*2); c.fill();
-    c.lineWidth=4; c.strokeStyle= p.r>=LEGEND?TH("#ffb703"):TH("#ffffff"); c.stroke();
-    c.fillStyle= (p.r>=92||(p.r>=84&&p.r<88))?TH("#1d1200"):"#fff"; c.font=`900 30px ${F}`; c.fillText(S.almanac?"?":p.r,x,y+11);
-    c.fillStyle="#fff"; c.shadowColor="rgba(0,0,0,.6)"; c.shadowBlur=6; c.font=`800 24px ${F}`; c.fillText(fitText(c,short(p.n),190),x,y+68);
-    c.font=`600 18px ${F}`; c.fillStyle="rgba(255,255,255,.8)"; c.fillText(fitText(c,`${p.team} ${p.season.slice(2)}`,190),x,y+92); c.shadowBlur=0; }
+  // oyuncular: sahadaki mini kartla aynı dil (üstte forma rengi + reyting, altta koyu zeminde soyad, altında mevki)
+  const ringC = r => S.almanac ? "rgba(255,255,255,.35)" : r>=92?TH("#ffb703"):r>=88?TH("#b388ff"):r>=84?TH("#00c2a8"):"rgba(255,255,255,.35)";
+  const dup = dupSur(S.slots.map(s=>s.p));
+  for(const g of shareLayout(S.slots,px,py,pw,ph)){ const p=g.s.p, cw=g.w, X=g.x, Y=g.y, th=g.th, nh=g.nh, k=cw/10, kc=kitC(p.team), ink=inkOn(kc[0]);
+    c.save(); rr(c,X,Y,cw,th+nh,k*.9); c.shadowColor="rgba(0,0,0,.55)"; c.shadowBlur=14; c.shadowOffsetY=5; c.fillStyle=TH("#0d0216"); c.fill(); c.restore();
+    c.save(); rr(c,X,Y,cw,th+nh,k*.9); c.clip();
+    c.fillStyle=kc[0]; c.fillRect(X,Y,cw,th); c.fillStyle=kc[1]; c.fillRect(X,Y+th-Math.round(th*.13),cw,Math.round(th*.13));
+    c.fillStyle=TH("#0d0216"); c.fillRect(X,Y+th,cw,nh); c.restore();
+    c.lineWidth=g.ring; c.strokeStyle=ringC(p.r); rr(c,X,Y,cw,th+nh,k*.9); c.stroke();
+    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.6)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.0);
+    if (p.off){ c.fillStyle="#f08a24"; c.beginPath(); c.arc(X+cw-k*1.6,Y+k*1.6,k*1.1,0,Math.PI*2); c.fill(); c.fillStyle="#fff"; c.font=`800 ${Math.round(k*1.5)}px ${F}`; c.fillText("!",X+cw-k*1.6,Y+k*2.1); }
+    let sn=sur(p.n); if (dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn=short(String(p.n).trim());
+    let nf=Math.round(k*nmFs(sn)); c.fillStyle="#fff"; c.font=`700 ${nf}px ${F}`;
+    while (c.measureText(sn).width>cw-k*.6 && nf>Math.round(k*1.5)){ nf--; c.font=`700 ${nf}px ${F}`; } // önce küçül, sığmazsa son çare kes (üç nokta dahil sığar)
+    let sx=sn; while (c.measureText(sx).width>cw-k*.6 && sx.length>2){ sx=sx.slice(0,-1); if (c.measureText(sx+"…").width<=cw-k*.6){ sx+="…"; break; } }
+    c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34);
+    c.fillStyle="rgba(255,255,255,.9)"; c.shadowColor="rgba(0,0,0,.7)"; c.shadowBlur=4; c.font=`700 ${Math.round(k*1.6)}px ${F}`; c.fillText(LABEL[g.s.pos],X+cw/2,Y+th+nh+3+g.lh*.8); c.shadowBlur=0; }
   // alt bilgi
   const pw2=teamPower(T.me,S.style);
   c.textAlign="left"; c.fillStyle=TH("#ffffff"); c.font=`800 32px ${F}`;
@@ -2449,11 +2642,12 @@ async function openShare(){
       <button class="btn" onclick="nativeShare()">📤 Paylaş</button>
       <button class="btn ghost" onclick="copyResult()">📋 Metni kopyala</button>
     </div>
-    <p class="mut" id="cp" style="font-size:13px;margin:10px 0 0">İndirme açılmazsa görsele basılı tut (bilgisayarda sağ tık) ve "Resmi kaydet" de.</p>
+    <p class="mut" id="sharecp" style="font-size:13px;margin:10px 0 0">İndirme açılmazsa görsele basılı tut (bilgisayarda sağ tık) ve "Resmi kaydet" de.</p>
     <textarea id="sharetxt" readonly style="width:100%;margin-top:8px;background:#0f1813;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px" rows="5">${esc(shareText())}</textarea></div>`;
   m.addEventListener("click", e=>{ if(e.target===m) closeShare(); });
   document.body.appendChild(m);
 }
+const shareMsg = t => { const e = $("sharecp") || $("cp"); if (e) e.textContent = t; };
 function closeShare(){ document.getElementById("sharebox")?.remove(); }
 async function downloadShare(){
   const fname=`superlig-7-0-${Date.now()}.png`;
@@ -2464,12 +2658,12 @@ async function downloadShare(){
         const blob = await (await fetch(S.shareUrl)).blob();
         try { await dl.save({filename:fname, data:blob}); }
         catch(e1){ await dl.save({filename:fname, data:new Uint8Array(await blob.arrayBuffer())}); }
-        $("cp").textContent="Görsel kaydedildi ✓"; return;
+        shareMsg("Görsel kaydedildi ✓"); return;
       }
     }
-  } catch(e){ if (e && /declin|cancel|abort/i.test(String(e.code||e.name||e.message))) { $("cp").textContent="İndirme iptal edildi."; return; } }
+  } catch(e){ if (e && /declin|cancel|abort/i.test(String(e.code||e.name||e.message))) { shareMsg("İndirme iptal edildi."); return; } }
   try { const a=document.createElement("a"); a.href=S.shareUrl; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
-    $("cp").textContent="İndiriliyor… İnmezse görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."; } catch(e){ $("cp").textContent="İndirme açılmadı. Görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."; }
+    shareMsg("İndiriliyor… İnmezse görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."); } catch(e){ shareMsg("İndirme açılmadı. Görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."); }
 }
 async function nativeShare(){
   const txt=shareText();
@@ -2478,11 +2672,11 @@ async function nativeShare(){
     if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:txt}); return; }
     if (navigator.share) { await navigator.share({text:txt}); return; }
     throw 0;
-  } catch(e){ if (e && e.name==="AbortError") return; $("cp").textContent="Bu tarayıcı direkt paylaşımı desteklemiyor. Görseli indirip ya da metni kopyalayıp paylaşabilirsin."; }
+  } catch(e){ if (e && e.name==="AbortError") return; shareMsg("Bu tarayıcı direkt paylaşımı desteklemiyor. Görseli indirip ya da metni kopyalayıp paylaşabilirsin."); }
 }
 function copyResult(){
   const txt=shareText(), ta=$("sharetxt");
-  const ok=()=>$("cp").textContent="Metin kopyalandı ✓", fail=()=>{ if(ta){ ta.focus(); ta.select(); } $("cp").textContent="Otomatik kopyalanamadı. Kutudaki metin seçili, kopyala de."; };
+  const ok=()=>shareMsg("Metin kopyalandı ✓"), fail=()=>{ if(ta){ ta.focus(); ta.select(); } shareMsg("Otomatik kopyalanamadı. Kutudaki metin seçili, kopyala de."); };
   try { navigator.clipboard.writeText(txt).then(ok, ()=>{ try{ ta.select(); document.execCommand("copy")?ok():fail(); }catch(e){fail()} }); } catch(e){ fail(); }
 }
 
@@ -3329,6 +3523,7 @@ DICT_ROWS.push([". Buna karşı etkili:",". Works well against it:",". Funciona 
 DICT_ROWS.push(["⚔️ Güncel derbi simülasyonu","⚔️ Current derby simulator","⚔️ Simulador de derbi actual"],["Güncel derbi simülasyonu","Current derby simulator","Simulador de derbi actual"],["⚔️ Güncel kadrolarla derbi simülasyonu","⚔️ Derby simulator with current squads","⚔️ Simulador de derbi con plantillas actuales"],["Ev sahibi","Home","Local"],["Deplasman","Away","Visitante"],["⇅ Yer değiştir","⇅ Swap","⇅ Cambiar"],["VS","VS","VS"],["▶️ Maçı oynat","▶️ Play the match","▶️ Jugar el partido"],["📤 Paylaş","📤 Share","📤 Compartir"],["Kopyalandı ✓","Copied ✓","Copiado ✓"],["Kopyalanamadı","Couldn't copy","No se pudo copiar"],["Berabere","Draw","Empate"],["Gol yok, 0-0.","No goals, 0-0.","Sin goles, 0-0."],["beraberlik","draw","empate"],["GÜNCEL","CURRENT","ACTUAL"],["Güncel kadro yok.","No current squads.","No hay plantillas actuales."]);
 DICT_ROWS.push(["🎮 Kendi 11'ini kur","🎮 Build your own XI","🎮 Crea tu propio once"],["Kendi 11'ini kur","Build your own XI","Crea tu propio once"],["Bu sezonun Süper Lig takımlarından takım çek, oyuncularını seç, 11'ini kur ve yine güncel takımlara karşı oyna. Sonuç sıralamaya yazılmaz.","Draw this season's Süper Lig teams, pick their players, build your XI and play the current teams. The result isn't ranked.","Saca equipos de la Süper Lig de esta temporada, elige sus jugadores, arma tu once y juega contra los equipos actuales. El resultado no entra en la clasificación."],["🏟️ Güncel bir takımla gir","🏟️ Enter with a current team","🏟️ Entra con un equipo actual"],["Güncel bir takımla gir","Enter with a current team","Entra con un equipo actual"],["Takımlar ve güçleri","Teams and their strength","Equipos y su fuerza"],[" · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz."," · You draw this season's Süper Lig teams and play against them too. Results in this mode aren't ranked."," · En el sorteo salen equipos de la Süper Lig de esta temporada y también son tus rivales. Los resultados de este modo no se clasifican."],["Kapat","Close","Cerrar"],["Güçlüler","Strongest","Los fuertes"],["Orta sıra","Mid-table","Zona media"],["Diğerleri","The rest","El resto"]);
 DICT_ROWS.push(["← Süper Lig turnuvası","← Süper Lig tournament","← Torneo Süper Lig"]);
+DICT_ROWS.push(["BAŞLA","START","EMPEZAR"],["Sınırsız oyna","Play unlimited","Juega sin límite"],["Diğer modlar","Other modes","Otros modos"],["Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.","Draw a player from every season, build your legendary XI, win 7 out of 7 matches.","Saca un jugador de cada temporada, arma tu once legendario y gana 7 de 7 partidos."],["❓ Nasıl oynanır?","❓ How to play?","❓ ¿Cómo se juega?"],["11'ini kur → 7 maçlık turnuva (grup + eleme). Hedef 7'de 7.","Build your XI → 7-match tournament (group + knockout). Goal: 7 out of 7.","Arma tu once → torneo de 7 partidos (grupo + eliminatorias). Objetivo: 7 de 7."],["Bilmiyorsan olduğu gibi bırak: 4-3-3 · Dengeli iyi bir başlangıç.","Not sure? Leave it as is: 4-3-3 · Balanced is a good start.","¿No sabes? Déjalo como está: 4-3-3 · Equilibrado es un buen comienzo."],["11'in tamam! 🎉","Your 11 is complete! 🎉","¡Tu once está completo! 🎉"],["Yedek kulübesi kırmızı kart ya da sakatlıkta oyuna girer. İstersen kendin seç, istersen biz dolduralım.","Subs come on after a red card or an injury. Pick them yourself or let us fill them in.","Los suplentes entran tras una roja o una lesión. Elígelos tú o los rellenamos nosotros."],["Yedekleri seç (7 oyuncu)","Pick subs (7 players)","Elegir suplentes (7 jugadores)"],["1 kaleci, 2 defans, 2 orta saha, 2 forvet","1 keeper, 2 defenders, 2 midfielders, 2 forwards","1 portero, 2 defensas, 2 centrocampistas, 2 delanteros"],["Yedekleri otomatik doldur","Fill subs automatically","Rellenar suplentes automáticamente"],["Her mevkiye en iyi uygun oyuncu gelir","The best fitting player for every position","El mejor jugador disponible para cada posición"],["Yedeksiz devam et","Continue without subs","Continuar sin suplentes"],["Yedeksiz oynarsan kırmızı kart ya da sakatlıkta 10 kişi kalırsın.","Without subs you play with 10 after a red card or an injury.","Sin suplentes juegas con 10 tras una roja o una lesión."],["Yedekler otomatik dolduruldu. İstediğini aşağıdan değiştirebilirsin.","Subs filled automatically. You can change any of them below.","Suplentes rellenados automáticamente. Puedes cambiar los que quieras abajo."],["Özet","Summary","Resumen"],["Saha","Pitch","Campo"],["Tablo","Table","Tabla"]);
 DICT_ROWS.push(["📊 Turnuva istatistikleri","📊 Tournament stats","📊 Estadísticas del torneo"],["Maç","Matches","Partidos"],["G-B-M","W-D-L","G-E-P"],["Atılan-Yenilen","For-Against","A favor-En contra"],["Şut / isabet","Shots / on target","Tiros / a puerta"],["Topa sahip olma","Possession","Posesión"],["Gol yemeden","Clean sheets","Porterías a cero"],["Sarı / kırmızı","Yellow / red","Amarillas / rojas"],["Maç başı gol","Goals per match","Goles por partido"],["Turnuvanın yıldızı:","Player of the tournament:","Jugador del torneo:"],["⚽ Gol krallığı","⚽ Top scorers","⚽ Goleadores"],["🅰️ Asist","🅰️ Assists","🅰️ Asistencias"],["🎯 Rakiplerin golcüleri","🎯 Opponents' scorers","🎯 Goleadores rivales"],["Kalende gol yok 🧤","No goals conceded 🧤","Portería a cero 🧤"],["Oyuncular","Players","Jugadores"],["Maç maç","Match by match","Partido a partido"],["Oyuncu","Player","Jugador"],["Rakip","Opponent","Rival"],["Skor","Score","Marcador"],["Şut","Shots","Tiros"],["İsabet","On target","A puerta"],["Topa sahip","Possession","Posesión"],["Yok","None","Ninguno"]);
 DICT_ROWS.push(["Efsaneler Draft'ı","Legends Draft","Draft de leyendas"],["1980'den 2026'ya her sezonun ilk 3'ünden takım çek, her takımdan bir oyuncu al, efsane 11'ini kur. Sınırsız oyna.","Draw teams from every season's top 3 from 1980 to 2026, take one player from each and build your legendary XI. Play as much as you like.","Saca equipos del top 3 de cada temporada de 1980 a 2026, toma un jugador de cada uno y arma tu once legendario. Juega sin límite."],["⭐ Efsaneler ","⭐ Legends ","⭐ Leyendas "],["· 1980–2026","· 1980–2026","· 1980–2026"],["Süper Lig tarihinin her sezonundan ilk 3 takım ve oyuncuları.","The top 3 teams and their players from every season in Süper Lig history.","Los 3 primeros equipos y sus jugadores de cada temporada de la historia de la Süper Lig."],["🔥 Bu sezon ","🔥 This season ","🔥 Esta temporada "],["Draft","Draft","Draft"],["Efsaneler Draft'ı tabloda","Legends Draft table:","Tabla Draft de leyendas:"]);
 DICT_ROWS.push(["⚡ Tek maç","⚡ Single match","⚡ Partido único"],["Tarihin ya da bu sezonun herhangi iki takımı, tek maç.","Any two teams from history or this season, one match.","Dos equipos cualesquiera de la historia o de esta temporada, un partido."],["Santra","Kick-off","Saque inicial"],["⚽ Santra","⚽ Kick-off","⚽ Saque inicial"],["İstediğin takımla istediğin takıma karşı tek maç oyna. 2000 Galatasaray mı, 2026-27 Fenerbahçe mi? Sen seç, maçı sen yönet.","Play a single match with any team against any team. 2000 Galatasaray or 2026-27 Fenerbahçe? You pick, you manage.","Juega un partido con cualquier equipo contra cualquier equipo. ¿Galatasaray 2000 o Fenerbahçe 2026-27? Tú eliges, tú diriges."],["İstediğin takımla istediğin takıma karşı tek maç. Kendi takımının dizilişini ve ilk 11'ini ayarlarsın, maç öncesi konuşmanı yaparsın, devre arasında taktik ve değişiklik yaparsın.","A single match, any team against any team. Set your formation and XI, give your team talk, change tactics and make subs at half-time.","Un partido, cualquier equipo contra cualquiera. Elige formación y once, da la charla previa y cambia táctica y jugadores en el descanso."],["Senin takımın","Your team","Tu equipo"],["Rakip","Opponent","Rival"],["Berabere biterse uzatma ve penaltı","Extra time and penalties if level","Prórroga y penaltis si hay empate"],["· kapalıysa beraberlik geçerli","· if off, a draw stands","· si está apagado, vale el empate"],["Kadroyu ayarla ▶","Set up your squad ▶","Prepara la plantilla ▶"],["⚽ Santra: maçı başlat","⚽ Kick off","⚽ Empezar el partido"],["Takımları değiştir","Change teams","Cambiar equipos"],["⚽ Santra · tek maç","⚽ Kick-off · single match","⚽ Saque inicial · partido único"],["🏆 Kazandın!","🏆 You won!","🏆 ¡Ganaste!"],["😔 Kaybettin.","😔 You lost.","😔 Perdiste."],["🤝 Berabere.","🤝 Draw.","🤝 Empate."],["🔁 Rövanş","🔁 Rematch","🔁 Revancha"],["Kadroyu değiştir","Change squad","Cambiar plantilla"],["⚽ Yeni maç","⚽ New match","⚽ Nuevo partido"]);
@@ -3893,7 +4088,7 @@ function renderSLSetup(){
   RNG = Math.random;
   $("play").innerHTML = `${topBar("")}
     <h1>🎮 ${GUNCEL.sezon} · Kendi 11'ini kur</h1>
-    <div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz.</div>
+    ${flowLineHTML()}<div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz.</div>
     <div class="card" id="slsetup">
       <h3>Diziliş</h3>
       <div class="row">${Object.keys(FORMATIONS).map(f=>`<button class="chip ${f===S.form?"on":""}" onclick="S.form='${f}';renderSLSetup()">${f}</button>`).join("")}</div>
@@ -4158,7 +4353,7 @@ function atkPaint(v){
   for (const id of ["atk-a", "ms-atk-a"]){ const el = $(id); if (el) el.style.width = pct + "%"; }
 }
 function atkHTML(o, id){
-  return `<div class="atk" style="--atk-o:${atkOppColor(o)}"><div class="atk-tr"><i id="${id}"></i><b></b></div></div>`;
+  return `<div class="atk" style="--atk-o:${atkOppColor(o)}"><div class="atk-tr"><i id="${id}"></i><b></b></div></div>${id==="atk-a"?tip("atak"):""}`;
 }
 // rakip rengi: sarıya çok yakınsa (bizim renk sarı) ya da çok koyuysa (zemin koyu) ikinci renk / açık mavi
 function atkOppColor(o){
@@ -4474,6 +4669,111 @@ function modBind(c) {
     if (taps >= 5) { taps = 0; openMod(); }
   });
 })();
+// ---------- Paket A: ilk izlenim, terim baloncukları, küçük yardımcılar ----------
+// Dil: sabit metinler 34-dil.js sözlüğünde; sayı içeren cümleler I3() ile doğrudan seçilen dilde üretilir.
+const I3 = (tr, en, es) => (typeof LANG!=="undefined" && LANG==="en") ? en : (typeof LANG!=="undefined" && LANG==="es") ? es : tr;
+const AM_GOAL = "Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.";
+// draft / kurulum ekranlarının üstündeki tek satırlık turnuva özeti
+const flowLineHTML = () => `<p class="am-flow">11'ini kur → 7 maçlık turnuva (grup + eleme). Hedef 7'de 7.</p>`;
+// ana menüdeki OYNA sekmesi: sonuç ekranı açıksa ana menüye döner (yoksa eskisi gibi sadece oyna sekmesini gösterir)
+function navPlay(){
+  try {
+    const on = !$("play").classList.contains("hidden"), res = $("play").querySelector && $("play").querySelector(".am-result");
+    if (on && res){ show("play"); S.homePick=false; S.challenge=null; S.sl=false; S.santraOn=false; return renderStart(); }
+  } catch(e){}
+  show("play");
+}
+
+// ---------- terim baloncukları (?) ----------
+// Her terim ilk göründüğü yerde küçük "?" düğmesi alır. Dokununca/Enter ile açılır, dışarı dokununca/Esc/kaydırınca kapanır.
+// Tek bir yüzen kutu (#am-tip) kullanılır, ekran kenarlarına göre konumlanır; yeri 320 px'te bile taşmaz.
+const TIPS = {
+  guc: () => [I3("Takım sayıları","Team numbers","Números del equipo"), [
+    I3("Genel: 11 oyuncunun reyting ortalaması.","Overall: the average rating of your 11 players.","General: la media de valoración de tus 11 jugadores."),
+    I3("Hücum / Savunma: takımın gol atma ve gol yememe gücü. Oyuncu reytingleri, oyun tarzı ve kimyadan çıkar, mevki dışı oyuncu ikisini de düşürür.","Attack / Defence: how well your team scores and keeps clean sheets. It comes from player ratings, style and chemistry; an out-of-position player lowers both.","Ataque / Defensa: lo bien que tu equipo marca y evita goles. Sale de las valoraciones, el estilo y la química; un jugador fuera de posición baja ambos."),
+    I3("Kimya: aynı kulüpten 3+ oyuncu ya da efsane ikililer bonus verir (en fazla +5).","Chemistry: 3+ players from one club or legendary duos give a bonus (max +5).","Química: 3+ jugadores del mismo club o dúos legendarios dan un bonus (máx. +5).")]],
+  pre: () => [I3("Maç önü sayıları","Pre-match numbers","Números de la previa"), [
+    I3("Hücumun / Savunman: takımının bu maçtaki gücü. Rakip hücum / savunma: rakibin gücü. Büyük sayı iyidir.","Your attack / defence: your team's strength in this match. Opponent attack / defence: theirs. Bigger is better.","Tu ataque / defensa: la fuerza de tu equipo en este partido. Ataque / defensa rival: la suya. Más alto es mejor."),
+    I3("Oyun tarzı yanındaki ✓ rakibe karşı avantajlı, ⚠ rakip avantajlı demektir.","A ✓ next to a style means it beats the opponent's style; ⚠ means their style beats yours.","Un ✓ junto al estilo significa ventaja sobre el rival; ⚠, que el rival tiene ventaja.")]],
+  atak: () => [I3("ATAK çubuğu","ATTACK bar","Barra de ATAQUE"), [
+    I3("Son dakikalardaki baskıyı gösterir. Sarı kısım büyüdükçe sen baskınsın, küçüldükçe rakip baskın. Gol çubuğu hemen kaydırır.","Shows the pressure of the last few minutes. The bigger the yellow part, the more you dominate; the smaller, the more the opponent does. A goal swings it at once.","Muestra la presión de los últimos minutos. Cuanto más amarillo, más dominas tú; cuanto menos, más domina el rival. Un gol la mueve al instante.")]],
+  renk: () => [I3("Renkler ve ★","Colours and ★","Colores y ★"), [
+    I3("Kartın halka rengi reyting seviyesini gösterir: altın 92+, mor 88-91, yeşil 84-87, soluk 83 altı.","The ring colour shows the rating level: gold 92+, purple 88-91, green 84-87, faded below 84.","El color del aro muestra el nivel: dorado 92+, morado 88-91, verde 84-87, apagado por debajo de 84."),
+    I3("★ 88 ve üstü reytingli efsane oyuncuyu işaretler.","★ marks a legend, a player rated 88 or higher.","★ marca a una leyenda, un jugador con 88 o más.")]],
+  butce: () => [I3("Bütçe: M nedir?","Budget: what is M?","Presupuesto: ¿qué es M?"), [
+    I3("M, oyun içi para birimi (milyon). Günün meydan okumasında her oyuncunun reytingine göre bir fiyatı var; 11 oyuncuya toplam "+DAILY_BUDGET+" M harcayabilirsin. Yedekler bütçeye girmez.","M is the in-game currency (millions). In the daily challenge every player has a price based on rating; you can spend "+DAILY_BUDGET+" M on your 11 in total. Subs don't count toward the budget.","M es la moneda del juego (millones). En el reto del día cada jugador tiene un precio según su valoración; puedes gastar "+DAILY_BUDGET+" M en tus 11. Los suplentes no cuentan.")]],
+  rec: () => [I3("Sonuç: 6-1 ne demek?","Result: what does 6-1 mean?","Resultado: ¿qué es 6-1?"), [
+    I3("Skor değil, maç sayısı: ilk sayı kazandığın maç, ikinci sayı 7'ye kalan (kazanamadığın ya da oynayamadığın) maç. 6-1 = 7 maçın 6'sını kazandın. Hedef 7-0.","Not a score, a match count: the first number is matches won, the second is what's left of 7 (not won or not played). 6-1 = you won 6 of 7. The goal is 7-0.","No es un marcador, es un recuento: el primer número son los partidos ganados, el segundo lo que falta hasta 7 (no ganados o no jugados). 6-1 = ganaste 6 de 7. El objetivo es 7-0.")]],
+};
+const tip = key => TIPS[key]
+  ? `<button type="button" class="am-q" data-tip="${key}" aria-haspopup="true" aria-expanded="false" aria-label="${esc(I3("Açıklama","Explanation","Explicación")+": "+TIPS[key]()[0])}" onclick="tipToggle(this,event)">?</button>` : "";
+let AM_TB = null, AM_T0 = 0;
+function tipClose(back){
+  const el = typeof document!=="undefined" && document.getElementById ? document.getElementById("am-tip") : null;
+  if (el && el.remove) el.remove();
+  const lv = typeof document!=="undefined" && document.getElementById ? document.getElementById("am-live") : null; if (lv) lv.textContent = "";
+  if (AM_TB){ try { AM_TB.setAttribute("aria-expanded","false"); AM_TB.removeAttribute("aria-describedby"); if (back) AM_TB.focus(); } catch(e){} }
+  AM_TB = null;
+}
+function tipToggle(btn, ev){
+  if (ev){ ev.stopPropagation(); }
+  if (AM_TB === btn){ tipClose(true); return; }
+  tipClose(false);
+  const d = TIPS[btn.getAttribute("data-tip")]; if (!d) return;
+  const [title, lines] = d();
+  const el = document.createElement("div");
+  el.id = "am-tip"; el.className = "am-tip"; el.setAttribute("role","dialog"); el.setAttribute("aria-label", title);
+  el.innerHTML = `<b class="am-tip-t">${esc(title)}</b>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}<button type="button" class="am-tip-x" aria-label="${esc(I3("Kapat","Close","Cerrar"))}">✕</button>`;
+  el.style.visibility = "hidden"; document.body.appendChild(el);
+  el.querySelector(".am-tip-x").addEventListener("click", e => { e.stopPropagation(); tipClose(true); });
+  el.addEventListener("click", e => e.stopPropagation());
+  btn.setAttribute("aria-expanded","true"); btn.setAttribute("aria-describedby","am-tip"); AM_TB = btn; AM_T0 = Date.now();
+  // ekran okuyucu: açıklama ayrı bir canlı bölgeden okunur (sonradan eklenen kutu tek başına okunmayabilir)
+  let lv = document.getElementById("am-live");
+  if (!lv){ lv = document.createElement("div"); lv.id = "am-live"; lv.className = "am-sr"; lv.setAttribute("aria-live","polite"); document.body.appendChild(lv); }
+  lv.textContent = title + ". " + lines.join(" ");
+  tipPlace();
+  el.style.visibility = "";
+}
+function tipPlace(){
+  const el = document.getElementById("am-tip"); if (!el || !AM_TB) return;
+  const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, m = 8;
+  const b = AM_TB.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  let left = b.left + b.width/2 - w/2; left = Math.max(m, Math.min(left, vw - w - m));
+  let top = b.bottom + 8; if (top + h > vh - m) top = b.top - h - 8; if (top < m) top = Math.max(m, Math.min(vh - h - m, top));
+  el.style.left = Math.round(left)+"px"; el.style.top = Math.round(top)+"px";
+}
+if (typeof document!=="undefined" && document.addEventListener){
+  document.addEventListener("click", () => { if (AM_TB) tipClose(false); });
+  document.addEventListener("keydown", e => { if (e.key==="Escape" && AM_TB) tipClose(true); });
+  window.addEventListener("scroll", () => { if (AM_TB && Date.now()-AM_T0>300) tipClose(false); }, {passive:true, capture:true}); // açılırken kendiliğinden gelen kaydırma kapatmasın
+  window.addEventListener("resize", () => { if (AM_TB) tipPlace(); });
+}
+
+// ---------- ekran sonrası süsleme: başka dosyaların ürettiği yerlere "?" ve kısa yazılar ----------
+// (08/12 başka çalışmada olduğu için o dosyalara dokunmadan: #play içeriği değişince bir kez taranır)
+function amDecorate(){
+  try {
+    const root = document.getElementById("play"); if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll(".stats:not(.am-has-q)").forEach(st => {
+      const lb = st.querySelector(".stat span"), t = lb ? lb.textContent.trim() : "";
+      const key = t==="Genel" || t==="Overview" || t==="General" ? "guc" : /^(Hücumun|Your attack|Tu ataque)/.test(t) ? "pre" : "";
+      if (!key) return;
+      st.classList.add("am-has-q"); st.insertAdjacentHTML("beforeend", tip(key));
+    });
+    // hazır ekranı: uzun turnuva açıklaması kısalır
+    if (S.phase==="ready" && !S.santraOn){
+      const p = root.querySelector("h1 ~ p.mut");
+      if (p && /^(Turnuva 7 maç|The tournament is 7|El torneo)/.test(p.textContent.trim()) && !p.classList.contains("am-short")){ p.classList.add("am-short"); p.textContent = I3("7 maçlık turnuva: 3 grup maçı, ilk 2'ye girersen Son 16, çeyrek final, yarı final ve final. Elemelerde beraberlik penaltıya gider.","7-match tournament: 3 group games, then, if you finish in the top 2, the Round of 16, quarter-final, semi-final and final. A draw in a knockout goes to penalties.","Torneo de 7 partidos: 3 de grupo y, si pasas entre los 2 primeros, octavos, cuartos, semifinal y final. Si hay empate en eliminatorias, penaltis."); }
+    }
+  } catch(e){}
+}
+function amReadyNote(msg){
+  try { const h = document.querySelector("#play h1"); if (h) h.insertAdjacentHTML("afterend", `<div class="tacnote good am-note">✓ ${esc(msg)}</div>`); } catch(e){}
+}
+if (typeof document!=="undefined" && typeof MutationObserver!=="undefined" && document.getElementById && document.getElementById("play") && document.getElementById("play").nodeType===1){
+  new MutationObserver(() => { amDecorate(); if (AM_TB && !document.body.contains(AM_TB)) tipClose(false); }).observe(document.getElementById("play"), {childList:true});
+}
 // ---------- açılış ----------
 applyTheme();
 applyI18nData();

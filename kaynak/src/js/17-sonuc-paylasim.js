@@ -29,30 +29,64 @@ function finish(){
     try { const db=await fb(), s=await db.ref("daily/"+todayKey()).once("value"); const rows=rowsOf(s.val());
       const pos=rows.findIndex(r=>r.id===id)+1; el.innerHTML=`🏅 Meydan okuma sıralamasında <b style="color:var(--gold)">${pos}. sıradasın</b> (${rows.length} takım). <a href="#" onclick="show('rank');return false">Sıralamayı gör</a>`; } catch(e){} });
   const hist = store.get("hist", []); hist.unshift({d:Date.now(), title:recStr()+" · "+title, mode:S.mode}); store.set("hist", hist.slice(0,50));
+  const big = champ || seven, nCf = seven ? 52 : champ ? 28 : 0;
+  const confetti = nCf ? `<div class="am-cf" aria-hidden="true">${[...Array(nCf)].map((_,i)=>`<i style="left:${(i*37+11)%100}%;background:${["#ffb703","#00d9b8","#ff4d6d","#b388ff","#ffffff"][i%5]};animation-delay:${((i*13)%17)/10}s;animation-duration:${2.6+((i*7)%10)/10}s"></i>`).join("")}</div>` : "";
+  const tabsL = [["ozet","Özet"],["saha","Saha"],["tablo","Tablo"]];
   $("play").innerHTML = `${pathHTML()}
-    <div class="card result">
-      <div class="rec ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
-      <div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>
-      <div class="big ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
+    <div class="card result am-result ${big?"am-big":""} ${seven?"am-gold-win":""}">
+      ${confetti}
+      ${big?`<div class="am-trophy am-pop" aria-hidden="true">🏆</div>`:""}
+      <div class="rec am-pop ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
+      <div class="am-recx"><div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>${tip("rec")}</div>
+      <div class="big am-rise ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
+      ${progHTML(T)}
       <div class="site">⚽ SÜPER LİG 7-0 · <a href="https://${SITE}/" target="_blank">${SITE}</a></div>
+      <div class="am-tabs" role="tablist" aria-label="${esc(I3("Sonuç bölümleri","Result sections","Secciones del resultado"))}" onkeydown="amTabKey(event)">${tabsL.map(([k,l],i)=>`<button type="button" role="tab" class="am-tab" id="am-t-${k}" aria-selected="${i===0}" aria-controls="am-p-${k}" tabindex="${i===0?0:-1}" onclick="amTab('${k}')">${l}</button>`).join("")}</div>
+      <div class="am-panel am-ozet" role="tabpanel" id="am-p-ozet" aria-labelledby="am-t-ozet">
       <p class="mut">${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}${S.mode==="daily"?` · Bütçe ${S.spent}/${DAILY_BUDGET} M`:""}${S.almanac?" · Almanak":""}</p>
       <p>${sub}</p>
       ${LM?`<p id="solorank" class="mut">Günün sıralamasına bakılıyor…</p>`:""}
       ${S.mode==="daily"?`<p id="dailyrank" class="mut">${submitP?"Sıralamaya ekleniyor…":"Bugünkü hakkını kullanmıştın, bu oyun sıralamaya sayılmadı."}</p>`:""}
       ${challengeResultHTML()}
       ${stk?`<p>🔥 <b style="color:var(--gold)">${stk.n} gün</b> seri! Yarın da oyna, seriyi bozma.</p>`:""}
-      ${newLeg>0?`<p>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi. <a href="#" onclick="show('profile');return false">Albümü gör</a></p>`:""}
-      ${unlocked.length?`<p>Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</p>`:""}
+      ${newLeg>0?`<div class="am-reward"><span>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi.</span><button type="button" class="btn am-rw" onclick="show('profile')">Albümü gör</button></div>`:""}
+      ${unlocked.length?`<div class="am-reward"><span>🏅 Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</span><button type="button" class="btn am-rw" onclick="show('ach')">Başarımlar</button></div>`:""}
       <div class="row" style="justify-content:center;margin-top:12px">
         <button class="btn" onclick="startTournament()">Aynı kadroyla tekrar</button>
         <button class="btn ghost" onclick="renderStart()">Yeni kadro</button>
         <button class="btn gold" onclick="openShare()">📸 Paylaş</button>
         ${S.mode!=="daily"&&S.mode!=="real"&&S.seed!=null?`<button class="btn gold" onclick="shareChallenge()">⚔️ Arkadaşına meydan oku</button>`:""}
       </div><div id="chalout" style="max-width:520px;margin:8px auto 0"></div><p class="mut" id="cp" style="font-size:12px"></p>
-    </div>
-    ${tsHTML(T)}
-    ${T.res.length>3?`<div class="card" style="margin-top:16px"><h3>Eleme ağacı</h3>${bracketHTML()}</div>`:""}
-    <div class="grid" style="margin-top:16px"><div class="card"><h3>Maçlarımız</h3><table>${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table></div><div>${pitchHTML()}${benchHTML()}</div></div>`;
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-saha" aria-labelledby="am-t-saha" hidden>
+        <p class="mut" style="text-align:center;margin:0 0 10px">${S.form} · ${S.style}${S.almanac?" · Almanak":""}</p>
+        <div class="am-sahawrap">${pitchHTML()}${benchHTML()}</div>
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-tablo" aria-labelledby="am-t-tablo" hidden>
+        <h3>Maçlarımız</h3><table class="am-tbl">${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table>
+        ${T.res.length>3?`<h3 style="margin-top:16px">Eleme ağacı</h3>${bracketHTML()}`:""}
+        <div style="margin-top:14px">${tsHTML(T)}</div>
+      </div>
+    </div>`;
+}
+// 7 kutucuk: hedefe (7 galibiyet) ne kadar yaklaştın. Oynanmayan maç boş kalır.
+function progHTML(T){
+  const w = T.res.filter(r=>r.res==="W").length;
+  return `<div class="am-prog am-rise2" role="img" aria-label="${esc(I3(`Kazanılan maç: ${w} / 7`,`Matches won: ${w} of 7`,`Partidos ganados: ${w} de 7`))}">${[0,1,2,3,4,5,6].map(i=>{ const r=T.res[i], c=r?r.res:""; return `<span class="am-pb ${c}" aria-hidden="true"><b>${r?(c==="W"?"✓":c==="D"?"=":"✗"):"·"}</b>${SHORTST[i]}</span>`; }).join("")}</div>
+    <p class="mut am-progcap am-rise2">${I3(`Kazanılan maç: ${w}/7 · hedef 7/7`,`Matches won: ${w}/7 · goal 7/7`,`Partidos ganados: ${w}/7 · objetivo 7/7`)}</p>`;
+}
+function amTab(k, focus){
+  for (const t of ["ozet","saha","tablo"]){
+    const b = $("am-t-"+t), p = $("am-p-"+t); if (!b || !p) continue;
+    const on = t===k; b.setAttribute("aria-selected", on?"true":"false"); b.tabIndex = on?0:-1; if (on) p.removeAttribute("hidden"); else p.setAttribute("hidden","");
+    if (on && focus) b.focus();
+  }
+}
+function amTabKey(e){
+  const ks = ["ozet","saha","tablo"], cur = ks.findIndex(t=>{ const b=$("am-t-"+t); return b && b.getAttribute("aria-selected")==="true"; });
+  let n = -1;
+  if (e.key==="ArrowRight") n = (cur+1)%3; else if (e.key==="ArrowLeft") n = (cur+2)%3; else if (e.key==="Home") n = 0; else if (e.key==="End") n = 2;
+  if (n>=0){ e.preventDefault(); amTab(ks[n], true); }
 }
 const SHORTST = ["G1","G2","G3","S16","ÇF","YF","F"];
 function record(){ const w=S.T.res.filter(r=>r.res==="W").length; return [w,7-w]; }
@@ -66,6 +100,14 @@ function shareTextTr(){
 }
 function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 function fitText(c,txt,max){ let s=txt; while(c.measureText(s).width>max && s.length>3) s=s.slice(0,-2); return s===txt?s:s+"…"; }
+// paylaşım görseli oyuncu kartları: yerleşim tek yerde hesaplanır (test de bunu kullanır). Kutu = kart + halka + mevki etiketi, kartın merkezi sahadaki konumda.
+const SHARE_CW = 104;
+const nmFs = sn => sn.length<=6 ? 2.7 : sn.length<=8 ? 2.25 : sn.length<=10 ? 1.95 : 1.75; // mini kartla aynı soyad boyu kuralı (7b: nmLen)
+function shareLayout(slots, px, py, pw, ph){
+  const cw = SHARE_CW, th = Math.round(cw*.54), nh = Math.round(cw*.3), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
+  return slots.map(s => { const cx = px+pw*s.x/100, cy = py+ph*s.y/100, x = Math.round(cx-cw/2), y = Math.round(cy-H/2);
+    return { s, x, y, w:cw, h:H, th, nh, lh, ring, box:{ l:x-ring, t:y-ring, r:x+cw+ring, b:y+H } }; });
+}
 function makeShareCanvas(){
   const T=S.T, W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
   const F = "'Barlow Condensed','Arial Narrow',system-ui,sans-serif";
@@ -100,13 +142,23 @@ function makeShareCanvas(){
   c.beginPath(); c.moveTo(px+40,py+ph/2); c.lineTo(px+pw-40,py+ph/2); c.stroke();
   c.beginPath(); c.arc(W/2,py+ph/2,90,0,Math.PI*2); c.stroke();
   c.strokeRect(W/2-170,py+ph-120,340,120); c.strokeRect(W/2-170,py,340,120);
-  const col = r => r>=92?TH("#ffb703"):r>=88?TH("#b388ff"):r>=84?TH("#00c2a8"):TH("#4a3a5a");
-  for(const s of S.slots){ const p=s.p, x=px+pw*s.x/100, y=py+ph*s.y/100;
-    c.fillStyle=col(p.r); c.beginPath(); c.arc(x,y,38,0,Math.PI*2); c.fill();
-    c.lineWidth=4; c.strokeStyle= p.r>=LEGEND?TH("#ffb703"):TH("#ffffff"); c.stroke();
-    c.fillStyle= (p.r>=92||(p.r>=84&&p.r<88))?TH("#1d1200"):"#fff"; c.font=`900 30px ${F}`; c.fillText(S.almanac?"?":p.r,x,y+11);
-    c.fillStyle="#fff"; c.shadowColor="rgba(0,0,0,.6)"; c.shadowBlur=6; c.font=`800 24px ${F}`; c.fillText(fitText(c,short(p.n),190),x,y+68);
-    c.font=`600 18px ${F}`; c.fillStyle="rgba(255,255,255,.8)"; c.fillText(fitText(c,`${p.team} ${p.season.slice(2)}`,190),x,y+92); c.shadowBlur=0; }
+  // oyuncular: sahadaki mini kartla aynı dil (üstte forma rengi + reyting, altta koyu zeminde soyad, altında mevki)
+  const ringC = r => S.almanac ? "rgba(255,255,255,.35)" : r>=92?TH("#ffb703"):r>=88?TH("#b388ff"):r>=84?TH("#00c2a8"):"rgba(255,255,255,.35)";
+  const dup = dupSur(S.slots.map(s=>s.p));
+  for(const g of shareLayout(S.slots,px,py,pw,ph)){ const p=g.s.p, cw=g.w, X=g.x, Y=g.y, th=g.th, nh=g.nh, k=cw/10, kc=kitC(p.team), ink=inkOn(kc[0]);
+    c.save(); rr(c,X,Y,cw,th+nh,k*.9); c.shadowColor="rgba(0,0,0,.55)"; c.shadowBlur=14; c.shadowOffsetY=5; c.fillStyle=TH("#0d0216"); c.fill(); c.restore();
+    c.save(); rr(c,X,Y,cw,th+nh,k*.9); c.clip();
+    c.fillStyle=kc[0]; c.fillRect(X,Y,cw,th); c.fillStyle=kc[1]; c.fillRect(X,Y+th-Math.round(th*.13),cw,Math.round(th*.13));
+    c.fillStyle=TH("#0d0216"); c.fillRect(X,Y+th,cw,nh); c.restore();
+    c.lineWidth=g.ring; c.strokeStyle=ringC(p.r); rr(c,X,Y,cw,th+nh,k*.9); c.stroke();
+    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.6)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.0);
+    if (p.off){ c.fillStyle="#f08a24"; c.beginPath(); c.arc(X+cw-k*1.6,Y+k*1.6,k*1.1,0,Math.PI*2); c.fill(); c.fillStyle="#fff"; c.font=`800 ${Math.round(k*1.5)}px ${F}`; c.fillText("!",X+cw-k*1.6,Y+k*2.1); }
+    let sn=sur(p.n); if (dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn=short(String(p.n).trim());
+    let nf=Math.round(k*nmFs(sn)); c.fillStyle="#fff"; c.font=`700 ${nf}px ${F}`;
+    while (c.measureText(sn).width>cw-k*.6 && nf>Math.round(k*1.5)){ nf--; c.font=`700 ${nf}px ${F}`; } // önce küçül, sığmazsa son çare kes (üç nokta dahil sığar)
+    let sx=sn; while (c.measureText(sx).width>cw-k*.6 && sx.length>2){ sx=sx.slice(0,-1); if (c.measureText(sx+"…").width<=cw-k*.6){ sx+="…"; break; } }
+    c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34);
+    c.fillStyle="rgba(255,255,255,.9)"; c.shadowColor="rgba(0,0,0,.7)"; c.shadowBlur=4; c.font=`700 ${Math.round(k*1.6)}px ${F}`; c.fillText(LABEL[g.s.pos],X+cw/2,Y+th+nh+3+g.lh*.8); c.shadowBlur=0; }
   // alt bilgi
   const pw2=teamPower(T.me,S.style);
   c.textAlign="left"; c.fillStyle=TH("#ffffff"); c.font=`800 32px ${F}`;
@@ -127,11 +179,12 @@ async function openShare(){
       <button class="btn" onclick="nativeShare()">📤 Paylaş</button>
       <button class="btn ghost" onclick="copyResult()">📋 Metni kopyala</button>
     </div>
-    <p class="mut" id="cp" style="font-size:13px;margin:10px 0 0">İndirme açılmazsa görsele basılı tut (bilgisayarda sağ tık) ve "Resmi kaydet" de.</p>
+    <p class="mut" id="sharecp" style="font-size:13px;margin:10px 0 0">İndirme açılmazsa görsele basılı tut (bilgisayarda sağ tık) ve "Resmi kaydet" de.</p>
     <textarea id="sharetxt" readonly style="width:100%;margin-top:8px;background:#0f1813;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px" rows="5">${esc(shareText())}</textarea></div>`;
   m.addEventListener("click", e=>{ if(e.target===m) closeShare(); });
   document.body.appendChild(m);
 }
+const shareMsg = t => { const e = $("sharecp") || $("cp"); if (e) e.textContent = t; };
 function closeShare(){ document.getElementById("sharebox")?.remove(); }
 async function downloadShare(){
   const fname=`superlig-7-0-${Date.now()}.png`;
@@ -142,12 +195,12 @@ async function downloadShare(){
         const blob = await (await fetch(S.shareUrl)).blob();
         try { await dl.save({filename:fname, data:blob}); }
         catch(e1){ await dl.save({filename:fname, data:new Uint8Array(await blob.arrayBuffer())}); }
-        $("cp").textContent="Görsel kaydedildi ✓"; return;
+        shareMsg("Görsel kaydedildi ✓"); return;
       }
     }
-  } catch(e){ if (e && /declin|cancel|abort/i.test(String(e.code||e.name||e.message))) { $("cp").textContent="İndirme iptal edildi."; return; } }
+  } catch(e){ if (e && /declin|cancel|abort/i.test(String(e.code||e.name||e.message))) { shareMsg("İndirme iptal edildi."); return; } }
   try { const a=document.createElement("a"); a.href=S.shareUrl; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
-    $("cp").textContent="İndiriliyor… İnmezse görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."; } catch(e){ $("cp").textContent="İndirme açılmadı. Görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."; }
+    shareMsg("İndiriliyor… İnmezse görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."); } catch(e){ shareMsg("İndirme açılmadı. Görsele basılı tut ya da sağ tıkla, 'Resmi kaydet' de."); }
 }
 async function nativeShare(){
   const txt=shareText();
@@ -156,11 +209,11 @@ async function nativeShare(){
     if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:txt}); return; }
     if (navigator.share) { await navigator.share({text:txt}); return; }
     throw 0;
-  } catch(e){ if (e && e.name==="AbortError") return; $("cp").textContent="Bu tarayıcı direkt paylaşımı desteklemiyor. Görseli indirip ya da metni kopyalayıp paylaşabilirsin."; }
+  } catch(e){ if (e && e.name==="AbortError") return; shareMsg("Bu tarayıcı direkt paylaşımı desteklemiyor. Görseli indirip ya da metni kopyalayıp paylaşabilirsin."); }
 }
 function copyResult(){
   const txt=shareText(), ta=$("sharetxt");
-  const ok=()=>$("cp").textContent="Metin kopyalandı ✓", fail=()=>{ if(ta){ ta.focus(); ta.select(); } $("cp").textContent="Otomatik kopyalanamadı. Kutudaki metin seçili, kopyala de."; };
+  const ok=()=>shareMsg("Metin kopyalandı ✓"), fail=()=>{ if(ta){ ta.focus(); ta.select(); } shareMsg("Otomatik kopyalanamadı. Kutudaki metin seçili, kopyala de."); };
   try { navigator.clipboard.writeText(txt).then(ok, ()=>{ try{ ta.select(); document.execCommand("copy")?ok():fail(); }catch(e){fail()} }); } catch(e){ fail(); }
 }
 

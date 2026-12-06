@@ -10,6 +10,7 @@ W: 01-temel.css, 02-tema-tv.css
 away: 01-temel.css, 02-tema-tv.css
 badge: 01-temel.css, 02-tema-tv.css
 bar: 01-temel.css, 02-tema-tv.css
+bench: 03-saha-forma-kulube.css, 29-sabit-saha.css
 bh: 01-temel.css, 02-tema-tv.css
 big: 01-temel.css, 02-tema-tv.css
 bm: 01-temel.css, 02-tema-tv.css
@@ -17,39 +18,47 @@ bn: 03-saha-forma-kulube.css, 05-mac-onu-mac.css
 brow: 03-saha-forma-kulube.css, 05-mac-onu-mac.css
 bslot: 03-saha-forma-kulube.css, 05-mac-onu-mac.css
 bt: 01-temel.css, 02-tema-tv.css
-btn: 01-temel.css, 02-tema-tv.css, 07-mobil-duzeltmeler.css
+btn: 01-temel.css, 02-tema-tv.css, 07-mobil-duzeltmeler.css, 29-sabit-saha.css
 card: 01-temel.css, 02-tema-tv.css
 champ: 01-temel.css, 02-tema-tv.css
 chemlist: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
 chip: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
 clock: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
 cur: 01-temel.css, 02-tema-tv.css
-draft: 01-temel.css, 05-mac-onu-mac.css
-draw: 01-temel.css, 07-mobil-duzeltmeler.css
-drawbtns: 01-temel.css, 07-mobil-duzeltmeler.css
+dk: 24-mini-kart.css, 29-sabit-saha.css
+dk-grid: 24-mini-kart.css, 29-sabit-saha.css
+dk-n: 24-mini-kart.css, 29-sabit-saha.css
+dk-pb: 24-mini-kart.css, 29-sabit-saha.css
+draft: 01-temel.css, 05-mac-onu-mac.css, 29-sabit-saha.css
+draw: 01-temel.css, 07-mobil-duzeltmeler.css, 29-sabit-saha.css
+drawbtns: 01-temel.css, 07-mobil-duzeltmeler.css, 29-sabit-saha.css
 ev-goal: 01-temel.css, 02-tema-tv.css
+exitc: 09-cikis.css, 29-sabit-saha.css
 full: 03-saha-forma-kulube.css, 24-mini-kart.css
 ghost: 01-temel.css, 02-tema-tv.css
 gold: 01-temel.css, 02-tema-tv.css
 got: 01-temel.css, 02-tema-tv.css
-grid: 01-temel.css, 05-mac-onu-mac.css
+grid: 01-temel.css, 05-mac-onu-mac.css, 29-sabit-saha.css
 hint: 01-temel.css, 02-tema-tv.css
 ht: 05-mac-onu-mac.css, 07-mobil-duzeltmeler.css
 inp: 01-temel.css, 02-tema-tv.css
+kc-leg: 24-mini-kart.css, 29-sabit-saha.css
 leader: 01-temel.css, 02-tema-tv.css
 logo: 01-temel.css, 02-tema-tv.css
 mbox: 01-temel.css, 02-tema-tv.css
 me: 01-temel.css, 02-tema-tv.css
 modal: 01-temel.css, 02-tema-tv.css
 mode: 01-temel.css, 02-tema-tv.css
+mut: 01-temel.css, 29-sabit-saha.css
 nat: 01-temel.css, 02-tema-tv.css
 no: 17-yayin-modu.css, 24-mini-kart.css
 ok: 01-temel.css, 02-tema-tv.css, 24-mini-kart.css
 on: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
 online: 01-temel.css, 02-tema-tv.css
+pathbar: 09-cikis.css, 29-sabit-saha.css
 penh: 01-temel.css, 02-tema-tv.css
 pensc: 01-temel.css, 02-tema-tv.css
-pitch: 01-temel.css, 02-tema-tv.css, 03-saha-forma-kulube.css, 05-mac-onu-mac.css
+pitch: 01-temel.css, 02-tema-tv.css, 03-saha-forma-kulube.css, 05-mac-onu-mac.css, 29-sabit-saha.css
 pl: 01-temel.css, 02-tema-tv.css
 pos: 01-temel.css, 02-tema-tv.css
 preview: 01-temel.css, 02-tema-tv.css
@@ -62,7 +71,8 @@ rq: 01-temel.css, 02-tema-tv.css
 rv: 01-temel.css, 02-tema-tv.css
 score: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
 sel: 01-temel.css, 02-tema-tv.css
+side: 01-temel.css, 29-sabit-saha.css
 slot: 01-temel.css, 03-saha-forma-kulube.css, 24-mini-kart.css
-stats: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css
+stats: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css, 29-sabit-saha.css
 tag: 01-temel.css, 02-tema-tv.css
 tn: 01-temel.css, 02-tema-tv.css, 05-mac-onu-mac.css

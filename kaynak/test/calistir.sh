@@ -17,6 +17,7 @@ echo "▶ kimya çizgileri (9 diziliş x 7 genişlik x 3 ekran)"; python3 kimya-
 echo "▶ karar anı (ekran, sayaç, kayıt/devam; BASE=eski sürüm html'i verilirse eski kayıt da denenir)"; BASE="${BASE:-}" python3 karar-ani.py "$HTML" || fail=1
 echo "▶ gol anı"; python3 gol-ani.py "$HTML" || fail=1
 echo "▶ kura animasyonu"; python3 kura-anim.py "$HTML" || fail=1
+echo "▶ telefonda sabit saha (draft: 6 genişlik x 7 yükseklik x 9 diziliş, dokunuş, yedek, günlük, dil, tema)"; python3 sabit-saha.py "$HTML" || fail=1
 echo "▶ meydan okuma / günlük mod determinizmi (LIVE=canlı html'i verilirse canlıyla da karşılaştırır)"; LIVE="${LIVE:-}" python3 deterministik.py "$HTML" || fail=1
 echo "▶ ekran robotu (Türkçe)"; python3 robot.py "$HTML" || fail=1
 echo "▶ ekran robotu (İngilizce)"; DIL=en python3 robot.py "$HTML" || fail=1

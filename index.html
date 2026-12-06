@@ -1012,6 +1012,44 @@ body.kl-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.am-pop,.am-rise,.am-rise2{animation:none}.am-cf{display:none}.am-start.mode{transition:none}}
 .am-sahawrap{max-width:460px;margin:0 auto}
 .am-recx{display:flex;justify-content:center;align-items:center;flex-wrap:wrap}.am-recx .recx{margin:2px 0 6px}.am-recx .am-q{margin-top:-4px}
+/* TELEFONDA DRAFT: saha en üstte ve ekranda sabit, kartlar altından kayar.
+   Sadece dikey telefonda (≤700px genişlik, ≥540px yükseklik). Yatay telefon ve bilgisayar eskisi gibi. */
+@media (max-width:700px) and (min-height:540px){
+  body:has(.grid.draft) #betanote{display:none}
+  body:has(.grid.draft) .pathbar{margin:2px 0 6px}
+  body:has(.grid.draft) .pathbar .exitc{padding:5px 10px;font-size:12px;min-height:34px}
+
+  .grid.draft{gap:6px}
+  .grid.draft>div:first-child{display:contents}
+  .grid.draft .draw{order:-3;margin-bottom:0;gap:4px}
+  .grid.draft .draw h2{font-size:14px}
+  .grid.draft .drawbtns{grid-template-columns:1fr 1fr;gap:6px}
+  .grid.draft .drawbtns .btn{min-height:38px;font-size:12px;padding:6px 6px;line-height:1.15}
+
+  .grid.draft>.side{order:-2;position:sticky;top:0;z-index:20;margin:0;padding:4px 0 6px;
+    background:var(--bg);box-shadow:0 10px 14px -10px #000d}
+  .grid.draft>.side .pitch{aspect-ratio:358/470;height:clamp(390px,46svh,440px);width:auto;max-width:100%;margin:0 auto}
+  .grid.draft>.side .kc-leg{display:none}
+  .grid.draft>.side .stats{margin-top:4px;padding:3px 8px}
+  .grid.draft>.side .stat b{font-size:14px}
+  .grid.draft>.side .stat span{font-size:10px}
+
+  .grid.draft #restartbox{order:-3}
+  /* seçilen kart kutusu ve klavyeyle odaklanan kart sabit sahanın arkasında kalmasın */
+  .grid.draft #selcard,.grid.draft .dk{scroll-margin-top:calc(clamp(390px,46svh,440px) + 70px)}
+  .grid.draft .dk-pb{display:none}
+  /* yedek seçerken saha + kulübe birlikte çok yer tutar: orada saha üstte ama sabit değil */
+  .grid.draft>.side:has(.bench){position:static;box-shadow:none}
+}
+@media (max-width:700px) and (min-height:540px) and (max-height:780px){
+  .grid.draft .draw .mut{display:none}
+  .grid.draft .draw h2{margin-top:4px!important}
+}
+@media (max-width:700px) and (min-width:360px) and (min-height:540px){
+  .grid.draft .dk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .grid.draft .dk{height:clamp(96px,30cqw,112px)}
+  .grid.draft .dk-n{font-size:clamp(10px,2.9cqw,13px);letter-spacing:0;padding-left:2px;padding-right:2px}
+}
 </style>
 </head>
 <body>

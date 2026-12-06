@@ -20,6 +20,16 @@ function chemistry(players){
   for (const [a,b] of DUOS) if(names.has(a)&&names.has(b)){ total+=1; parts.push(`Efsane ikili: ${short(a)} & ${short(b)} +1`); }
   return { total: Math.min(5,total), parts };
 }
+// oyuncu kartı için: kadroda bu oyuncuya değen kimya bağları (chemistry() ile aynı kurallar ve değerler)
+function chemOf(n, players){
+  const me = players.find(p=>p.n===n); if (!me) return [];
+  const out = [];
+  if (me.key){ const k = players.filter(p=>p.key===me.key).length; if (k>1) out.push({kind:"key", key:me.key, n:k, v:(k-1)*0.5}); }
+  const c = players.filter(p=>p.team===me.team).length; if (c>=3) out.push({kind:"club", team:me.team, n:c, v:c>=5?2:c===4?1.5:1});
+  const names = new Set(players.map(p=>p.n));
+  for (const [a,b] of DUOS) if ((a===n||b===n) && names.has(a) && names.has(b)) out.push({kind:"duo", a, b, v:1});
+  return out;
+}
 function teamPower(players, style){
   const allAvg = avg(players.map(p=>p.r)) - 3;
   const by = k => { const a = players.filter(p=>p.pos===k).map(p=>p.r); return a.length ? avg(a) : allAvg; };
@@ -62,7 +72,7 @@ function renderReady(){
       <button class="btn ghost" onclick="${S.mode==='real'?'renderRealPicker()':'renderStart()'}">${S.mode==='real'?'Başka takım seç':'Baştan kur'}</button></div>`}
     </div>
     <div class="side rd-side"><p class="mut rd-hint">✋ Değişiklik için bir oyuncuya, sonra yerine geçeceği oyuncuya dokun.</p>${pitchHTML()}${benchHTML()}${statsHTML()}</div>
-  </div>`;
+  </div>${readyStripHTML()}`;
   if (fresh) toTop();
 }
 

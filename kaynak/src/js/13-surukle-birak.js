@@ -7,7 +7,7 @@ function enableDrag(root, onDrop, onTap){
       const src=el.dataset.drag, sx=e.clientX, sy=e.clientY; let ghost=null, hov=null;
       try { el.setPointerCapture(e.pointerId); } catch(_){}
       const target = ev => { const x=document.elementFromPoint(ev.clientX,ev.clientY); return x && x.closest ? x.closest("[data-drop]") : null; };
-      const move = ev => { if (!ghost && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 8){ ghost=el.cloneNode(true); ghost.classList.add("dragghost"); ghost.style.width=el.offsetWidth+"px"; document.body.appendChild(ghost); el.classList.add("dragging"); }
+      const move = ev => { if (!ghost && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 8){ ghost=el.cloneNode(true); ghost.classList.add("dragghost"); ghost.style.width=el.offsetWidth+"px"; ghost.style.setProperty("--sw", el.offsetWidth+"px"); document.body.appendChild(ghost); el.classList.add("dragging"); }
         if (ghost){ ev.preventDefault(); ghost.style.left=ev.clientX+"px"; ghost.style.top=ev.clientY+"px";
           if (ev.clientY < 70) window.scrollBy(0,-14); else if (ev.clientY > window.innerHeight-70) window.scrollBy(0,14); const tg=target(ev); if (tg!==hov){ hov?.classList.remove("hov"); hov=tg; if (hov && hov!==el) hov.classList.add("hov"); } } };
       const end = ev => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", end); el.removeEventListener("pointercancel", cancel);
@@ -24,8 +24,15 @@ function xiPitch(){
   const T=S.T, sel=T.sel, selP = sel ? pAt(sel) : null;
   return `<div class="pitch lp">${T.xi.map((s,k)=>{ const p=s.p, pen=penOf(p,s.pos), r=Math.round(effR(T,p,s.pos)), out=isOut(T,p.n), me=sel==="x:"+k;
     let prev=""; if (selP && !me){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
-    return `<div class="slot full ${me?"selx":""} ${out?"outx":""} ${p.r>=LEGEND?"leg":""}" style="--x:${s.x};--y:${s.y}" data-drag="x:${k}" data-drop="x:${k}">
-      ${SHIRT(kitC(p.team), r, pen>0)}<div class="nm">${out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""}${esc(short(p.n))}</div><div class="tm">${LABEL[s.pos]}${pen?` <b class="neg">−${pen}</b>`:""}</div>${prev}</div>`; }).join("")}</div>`;
+    return `<div class="slot full ${me?"selx":""} ${out?"outx":""} ${p.r>=LEGEND?"leg":""}" style="--x:${s.x};--y:${s.y}" data-drag="x:${k}" data-drop="x:${k}" aria-label="${esc(p.n)}, ${showR(r)}, ${LABEL[s.pos]}">
+      ${miniKart(p, {r, drop:pen>0, pre:out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""})}${mkPos(LABEL[s.pos], pen?` <b class="neg">−${pen}</b>`:"")}${prev}</div>`; }).join("")}</div>`;
+}
+// seçili oyuncu (sahadan ya da yedekten) için alttan kart şeridi
+function preStripHTML(){
+  const T=S.T, sel=T.sel; if (!sel) return "";
+  const p = pAt(sel); if (!p) return "";
+  const [k,i]=sel.split(":"), pos = k==="x" ? T.xi[+i].pos : null;
+  return kartSeritHTML(p, pos, Math.round(k==="x" ? effR(T,p,pos) : p.base), "tapSel('"+sel+"')");
 }
 function doMove(a,b){
   const T=S.T; T.sel=null; if (!a||!b||a===b) return renderPre();

@@ -36,10 +36,11 @@ function halfTime(M, a, b){
         ${msg?`<div class="tacnote ${msg[0]}" style="margin-top:6px">${msg[1]}</div>`:""}
         ${M.subs.length?`<div class="mut" style="font-size:13px;margin-top:6px">${M.subs.map(s=>`🔁 ${esc(short(s.out.n))} → ${esc(short(s.in.n))}`).join(" · ")}</div>`:""}
         ${inline ? benchHTML2 : ""}`:""}
-        <div class="row wz-nav">${navH}</div></div>`;
+        <div class="row wz-nav">${navH}</div></div>${hstep===2 && selP ? kartSeritHTML(selP, sel[0]==="x" ? T.xi[+sel.split(":")[1]].pos : null, sel[0]==="x" ? selP.r : selP.base, "window.__hsel('"+sel+"')") : ""}`;
       if (!inline){ if ($("mbench")) $("mbench").innerHTML = hstep===2 ? `<div class="card mbench">${benchHTML2}</div>` : ""; if ($("mgo")) $("mgo").innerHTML = hstep===2 ? `<div class="mgo">${goHTML.replace('style="margin-top:12px"','')}</div>` : ""; }
       msg=null;
       enableDrag($("mgrid")||$("htbox"), move, tap); };
+    window.__hsel = id => { sel=null; draw(); };
     window.__hs = k => { style=k; draw(); };
     window.__hm = k => { ment=k; draw(); };
     window.__hst = k => { hstep=k; sel=null; draw(); try{ $("htbox").scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){} };
@@ -57,39 +58,40 @@ function oppXI(o){
   const pl=[...o.pl].sort((a,b)=>b.r-a.r), take=(g,n)=>pl.filter(p=>p.pos===g).slice(0,n);
   let xi=[...take("GK",1),...take("DF",4),...take("MF",4),...take("FW",2)];
   for (const p of pl){ if (xi.length>=11) break; if (!xi.includes(p) && p.pos!=="GK") xi.push(p); }
-  const Y={GK:5,DF:15,MF:29,FW:42}, X={GK:[50],DF:[14,38,62,86],MF:[13,38,62,87],FW:[37,63]}, lines={GK:[],DF:[],MF:[],FW:[]}; xi.forEach(p=>lines[p.pos].push(p));
+  const Y={GK:5.5,DF:15.5,MF:28,FW:40}, X={GK:[50],DF:[14,38,62,86],MF:[13,38,62,87],FW:[37,63]}, lines={GK:[],DF:[],MF:[],FW:[]}; xi.forEach(p=>lines[p.pos].push(p));
   return Object.entries(lines).flatMap(([g,ps])=>ps.map((p,i)=>({p, x: ps.length===X[g].length ? X[g][i] : ps.length===1?50:12+i*76/(ps.length-1), y:Y[g]})));
 }
 // iki takım tek sahada: rakip üst yarı, sen alt yarı. edit=true iken (devre arası) senin oyuncuların sürüklenebilir.
 // maç sahasında bizim oyuncuların dikey konumları: her diziliş için elle dizildi (FORMATIONS'taki sırayla, sahanın yüzdesi).
 // Aynı hattakiler aynı yükseklikte, hatlar arası eşit; 9 dizilişte telefon ve bilgisayarda isim/not çakışması yok (test/saha-cakisma.py).
 const MP_TABLE = {
-  "4-3-3":   [96, 85,85,85,85, 66,75,66, 54,52,54],
-  "4-4-2":   [96, 85,85,85,85, 69,69,69,69, 54,54],
-  "3-5-2":   [96, 85,85,85, 65,65,75,65,65, 53,53],
-  "4-2-3-1": [96, 85,85,85,85, 75,75, 64,64,64, 53],
-  "4-1-4-1": [96, 85,85,85,85, 75, 64,64,64,64, 53],
-  "4-4-1-1": [96, 85,85,85,85, 72,72,72,72, 62, 52],
-  "4-3-1-2": [96, 85,85,85,85, 68,75,68, 61.5, 51.5,51.5],
-  "3-4-3":   [96, 85,85,85, 69,69,69,69, 54,52,54],
-  "5-3-2":   [96, 80,85,85,85,80, 67,75,67, 54,54],
+  "4-3-3":   [95, 85,85,85,85, 66,75,66, 54,52,54],
+  "4-4-2":   [95, 85,85,85,85, 69,69,69,69, 54,54],
+  "3-5-2":   [95, 85,85,85, 65,65,75,65,65, 53,53],
+  "4-2-3-1": [95, 85,85,85,85, 75,75, 64,64,64, 53],
+  "4-1-4-1": [95, 85,85,85,85, 75, 64,64,64,64, 53],
+  "4-4-1-1": [95, 85,85,85,85, 72,72,72,72, 62, 52],
+  "4-3-1-2": [95, 85,85,85,85, 68,75,68, 61.5, 51.5,51.5],
+  "3-4-3":   [95, 85,85,85, 69,69,69,69, 54,52,54],
+  "5-3-2":   [95, 80,85,85,85,80, 67,75,67, 54,54],
 };
 function mpYs(xi){
   const f = Object.keys(FORMATIONS).find(k => FORMATIONS[k].length===xi.length && FORMATIONS[k].every((s,i)=>s[0]===xi[i].pos && s[2]===xi[i].y));
   const t = f && MP_TABLE[f];
-  return xi.map((s,i)=> t ? t[i] : (s.pos==="GK" ? 96 : 52 + Math.max(0, Math.min(64, s.y-13)) * 33/64));
+  return xi.map((s,i)=> t ? t[i] : (s.pos==="GK" ? 95 : 52 + Math.max(0, Math.min(64, s.y-13)) * 33/64));
 }
 function matchPitchHTML(M,T,o,ht){
-  const sel = ht && ht.sel, selP = ht && ht.selP;
+  const sel = ht && ht.sel, selP = ht && ht.selP, meP = [], oppP = [];
   const sc = M._sc || M.g || [0,0], rate = liveRatings(M, M._shown ?? M.ev.length, sc[0], sc[1]);
   const mine = new Set(T.xi.map(s=>kitC(s.p.team)[0])), oc0 = kitC(o.t.team), oc = mine.has(oc0[0]) ? [oc0[1], oc0[0]] : oc0; // aynı renkse rakip deplasman formasıyla
-  const opp = oppXI(o).map(({p,x,y})=>`<div class="slot full mp-o" style="--x:${x};--y:${y}">${SHIRT(oc, p.r)}${lrTag(rate(p,1))}<div class="nm" title="${esc(p.n)}">${esc(short(p.n))}</div></div>`).join("");
+  const opp = oppXI(o).map(({p,x,y},oi)=>{ oppP[oi]=p; return `<div class="slot full mp-o" style="--x:${x};--y:${y}" onclick="kartOpp(${oi})" role="button" aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, c:oc})}${lrTag(rate(p,1))}</div>`; }).join("");
   const YS = mpYs(T.xi);
   const me = T.xi.map((s,k)=>{ const p=slotPlayer(M,T,k), y = YS[k];
     if (!p) return `<div class="slot mp-m" style="--x:${s.x};--y:${y}"><div class="dot">🟥</div></div>`;
-    const pen=penOf(p,s.pos), subIn=M.subs.some(x=>x.in.n===p.n), act = ht ? `data-drag="x:${k}" data-drop="x:${k}"` : "";
+    meP[k]=p; const pen=penOf(p,s.pos), subIn=M.subs.some(x=>x.in.n===p.n), act = ht ? `data-drag="x:${k}" data-drop="x:${k}"` : "";
     let prev=""; if (selP && sel && sel[0]==="b"){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
-    return `<div class="slot full mp-m ${sel==="x:"+k?"selx":""} ${pen?"offp":""}" style="--x:${s.x};--y:${y}" ${act}>${SHIRT(kitC(p.team), p.r, pen>0)}${lrTag(rate(p,0))}<div class="nm" title="${esc(p.n)}">${subIn?"🔁 ":""}${esc(short(p.n))}</div>${prev}</div>`; }).join("");
+    return `<div class="slot full mp-m ${sel==="x:"+k?"selx":""} ${pen?"offp":""}" style="--x:${s.x};--y:${y}" ${act} ${ht?"":`onclick="kartMine(${k})" role="button"`} aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, drop:pen>0, pre:subIn?"🔁 ":""})}${lrTag(rate(p,0))}${prev}</div>`; }).join("");
+  MPL = {meP, oppP, T, o};
   return `<div class="pitch mp ${ht?"mp-edit":""}"><div class="mp-lbl mp-lt">${kit(o.t.team)}${esc(o.name)}</div><div class="mp-lbl mp-lb">${esc(myName())}</div>${opp}${me}</div>`;
 }
 function onPitchHTML(M,T){
@@ -121,9 +123,9 @@ async function runMatchInner(rid){
         <div id="mgo"></div>
         <div class="card">
           <div class="mut" style="text-align:center;font-weight:700">${T.single?"Santra":STAGES[i]} · Hakem: ${esc(T.ref)}</div>
-          <div class="score"><div class="tn">${esc(myName())}<div class="mut" style="font-size:12px;font-weight:400" id="mystyle">${S.form} · ${STYLES[T.style].e} ${esc(T.style)}</div></div>
+          <div class="score"><div class="tn">${tnName(myName())}<div class="mut" style="font-size:12px;font-weight:400" id="mystyle">${S.form} · ${STYLES[T.style].e} ${esc(T.style)}</div></div>
             <div><div class="big" id="sc">0-0</div><div class="clock" id="clk">0'</div><div class="bar"><i id="bar"></i></div><div id="rc" style="font-size:12px;color:#ff7a7a;margin-top:4px"></div></div>
-            <div class="tn">${kit(o.t.team)}${esc(o.name)}<div class="mut" style="font-size:12px;font-weight:400">${STYLES[o.pw.style].e} ${esc(o.pw.style)}${coachOf(o.t)?` · TD: ${esc(coachOf(o.t))}`:""}</div></div></div>
+            <div class="tn">${kit(o.t.team)}${tnName(o.name)}<div class="mut" style="font-size:12px;font-weight:400">${STYLES[o.pw.style].e} ${esc(o.pw.style)}${coachOf(o.t)?` · TD: ${esc(coachOf(o.t))}`:""}</div></div></div>
           <div class="atk-w"><span class="atk-lb">Atak</span>${atkHTML(o,"atk-a")}</div>
           ${ctrOf(T.style,o.pw.style)>0?`<div class="tacnote good">✓ Tarzın rakibe karşı avantajlı (${esc(T.style)} > ${esc(o.pw.style)})</div>`:ctrOf(o.pw.style,T.style)>0?`<div class="tacnote bad">⚠ Rakibin tarzı sana karşı avantajlı (${esc(o.pw.style)} > ${esc(T.style)})</div>`:""}
           <div id="after" class="m-after"></div>

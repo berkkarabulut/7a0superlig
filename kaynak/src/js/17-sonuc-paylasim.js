@@ -32,6 +32,7 @@ function finish(){
   $("play").innerHTML = `${pathHTML()}
     <div class="card result">
       <div class="rec ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
+      <div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>
       <div class="big ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
       <div class="site">⚽ SÜPER LİG 7-0 · <a href="https://${SITE}/" target="_blank">${SITE}</a></div>
       <p class="mut">${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}${S.mode==="daily"?` · Bütçe ${S.spent}/${DAILY_BUDGET} M`:""}${S.almanac?" · Almanak":""}</p>
@@ -99,11 +100,11 @@ function makeShareCanvas(){
   c.beginPath(); c.moveTo(px+40,py+ph/2); c.lineTo(px+pw-40,py+ph/2); c.stroke();
   c.beginPath(); c.arc(W/2,py+ph/2,90,0,Math.PI*2); c.stroke();
   c.strokeRect(W/2-170,py+ph-120,340,120); c.strokeRect(W/2-170,py,340,120);
-  const col = r => r>=90?TH("#e8221a"):r>=87?TH("#ffb703"):r>=84?TH("#00c2a8"):r>=80?TH("#3d8bff"):TH("#4a3a5a");
+  const col = r => r>=92?TH("#ffb703"):r>=88?TH("#b388ff"):r>=84?TH("#00c2a8"):TH("#4a3a5a");
   for(const s of S.slots){ const p=s.p, x=px+pw*s.x/100, y=py+ph*s.y/100;
     c.fillStyle=col(p.r); c.beginPath(); c.arc(x,y,38,0,Math.PI*2); c.fill();
     c.lineWidth=4; c.strokeStyle= p.r>=LEGEND?TH("#ffb703"):TH("#ffffff"); c.stroke();
-    c.fillStyle= (p.r>=84&&p.r<90)?TH("#1d1200"):"#fff"; c.font=`900 30px ${F}`; c.fillText(S.almanac?"?":p.r,x,y+11);
+    c.fillStyle= (p.r>=92||(p.r>=84&&p.r<88))?TH("#1d1200"):"#fff"; c.font=`900 30px ${F}`; c.fillText(S.almanac?"?":p.r,x,y+11);
     c.fillStyle="#fff"; c.shadowColor="rgba(0,0,0,.6)"; c.shadowBlur=6; c.font=`800 24px ${F}`; c.fillText(fitText(c,short(p.n),190),x,y+68);
     c.font=`600 18px ${F}`; c.fillStyle="rgba(255,255,255,.8)"; c.fillText(fitText(c,`${p.team} ${p.season.slice(2)}`,190),x,y+92); c.shadowBlur=0; }
   // alt bilgi

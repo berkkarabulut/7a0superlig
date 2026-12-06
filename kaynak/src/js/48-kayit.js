@@ -90,7 +90,7 @@ function devamEt(){
   show("play");
   const T = S.T;
   try {
-    if (k.nerede === "draft") renderDraft();
+    if (k.nerede === "draft"){ dkResume(); renderDraft(); }
     else if (k.nerede === "ready") renderReady();
     else if (T && k.nerede === "pre") renderPre();
     else if (T && k.nerede === "live"){ renderPre(); setTimeout(() => runMatch(), 0); }   // maç ortasında kalan maç: direkt aynı maça dön (taktik değiştirip yeniden deneme yok)

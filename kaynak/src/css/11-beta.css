@@ -6,4 +6,5 @@
 .betanote span{flex:1}
 .betanote a{color:var(--gold);font-weight:800}
 .betanote .bn-x{background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer;padding:2px 6px}
-@media (max-width:700px){.betanote{margin:8px 10px 0;font-size:12px}}
+.bn-s{display:none}
+@media (max-width:700px){.betanote{margin:8px 10px 0;font-size:12px;padding:5px 10px}.betanote .bn-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bn-l{display:none}.bn-s{display:inline}}

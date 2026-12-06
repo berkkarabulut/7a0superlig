@@ -48,9 +48,9 @@ function renderPre(){
   <div class="wz">
       <div class="card">
         <div class="mut" style="text-align:center;font-weight:700;letter-spacing:.5px;text-transform:uppercase">${T.single?"Santra":STAGES[i]} · Maç önü</div>
-        <div class="score pre"><div class="tn">${esc(myName())}<div class="mut" style="font-size:12px;font-weight:400">${S.form} · ${STYLES[T.style].e} ${esc(T.style)}</div></div>
+        <div class="score pre"><div class="tn">${tnName(myName())}<div class="mut" style="font-size:12px;font-weight:400">${S.form} · ${STYLES[T.style].e} ${esc(T.style)}</div></div>
           <div><div class="big vs">VS</div><div class="clock">⚖️ ${esc(T.ref)}</div></div>
-          <div class="tn">${kit(o.t.team)}${esc(o.name)}<div class="mut" style="font-size:12px;font-weight:400">${STYLES[os].e} ${esc(os)}${coachOf(o.t)?` · TD: ${esc(coachOf(o.t))}`:""}</div></div></div>
+          <div class="tn">${kit(o.t.team)}${tnName(o.name)}<div class="mut" style="font-size:12px;font-weight:400">${STYLES[os].e} ${esc(os)}${coachOf(o.t)?` · TD: ${esc(coachOf(o.t))}`:""}</div></div></div>
         <div class="stats" style="margin-top:4px"><div class="stat"><b>${pw.att.toFixed(1)}</b><span>Hücumun</span></div><div class="stat"><b>${pw.def.toFixed(1)}</b><span>Savunman</span></div>
           <div class="stat"><b>${o.pw.att.toFixed(1)}</b><span>Rakip hücum</span></div><div class="stat"><b>${o.pw.def.toFixed(1)}</b><span>Rakip savunma</span></div></div>
         ${T.notes.length?`<div class="hint card" style="margin-top:10px">${T.notes.join("<br>")}</div>`:""}
@@ -68,7 +68,7 @@ function renderPre(){
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">İlk 11'ini ayarla</h3>${T.xi.some((s,k)=>s.p.n!==T.orig[k])?`<button class="chip" onclick="resetXi()">↺ Kurduğum 11'e dön</button>`:""}</div>
       <p class="mut" style="font-size:13px;margin:4px 0 8px">Oyuncuyu sürükleyip başka bir mevkiye ya da yedeğin üstüne bırak, veya önce birine sonra diğerine dokun. Kırmızı reyting: oyuncu mevkisi dışında, gücü düşüyor. Maç içindeki değişiklikler sonraki maça taşınmaz.</p>
-      <div id="lpbox">${xiPitch()}
+      <div id="lpbox">${xiPitch()}${preStripHTML()}
       ${T.msg?`<div class="tacnote ${T.msg[0]}" style="margin-top:6px">${T.msg[1]}</div>`:""}
       <h3 style="margin-top:14px">Yedekler</h3>
       ${T.bench.length?`<div class="lineup">${T.bench.map((p,k)=>{ const sel=T.sel==="b:"+k;

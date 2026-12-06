@@ -83,7 +83,7 @@ def run(name, vp, b):
     # 3) kadro kurma
     def s3():
         pg.evaluate("()=>startDraft()"); pg.evaluate(FILL, 3); time.sleep(0.3)
-        chk("03-kadro", ".drawbtns .restart", ".drawbtns .btn:not(.restart)", ".pl:not([disabled])", ".pitch")
+        chk("03-kadro", ".drawbtns .restart", ".drawbtns .btn:not(.restart)", ".dk", ".pitch")
         pg.evaluate("()=>{ const i=S.cur.players.findIndex(canPick); pick(i); }"); time.sleep(0.3)
         chk("03b-oyuncu-secili", "#selcard .chip")
         click(".drawbtns .restart"); chk("03c-bastan-basla", "#restartbox .btn", "#restartbox .btn.ghost")
@@ -92,7 +92,7 @@ def run(name, vp, b):
     # 4) yedekler
     def s4():
         pg.evaluate(FILL, None); time.sleep(0.3)
-        chk("04-yedek", ".benchintro .btn", ".bench", ".pl:not([disabled])")
+        chk("04-yedek", ".benchintro .btn", ".bench", ".dk")
         pg.evaluate(BENCH, None); time.sleep(0.3)
         if pg.evaluate("()=>S.phase==='bench'"): pg.evaluate("()=>skipBench()")
         time.sleep(0.3)

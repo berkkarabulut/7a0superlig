@@ -77,18 +77,17 @@ function skipBench(){ S.bench = S.bench.filter(s=>s.p); renderReady(); }
 const anyPickable = () => S.cur.players.some(canPick);
 const showR = r => S.almanac ? "?" : r;
 
-const SHIRT = (c,r,drop) => `<div class="shirt"><svg viewBox="0 0 40 38"><path d="M13 3 Q20 8 27 3 L37 8 L40 17 L33 19 L32 37 L8 37 L7 19 L0 17 L3 8 Z" fill="${c[0]}"/><path d="M0 17 L7 19 L7.3 15.6 L1.1 13.5 Z M40 17 L33 19 L32.7 15.6 L38.9 13.5 Z" fill="${c[1]}"/><path d="M18.3 7.4 L21.7 7.4 L21.7 37 L18.3 37 Z" fill="${c[1]}" opacity=".45"/><path d="M13 3 Q20 8 27 3 L25.4 2.3 Q20 6 14.6 2.3 Z" fill="${c[1]}"/><path d="M15.6 3.6 L20 8.6 L24.4 3.6" fill="none" stroke="${c[1]}" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3 Q20 8 27 3 L37 8 L40 17 L33 19 L32 37 L8 37 L7 19 L0 17 L3 8 Z" fill="url(#shg)"/><path d="M13 3 Q20 8 27 3 L37 8 L40 17 L33 19 L32 37 L8 37 L7 19 L0 17 L3 8 Z" fill="none" stroke="#0008" stroke-width=".9" stroke-linejoin="round"/></svg><span class="rv rb ${tier(r)} ${drop?"drop":""}">${showR(r)}</span></div>`;
-// formaların ışık/gölge degradesi: sayfada bir kez tanımlanır
-try { if (typeof document!=="undefined" && document.body && !document.getElementById("shgdefs")) document.body.insertAdjacentHTML("afterbegin", `<svg id="shgdefs" width="0" height="0" style="position:absolute"><defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs></svg>`); } catch(e){}
 function pitchHTML(){
   const selP = (S.sel!=null && S.cur && S.phase!=="bench") ? S.cur.players[S.sel] : null;
   const rs = S.phase==="ready" ? S.rsel : null, rp = rs ? (rs.k==="x" ? S.slots[rs.i].p : S.bench[rs.i].p) : null;
   return `<div class="pitch ${S.phase==="ready"?"rd-edit":""}">${S.slots.map((s,si)=>{ const ok = selP && !s.p && fits(selP,s.pos);
     const rsel = rs && rs.k==="x" && rs.i===si, rok = rp && !rsel && readyCanSwap({k:"x",i:si});
-    const tap = S.phase==="ready" ? `onclick="readyTap('x',${si})"` : (ok?`onclick="place(${si})"`:""); return `
-    <div class="slot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${s.pos==="GK"?"gk":""} ${s.p&&s.p.r>=LEGEND?"leg":""} ${ok?(natural(selP,s.pos)?"ok":"ok near"):""} ${selP&&!ok&&!s.p?"no":""} ${s.p&&s.p.off?"offp":""}" style="--x:${s.x};--y:${s.y}" ${tap}>
-      ${s.p ? SHIRT(kitC(s.p.team), s.p.r) : `<div class="dot">${LABEL[s.pos]}</div>`}
-      ${s.p?`<div class="nm">${esc(short(s.p.n))}</div><div class="tm">${esc(s.p.team)} ${s.p.season.slice(2)}</div>`:(ok?`<div class="nm">${NAME[s.pos]}${natural(selP,s.pos)?"":` −${penaltyFor(selP,s.pos)}`}</div>`:"")}
+    // dokunma: hazır ekranında takas seçimi, draftta boş yere koy, dolu oyuncuda kartı aç
+    const tap = S.phase==="ready" ? `onclick="readyTap('x',${si})"` : ok ? `onclick="place(${si})"` : s.p ? `onclick="kartSlot(${si})"` : "";
+    const lbl = s.p ? `aria-label="${esc(s.p.n)}, ${showR(s.p.r)}, ${LABEL[s.pos]}"` : "";
+    return `
+    <div class="slot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${s.pos==="GK"?"gk":""} ${s.p&&s.p.r>=LEGEND?"leg":""} ${ok?(natural(selP,s.pos)?"ok":"ok near"):""} ${selP&&!ok&&!s.p?"no":""} ${s.p&&s.p.off?"offp":""}" style="--x:${s.x};--y:${s.y}" ${tap} ${s.p&&tap?`role="button" ${lbl}`:""}>
+      ${s.p ? miniKart(s.p, {r:s.p.r}) + mkPos(LABEL[s.pos]) : `<div class="dot">${LABEL[s.pos]}</div>${ok&&!natural(selP,s.pos)?`<div class="mk-hint" title="${NAME[s.pos]}">−${penaltyFor(selP,s.pos)}</div>`:""}`}
     </div>`;}).join("")}</div>`;
 }
 function benchHTML(){
@@ -96,7 +95,7 @@ function benchHTML(){
   const selP = (S.sel!=null && S.cur && S.phase==="bench") ? S.cur.players[S.sel] : null;
   return `<div class="bench"><div class="bh2">YEDEK KULÜBESİ</div><div class="brow">${S.bench.map((s,si)=>{ const ok = selP && !s.p && fits(selP,s.pos);
     const rs = S.phase==="ready" ? S.rsel : null, rsel = rs && rs.k==="b" && rs.i===si, rok = rs && !rsel && s.p && readyCanSwap({k:"b",i:si});
-    return `<div class="bslot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${ok?"ok":""}" ${S.phase==="ready"&&s.p?`onclick="readyTap('b',${si})"`:ok?`onclick="place(${si})"`:""}>${s.p?`<span class="rv ${tier(s.p.base)}">${showR(s.p.base)}</span><span class="bn">${esc(short(s.p.n))}</span>`:`<span class="bl">${LABEL[s.pos]}</span>`}</div>`; }).join("")}</div></div>`;
+    return `<div class="bslot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${ok?"ok":""}" ${S.phase==="ready"&&s.p?`onclick="readyTap('b',${si})"`:ok?`onclick="place(${si})"`:s.p?`onclick="kartBench(${si})"`:""}>${s.p?`<span class="rv ${tier(s.p.base)}">${showR(s.p.base)}</span><span class="bn">${esc(short(s.p.n))}</span>`:`<span class="bl">${LABEL[s.pos]}</span>`}</div>`; }).join("")}</div></div>`;
 }
 function renderDraft(){
   kayitAl("draft");
@@ -124,24 +123,20 @@ function renderDraft(){
       ${free&&S.rerolls>0?`<div class="card hint">Bu takımda boş yerlerine konabilecek oyuncu yok. <b>Yeniden çek (${S.rerolls} hak).</b></div>`:""}
       ${noNatural&&!free&&!S.forced?`<div class="card hint">Bu takımda boş yerlerine <b>asıl mevkisinde</b> oynayacak oyuncu yok. Mevki dışı koyarsan −${OFFPOS} reyting kaybedersin. ${S.rerolls>0?`<b>Yeniden çekmeni öneririz (${S.rerolls} hakkın var).</b>`:`<b>Yeniden çekme hakkın bitti</b>, birini mevki dışı koymak zorundasın. Takımın zorlanacak.`}</div>`:""}
       ${S.sel!=null?`<div class="card" id="selcard" style="margin-bottom:10px;border-color:var(--gold)"><b>${esc(t.players[S.sel].n)}</b> · nereye koyalım? <span class="mut">Sahada yanan yerlerden birine dokun.</span>
-        <div class="row" style="margin-top:8px">${S.slots.map((s,si)=>(!s.p&&fits(t.players[S.sel],s.pos))?`<button class="chip ${natural(t.players[S.sel],s.pos)?"on":"nearc"}" onclick="place(${si})">${NAME[s.pos]}${natural(t.players[S.sel],s.pos)?"":nearFit(t.players[S.sel],s.pos)?` (mevki dışı −${OFFPOS})`:` (zorunlu −${FORCED})`}</button>`:"").join("")}<button class="chip" onclick="S.sel=null;renderDraft()">Vazgeç</button></div>
+        <div class="row" style="margin-top:8px">${S.slots.map((s,si)=>(!s.p&&fits(t.players[S.sel],s.pos))?`<button class="chip ${natural(t.players[S.sel],s.pos)?"on":"nearc"}" onclick="place(${si})">${NAME[s.pos]}${natural(t.players[S.sel],s.pos)?"":nearFit(t.players[S.sel],s.pos)?` (mevki dışı −${OFFPOS})`:` (zorunlu −${FORCED})`}</button>`:"").join("")}<button class="chip" onclick="openKart({p:S.cur.players[S.sel],tid:S.cur.id})">Kartı aç</button><button class="chip" onclick="S.sel=null;renderDraft()">Vazgeç</button></div>
         ${natOK(t.players[S.sel])?"":`<div class="hint" style="margin-top:10px">${esc(short(t.players[S.sel].n))}'nın asıl mevkisi (${roles(t.players[S.sel]).map(r=>NAME[r]).join(", ")}) kadronda dolu. Mevki dışı koyarsan −${OFFPOS} olur.
           ${natList.length?` Bu takımdan asıl mevkisine uyanlar: <b>${natList.map(p=>esc(short(p.n))).join(", ")}</b>.`:""}
           <br><b>Dikkat:</b> mevki dışı her oyuncu takımının hücum ve savunmasını ${TEAM_OFF} puan düşürür, kazanmak çok zorlaşır.
           ${S.rerolls>0?`<div class="row" style="margin-top:8px"><button class="btn blink" onclick="reroll()">🎲 Yeniden çek (${S.rerolls} hak)</button></div>`:`<div style="margin-top:6px"><b>Yeniden çekme hakkın kalmadı.</b></div>`}</div>`}
       </div>`:""}
-      <div class="plist">${t.players.map((p,i)=>`
-        <button class="pl ${S.sel===i?"sel":""} ${canPick(p)?(natOK(p)?"nat":"nearp"):""}" onclick="pick(${i})" ${canPick(p)?"":"disabled"}>
-          <span class="pos ${p.p[0]}">${roles(p).map(r=>LABEL[r]).join("/")}</span>
-          <span>${esc(p.n)}${p.r>=LEGEND&&!S.almanac?'<span class="seal" title="Efsane">★</span>':""}</span>
-          <span class="rt">${inSquad(p.n)?'<span class="tag in">Kadronda</span>':canPick(p)?(natOK(p)?'<span class="tag ok">✓</span>':`<span class="tag nr">−${S.forced?FORCED:OFFPOS}</span>`):""}<span class="rv ${tier(p.r)}">${showR(p.r)}</span>${S.mode==="daily"?`<span class="price">${price(p.r)} M</span>`:""}</span>
-        </button>`).join("")}</div>
+      ${dkGridHTML()}
       <div class="row" style="margin:8px 0"><button class="chip" onclick="openMultiReport('${esc(t.season)}','${esc(t.team).replace(/'/g,"\\'")}')">🚩 Bu kadroda hata bildir</button></div>
       <p class="mut" style="font-size:13px">Boş yerler: ${[...openPos()].join(", ")} · ${bp?"Yedek seçerken oyuncuya dokunman yeter, kulübede uygun yere kendisi geçer.":"Oyuncuya dokun, sahada nereye koyacağını seç."} Sarı: asıl mevkisi. Turuncu: mevki dışı (oyuncu −${OFFPOS}, takım gücü −${TEAM_OFF}). Kadro başına ${REROLLS} yeniden çekme hakkın var.</p>
-      ${S.almanac?"":`<div class="legend"><span class="rv r90">90+</span><span class="rv r87">87-89</span><span class="rv r84">84-86</span><span class="rv r80">80-83</span><span class="rv r70">&lt;80</span></div>`}
+      ${S.almanac?"":`<div class="legend"><span class="rv r90">92+ efsane</span><span class="rv r87">88-91</span><span class="rv r84">84-87</span><span class="rv r70">83 altı</span></div>`}
     </div>
     <div class="side">${pitchHTML()}${bp?benchHTML():""}${statsHTML()}</div>
   </div>`;
+  dkAfter();
   if (S.sel!=null) document.getElementById("selcard")?.scrollIntoView?.({block:"center",behavior:"smooth"});
 }
 
@@ -158,6 +153,10 @@ function readyCanSwap(t){
 function readySet(r, p){
   if (r.k==="x"){ const pos=S.slots[r.i].pos, pen=penaltyFor(p,pos); S.slots[r.i].p = {...p, r:p.base-pen, off:pen>0, forced:false}; }
   else S.bench[r.i].p = {...p, r:p.base, off:false, forced:false};
+}
+function readyStripHTML(){
+  const r = S.rsel; if (!r) return ""; const p = readyPlayer(r); if (!p) return "";
+  return kartSeritHTML(p, r.k==="x" ? S.slots[r.i].pos : null, r.k==="x" ? p.r : p.base, `readyTap('${r.k}',${r.i})`);
 }
 function readyTap(k, i){
   const t = {k, i};

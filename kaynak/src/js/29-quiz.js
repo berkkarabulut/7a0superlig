@@ -12,7 +12,7 @@ function quizPitch(t, lines){
   if (!b) return `<div class="qpitch qbig">${lines.map(ps=>`<div class="qline">${ps.map(p=>`<span class="qp"><span class="pos ${p.p[0]}">${roles(p).map(r=>LABEL[r])[0]}</span>${esc(p.n)}</span>`).join("")}</div>`).join("")}</div>`;
   const F = FORMATIONS[b.form], c = ["#ece6f7","#6b4f86"];
   return `<div class="pitch mp qz-pitch">${b.pick.map((j,i)=>{ const p = t.players[j], [pos,x,y] = F[i];
-    return `<div class="slot full ${pos==="GK"?"gk":""}" style="--x:${x};--y:${y}">${SHIRT(c, LABEL[pos])}<div class="nm">${esc(short(p.n))}</div></div>`; }).join("")}<span class="qz-form">${b.form}</span></div>`;
+    return `<div class="slot full ${pos==="GK"?"gk":""}" style="--x:${x};--y:${y}">${miniKart(p, {c, rt:LABEL[pos]})}</div>`; }).join("")}<span class="qz-form">${b.form}</span></div>`;
 }
 function startQuiz(practice){
   navPush("quiz", () => startQuiz(practice));

@@ -9,3 +9,4 @@
 .minisc .atk-tr{height:9px}
 .lr{position:absolute;left:50%;top:13px;transform:translateX(-50%);background:#0b0312d9;padding:2px 4px;border-radius:4px;font:800 12.5px/1 var(--cond),sans-serif;color:#fff;white-space:nowrap;pointer-events:none;z-index:2}
 .lr.lr1{color:#ff4d4d}.lr.lr2{color:#ffa94d}.lr.lr3{color:#fff}.lr.lr4{color:#9dffa8}.lr.lr5{color:#2bff6a}.lr.lr6{color:#ffd23f}
+.pitch.mp .lr{position:static;transform:none;display:inline-block;margin-top:.35em;padding:1px 4px;font-size:clamp(9px,2.6cqw,12.5px)}

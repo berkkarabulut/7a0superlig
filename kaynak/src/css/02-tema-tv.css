@@ -25,14 +25,8 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
 .tag{border-radius:2px}.tag.ok{background:#00c2a822;color:var(--teal)}
 .badge{border-radius:2px;background:var(--acc);color:#fff;font-size:12px}
 .rv{border-radius:2px;font-family:var(--cond);font-size:17px;min-width:34px}
-.rv.r90{background:linear-gradient(0deg,#e30a17,#ff5a36);color:#fff}.rv.r87{background:#ffb703;color:#1d1200}.rv.r84{background:#00c2a8;color:#00241f}
-.rv.r80{background:#3d8bff;color:#fff}.rv.r70{background:#4a3a5a;color:#e8dcf0}.rv.rq{background:#4a3a5a;color:#e8dcf0}
-.slot.full .dot{border:2px solid #fff;font-family:var(--cond);font-size:15px}
-.slot.full .dot.t-r90{background:linear-gradient(0deg,#e30a17,#ff5a36);color:#fff}.slot.full .dot.t-r87{background:#ffb703;color:#1d1200}
-.slot.full .dot.t-r84{background:#00c2a8;color:#00241f}.slot.full .dot.t-r80{background:#3d8bff;color:#fff}.slot.full .dot.t-r70{background:#4a3a5a;color:#fff}
-.slot.leg .dot{box-shadow:0 0 0 3px var(--gold)}
-.slot.ok .dot{background:var(--gold);color:#1d1200}
-.slot .nm{font-family:var(--cond);font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+.rv.r90{background:#ffb703;color:#1d1200}.rv.r87{background:#b388ff;color:#1d0a3a}.rv.r84{background:#00c2a8;color:#00241f}
+.rv.r70{background:#4a3a5a;color:#e8dcf0}.rv.rq{background:#4a3a5a;color:#e8dcf0}
 .pitch{border-radius:4px;border:2px solid #3e1a5c;box-shadow:inset 0 0 0 2px #ffffff10}
 .stats{border-left:3px solid var(--acc)}
 .stat b{font-weight:800;font-size:24px}

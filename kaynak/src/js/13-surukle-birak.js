@@ -23,10 +23,11 @@ const pAt = id => { const T=S.T, [k,i]=id.split(":"); return k==="x" ? T.xi[+i]?
 function xiPitch(){
   const T=S.T, sel=T.sel, selP = sel ? pAt(sel) : null;
   const dup = dupSur(T.xi.map(s=>s.p));
-  return `<div class="pitch lp">${T.xi.map((s,k)=>{ const p=s.p, pen=penOf(p,s.pos), r=Math.round(effR(T,p,s.pos)), out=isOut(T,p.n), me=sel==="x:"+k;
+  const kc = T.xi.filter(s=>s.p && !isOut(T,s.p.n)).map(s=>({p:s.p, x:s.x, y:s.y}));   // kimya çizgileri: cezalı/sakat oyuncu sahada sayılmaz (lineup ile aynı)
+  return `<div class="pitch lp">${kcLayer(kc)}${T.xi.map((s,k)=>{ const p=s.p, pen=penOf(p,s.pos), r=Math.round(effR(T,p,s.pos)), out=isOut(T,p.n), me=sel==="x:"+k;
     let prev=""; if (selP && !me){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
     return `<div class="slot full ${me?"selx":""} ${out?"outx":""} ${p.r>=LEGEND?"leg":""}" style="--x:${s.x};--y:${s.y}" data-drag="x:${k}" data-drop="x:${k}" aria-label="${esc(p.n)}, ${showR(r)}, ${LABEL[s.pos]}">
-      ${miniKart(p, {r, dup, drop:pen>0, pre:out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""})}${mkPos(LABEL[s.pos], pen?`<b class="neg">−${pen}</b>`:"")}${prev}</div>`; }).join("")}</div>`;
+      ${miniKart(p, {r, dup, drop:pen>0, pre:out?(T.outs[p.n].k==="susp"?"🟥 ":"🚑 "):""})}${mkPos(LABEL[s.pos], pen?`<b class="neg">−${pen}</b>`:"")}${prev}</div>`; }).join("")}</div>${kcLegend(kc)}`;
 }
 // seçili oyuncu (sahadan ya da yedekten) için alttan kart şeridi
 function preStripHTML(){

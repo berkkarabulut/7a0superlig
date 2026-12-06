@@ -1,8 +1,8 @@
 // ---------- maç ----------
 const MENTS = { "Aynen devam":{att:0,def:0}, "Hücuma geç":{att:2,def:-2}, "Skoru koru":{att:-2,def:2} };
-function halfTime(M, a, b){
+function halfTime(M, a, b, st0){
   return new Promise(res => {
-    const T=S.T; let style=T.style, ment="Aynen devam", sel=null, msg=null, hstep=0;
+    const T=S.T; let style=st0||T.style, ment="Aynen devam", sel=null, msg=null, hstep=0;
     const cur = k => slotPlayer(M,T,k);
     const benchAv = () => { const used=new Set(M.pl[0].map(p=>p.n)); return T.bench.map((p,i)=>({p,i})).filter(x=>!isOut(T,x.p.n)&&!used.has(x.p.n)); };
     const doSub = (k, bi) => { const outP=cur(k), bp=T.bench[bi], pos=T.xi[k].pos; if(!outP||!bp) return;
@@ -147,7 +147,7 @@ async function runMatchInner(rid){
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
   const anim = async (m0,m1) => { for (let m=m0;m<=m1;m++){
     while (ei<M.ev.length && M.ev[ei].m<=m){
-      const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); }
+      const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
       if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?` · 🟥 Rakip ${11-rr[1]} kişi`:""); }
@@ -157,13 +157,31 @@ async function runMatchInner(rid){
     if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m/len*100)+"%";
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
       await nap(ms); } } };
+  // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)
+  let kararN = 0, curStyle = T.style;
+  const playHalf = async (m0, m1, half) => {
+    if (!ms || !kararAcik()){ M.run(m0,m1); await anim(m0,m1); return; }
+    for (let m=m0; m<=m1; m++){
+      const e0 = M.ev.length, a0 = a, b0 = b;
+      M.run(m,m); await anim(m,m);
+      if (kararN>=KARAR_MAX || !kararUygunDk(half,m)) continue;
+      const why = kararSebep(M.ev.slice(e0), a0, b0); if (!why) continue;
+      kararN++;
+      const left = 11 - redsTxt()[0];
+      const r = await kararAni(M, T, o, {m, kind:why.kind, who:why.who, a, b, left, style:curStyle}); if (S.runId!==rid) throw "iptal";
+      $("after").innerHTML = "";
+      if (r.how==="sure") add(`<li class="penh"><span>⏱️ Süre doldu, maç devam ediyor</span></li>`);
+      if (r.style!==curStyle){ curStyle = r.style; add(`<li class="penh"><span>📋 Tarz değişti: ${STYLES[curStyle].e} ${esc(curStyle)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[curStyle].e} ${curStyle}`; }
+      { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
+    }
+  };
   add(`<li class="penh"><span>🟢 Hakem ${esc(T.ref)} başlama düdüğünü çaldı</span></li>`); sfx("start");
   if (missing) $("rc").innerHTML = `Senin takım ${11-missing} kişi`;
-  M.run(1,45); await anim(1,45);
+  await playHalf(1,45,1);
   $("clk").textContent="Devre arası"; sfx("half"); add(`<li class="penh"><span>⏸️ ${esc(T.ref)} ilk yarıyı bitirdi: ${a}-${b}</span></li>`);
-  if (ms){ const h = await halfTime(M,a,b); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
+  if (ms){ const h = await halfTime(M,a,b,curStyle); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
   { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
-  M.run(46,90); await anim(46,90);
+  await playHalf(46,90,2);
   let et=false;
   if (isKo && M.g[0]===M.g[1]){ et=true; len=120; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
   const r = M.result(et);

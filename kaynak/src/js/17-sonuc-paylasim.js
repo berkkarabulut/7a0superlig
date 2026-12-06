@@ -104,7 +104,7 @@ function fitText(c,txt,max){ let s=txt; while(c.measureText(s).width>max && s.le
 const SHARE_CW = 104;
 const nmFs = sn => sn.length<=6 ? 2.7 : sn.length<=8 ? 2.25 : sn.length<=10 ? 1.95 : 1.75; // mini kartla aynı soyad boyu kuralı (7b: nmLen)
 function shareLayout(slots, px, py, pw, ph){
-  const cw = SHARE_CW, th = Math.round(cw*.54), nh = Math.round(cw*.3), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
+  const cw = SHARE_CW, th = Math.round(cw*.4), nh = Math.round(cw*.44), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
   return slots.map(s => { const cx = px+pw*s.x/100, cy = py+ph*s.y/100, x = Math.round(cx-cw/2), y = Math.round(cy-H/2);
     return { s, x, y, w:cw, h:H, th, nh, lh, ring, box:{ l:x-ring, t:y-ring, r:x+cw+ring, b:y+H } }; });
 }
@@ -151,13 +151,19 @@ function makeShareCanvas(){
     c.fillStyle=kc[0]; c.fillRect(X,Y,cw,th); c.fillStyle=kc[1]; c.fillRect(X,Y+th-Math.round(th*.13),cw,Math.round(th*.13));
     c.fillStyle=TH("#0d0216"); c.fillRect(X,Y+th,cw,nh); c.restore();
     c.lineWidth=g.ring; c.strokeStyle=ringC(p.r); rr(c,X,Y,cw,th+nh,k*.9); c.stroke();
-    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.6)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.0);
+    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.2)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.1);
     if (p.off){ c.fillStyle="#f08a24"; c.beginPath(); c.arc(X+cw-k*1.6,Y+k*1.6,k*1.1,0,Math.PI*2); c.fill(); c.fillStyle="#fff"; c.font=`800 ${Math.round(k*1.5)}px ${F}`; c.fillText("!",X+cw-k*1.6,Y+k*2.1); }
-    let sn=sur(p.n); if (dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn=short(String(p.n).trim());
-    let nf=Math.round(k*nmFs(sn)); c.fillStyle="#fff"; c.font=`700 ${nf}px ${F}`;
-    while (c.measureText(sn).width>cw-k*.6 && nf>Math.round(k*1.5)){ nf--; c.font=`700 ${nf}px ${F}`; } // önce küçül, sığmazsa son çare kes (üç nokta dahil sığar)
-    let sx=sn; while (c.measureText(sx).width>cw-k*.6 && sx.length>2){ sx=sx.slice(0,-1); if (c.measureText(sx+"…").width<=cw-k*.6){ sx+="…"; break; } }
-    c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34);
+    // ad üstte (küçük, soluk), soyad altta (kalın): sahadaki mini kartla aynı. Her satır karta sığana kadar küçülür; son çare üç nokta.
+    const [ad, sn] = adSoyad(p.n), mw = cw-k*.6;
+    const fit = (txt, f0, fmin, wt) => { let f=f0; c.font=`${wt} ${f}px ${F}`; while (c.measureText(txt).width>mw && f>fmin){ f--; c.font=`${wt} ${f}px ${F}`; }
+      let x=txt; while (c.measureText(x).width>mw && x.length>2){ x=x.slice(0,-1); if (c.measureText(x+"…").width<=mw){ x+="…"; break; } } return [x,f]; };
+    const [sx, nf] = fit(sn, Math.round(k*Math.min(2.05, nmFs(sn))), Math.round(k*1.1), 800);
+    if (ad){ const [ax, af] = fit(ad, Math.max(Math.round(k*1.0), Math.min(Math.round(k*1.7), Math.round(nf*.84))), Math.round(k*1.0), 600);
+      // iki satır bloğu isim alanında dikey ortalanır, satırlar birbirine değmez (büyük harf ~0,72 em, alt uzantı ~0,22 em)
+      const top = Y+th+Math.max(2,(nh-(af*.95+nf*.95))/2), b1 = top+af*.74, b2 = b1+af*.22+nf*.78;
+      c.fillStyle="rgba(255,255,255,.75)"; c.font=`600 ${af}px ${F}`; c.fillText(ax,X+cw/2,b1);
+      c.fillStyle="#fff"; c.font=`800 ${nf}px ${F}`; c.fillText(sx,X+cw/2,b2); }
+    else { c.fillStyle="#fff"; c.font=`800 ${nf}px ${F}`; c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34); }
     c.fillStyle="rgba(255,255,255,.9)"; c.shadowColor="rgba(0,0,0,.7)"; c.shadowBlur=4; c.font=`700 ${Math.round(k*1.6)}px ${F}`; c.fillText(LABEL[g.s.pos],X+cw/2,Y+th+nh+3+g.lh*.8); c.shadowBlur=0; }
   // alt bilgi
   const pw2=teamPower(T.me,S.style);

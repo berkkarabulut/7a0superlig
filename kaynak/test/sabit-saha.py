@@ -10,14 +10,15 @@ from playwright.sync_api import sync_playwright
 import time, sys, os
 HTML=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","..","index.html"))
 WIDTHS=[320,360,375,390,414,430]; HEIGHTS=[568,640,667,740,800,844,932]
-CHK="""(SEL)=>{ const P=document.querySelector(SEL); if(!P) return ['saha yok']; const pr=P.getBoundingClientRect(); const sl=[...P.querySelectorAll('.slot.full')]; const bad=[];
+CHK="""(SEL)=>{ mkFit(true); const P=document.querySelector(SEL); if(!P) return ['saha yok']; const pr=P.getBoundingClientRect(); const sl=[...P.querySelectorAll('.slot.full')]; const bad=[];
  const rs=sl.map(e=>[e,e.getBoundingClientRect()]); const nm=e=>e.getAttribute('aria-label')||e.textContent.trim().slice(0,20);
  for(const [e,r] of rs){ if(r.left<pr.left+1||r.right>pr.right-1||r.top<pr.top+1||r.bottom>pr.bottom-1) bad.push('taşma '+nm(e));
-   const n=e.querySelector('.mk-nm'); if(n && parseFloat(getComputedStyle(n).fontSize)<8.99) bad.push('isim <9px '+nm(e)); }
+   for(const x of e.querySelectorAll('.mk-nm span')){ if(parseFloat(getComputedStyle(x).fontSize)<6.49) bad.push('isim <6.5px '+x.textContent); if(x.scrollWidth>x.clientWidth+1) bad.push('isim kesildi '+x.textContent); } }
  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i][1],b=rs[j][1]; if(a.left<b.right+3.5&&b.left<a.right+3.5&&a.top<b.bottom+3.5&&b.top<a.bottom+3.5) bad.push('örtüşme '+nm(rs[i][0])+' x '+nm(rs[j][0]));}
  return bad;}"""
+LONGS=["Tim Jabol-Folcarelli","Saidou Panandétiguiri","Amir Hadžiahmetović","Halil İbrahim Akçay","Youssef Aït Bennasser","Colin Kazim-Richards"]
 SETUP="""(f)=>{S.runId=(S.runId||0)+1; const L=saTeams(); S.santra={me:L.find(t=>t.id.includes('2026-27|Galatasaray')).id,op:L.find(t=>t.id.includes('2026-27|Fenerbahçe')).id,pk:false}; santraGo(); realSetForm(f);
- S.phase='xi'; S.cur=findTeam(S.realId); S.rolls=1; S.rerolls=2; S.used=new Set(); S.drawn=new Set(); S.deck=null; S.spent=0; renderDraft(); scrollTo(0,0); }"""
+ S.phase='xi'; S.cur=findTeam(S.realId); S.rolls=1; S.rerolls=2; S.used=new Set(); S.drawn=new Set(); S.deck=null; S.spent=0; S.slots.forEach((s,i)=>{ if(i%2==0) s.p={...s.p,n:LONGS[(i/2)%LONGS.length]}; }); renderDraft(); scrollTo(0,0); }""".replace("(f)=>{","(f)=>{ const LONGS="+__import__("json").dumps(LONGS,ensure_ascii=False)+";",1)
 GEO="""()=>{ const s=document.querySelector('.grid.draft>.side'), p=s.querySelector('.pitch'), g=document.getElementById('dkgrid');
  const r=p.getBoundingClientRect(), sr=s.getBoundingClientRect(); return {pt:r.top,pb:r.bottom,sb:sr.bottom,ih:innerHeight,iw:innerWidth,sw:document.documentElement.scrollWidth,
  gt:g.getBoundingClientRect().top+scrollY, gb:g.getBoundingClientRect().bottom+scrollY, pos:getComputedStyle(s).position, ord:getComputedStyle(s).order}; }"""
@@ -35,7 +36,10 @@ def mk(b,w,h,lang=None,theme=None):
     pg.reload(); time.sleep(0.5); return pg
 def phone(pg,w,h,f,tag):
     global n; n+=1
-    pg.evaluate(SETUP,f); time.sleep(0.15)
+    pg.evaluate(SETUP,f); time.sleep(0.25)
+    # otomatik sığdırma (MutationObserver) elle çağırmadan çalışmış olmalı
+    auto=pg.evaluate("()=>{const sp=[...document.querySelectorAll('.grid.draft>.side .mk-nm span')]; return [sp.length, sp.filter(x=>!x.hasAttribute('data-f')).length, sp.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)]}")
+    if auto[0]==0 or auto[1] or auto[2]: fail(f"{tag} isimler kendiliğinden sığdırılmadı {auto}")
     for b in pg.evaluate(CHK,".grid.draft>.side .pitch"): fail(f"{tag} saha: {b}")
     g=pg.evaluate(GEO)
     if g["sw"]>g["iw"]+1: fail(f"{tag} sayfa yana taşıyor {g['sw']}>{g['iw']}")

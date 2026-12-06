@@ -11,12 +11,39 @@ function inkOn(c){
   const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
   return (r*299+g*587+b*114)/1000 > 150 ? "#1d1200" : "#fff";
 }
+// AD ÜSTTE, SOYAD ALTTA: "Halil İbrahim / Akçay", "Pierre / van Hooijdonk". Soyad son kelime; önündeki van/de/el/aït gibi ekler soyada katılır.
+const MK_EK = new Set(["van","von","de","da","das","do","dos","di","du","del","della","der","den","ter","le","la","el","al","bin","ben","aït","ait","mac"]);
+const adSoyad = n => { const t = String(n==null?"":n).trim().split(/\s+/); if (t.length<2) return ["", t[0]||""];
+  let i = t.length-2, s = t[t.length-1]; while (i>=1 && MK_EK.has(t[i].toLowerCase())){ s = t[i]+" "+s; i--; } return [t.slice(0,i+1).join(" "), s]; };
+// sn: aynı soyadlı iki oyuncu varsa dışarıdan gelen ayırt edici ad ("Ş. Güneş"); ad satırı zaten tam adı gösterdiği için soyad satırı soyad kalır
+function mkNm(n, sn){
+  const [a, s] = adSoyad(n);
+  return `<div class="mk-nm mk-2s" style="--la:${a.length};--ls:${s.length}" title="${esc(n)}">${a?`<span class="mk-ad">${esc(a)}</span>`:""}<span class="mk-sy">${esc(s)}</span></div>`;
+}
+// her satır kart genişliğine sığana kadar küçülür (en az 6,5px; sadece çok uzun soyadlarda); yazı tipi cihazdan cihaza değiştiği için ölçerek yapılır.
+// sadece yeni eklenen kartlar ölçülür (maç ekranında her karede tüm kartları ölçmemek için), ekran dönünce/boyut değişince hepsi yeniden.
+function mkFit(all){
+  if (typeof document==="undefined" || typeof document.querySelectorAll!=="function") return;
+  document.querySelectorAll(all ? ".mk-2s>span" : ".mk-2s>span:not([data-f])").forEach(e=>{
+    const w = e.clientWidth; if (!w) return;            // görünmüyorsa sonra
+    e.style.fontSize = ""; let fs = parseFloat(getComputedStyle(e).fontSize), k = 0;
+    while (e.scrollWidth > w + 0.5 && fs > 6.5 && k++ < 10){ fs = Math.max(6.5, fs * Math.min(0.97, w / e.scrollWidth)); e.style.fontSize = fs.toFixed(2)+"px"; }
+    e.setAttribute("data-f", "1");
+  });
+}
+let MK_RAF = 0;
+const mkFitSoon = all => { if (typeof requestAnimationFrame!=="function"){ mkFit(all); return; } if (MK_RAF) return; MK_RAF = requestAnimationFrame(()=>{ MK_RAF = 0; mkFit(all); }); };
+if (typeof MutationObserver==="function" && typeof document!=="undefined" && document.body){
+  new MutationObserver(()=>mkFitSoon(false)).observe(document.body, {childList:true, subtree:true});
+  try { addEventListener("resize", ()=>{ MK_RAF && cancelAnimationFrame(MK_RAF); MK_RAF = 0; setTimeout(()=>mkFit(true), 60); }); } catch(e){}
+  try { document.fonts && document.fonts.ready.then(()=>mkFit(true)); } catch(e){}
+}
 // o: {r: gösterilen reyting, rt: reyting yerine yazılacak metin (quiz), c: forma renkleri, drop: mevki dışı (kırmızı), pre: isim önü simge}
 function miniKart(p, o){
   o = o || {};
   const c = o.c || kitC(p.team), r = o.r!=null ? o.r : p.r;
   let sn = sur(p.n); if (o.dup && o.dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn = short(String(p.n).trim());
-  return `<div class="mk ${o.rt!=null ? "rq" : tier(r)}" style="--c1:${c[0]};--c2:${c[1]};--ink:${inkOn(c[0])}"><div class="mk-top"><span class="mk-r ${o.drop?"drop":""}">${o.rt!=null ? esc(o.rt) : showR(r)}</span>${o.pre?`<span class="mk-bd">${o.pre}</span>`:""}</div><div class="mk-nm mk-l${nmLen(sn)}" title="${esc(p.n)}">${esc(sn)}</div></div>`;
+  return `<div class="mk ${o.rt!=null ? "rq" : tier(r)}" style="--c1:${c[0]};--c2:${c[1]};--ink:${inkOn(c[0])}"><div class="mk-top"><span class="mk-r ${o.drop?"drop":""}">${o.rt!=null ? esc(o.rt) : showR(r)}</span>${o.pre?`<span class="mk-bd">${o.pre}</span>`:""}</div>${mkNm(p.n, sn)}</div>`;
 }
 // cezalı (mevki dışı) kartta etiket kısalır ("SLB/O −4" yerine "SLB −4"): kart genişliğini aşmasın; tam ad title'da
 const mkPos = (label, extra) => `<div class="mk-pos"${extra&&/\//.test(label)?` title="${esc(label)}"`:""}>${esc(extra ? String(label).split("/")[0] : label)}${extra||""}</div>`;

@@ -67,13 +67,21 @@ with sync_playwright() as p:
                     ok(len(rr_)==1, tag+f"{g['n'][:10]} reyting kartın üst bloğunda çizildi ({len(rr_)})")
                     if rr_: ok(rr_[0]["w"]<=g["w"]-8, tag+f"{g['n'][:10]} reyting kartı taşırmıyor")
                     nm=[t for t in ft if abs(t["x"]-cx)<1 and g["y"]+g["th"]<t["y"]<g["y"]+g["th"]+g["nh"]+2 and t["t"]!=rt]
-                    ok(len(nm)==1, tag+f"{g['n'][:10]} soyad kartın isim bloğunda çizildi ({len(nm)})")
-                    if nm:
-                        t=nm[0]; ok(t["x"]-t["w"]/2>=g["x"]-0.5 and t["x"]+t["w"]/2<=g["x"]+g["w"]+0.5, tag+f"{g['n'][:10]} soyad kart genişliğinde ({round(t['w'])}<={g['w']})")
-                        sn=g["n"].split(" ")[-1] if " " in g["n"].strip() else g["n"]; full=" ".join(g["n"].split(" ")[1:]) or g["n"]
-                        if variant=="dup" and g["n"] in ("Ali Yilmaz","Veli Yilmaz"): ok(t["t"].startswith(("A. Yilmaz","V. Yilmaz")), tag+f"aynı soyad: baş harfle ayrıldı ({t['t']})")
-                        elif variant!="dup" and len(full)<=9 and variant=="normal" and full.lower() not in [x.lower() for x in d["dup"]]: ok(t["t"]==full, tag+f"{full} kesilmeden yazıldı ({t['t']})")
-                        fs=float(t["f"].split("px")[0].split()[-1]); ok(fs>=15, tag+f"soyad en az 15px ({fs})")
+                    PART={"van","von","de","da","das","do","dos","di","du","del","della","der","den","ter","le","la","el","al","bin","ben","aït","ait","mac"}
+                    tk=g["n"].strip().split()
+                    if len(tk)<2: ad_,sy_="",tk[0]
+                    else:
+                        i=len(tk)-2; sy_=tk[-1]
+                        while i>=1 and tk[i].lower() in PART: sy_=tk[i]+" "+sy_; i-=1
+                        ad_=" ".join(tk[:i+1])
+                    ok(len(nm)==(2 if ad_ else 1), tag+f"{g['n'][:10]} ad+soyad kartın isim bloğunda çizildi ({len(nm)})")
+                    nm.sort(key=lambda t:t["y"])
+                    for j,t in enumerate(nm):
+                        want = ad_ if (ad_ and j==0) else sy_
+                        ok(t["x"]-t["w"]/2>=g["x"]-0.5 and t["x"]+t["w"]/2<=g["x"]+g["w"]+0.5, tag+f"{g['n'][:10]} isim satırı kart genişliğinde ({round(t['w'])}<={g['w']})")
+                        if variant=="normal" and len(want)<=12: ok(t["t"]==want, tag+f"{want} kesilmeden yazıldı ({t['t']})")
+                        fs=float(t["f"].split("px")[0].split()[-1]); ok(fs>=(10 if (ad_ and j==0) else 11), tag+f"isim satırı yeterince büyük ({fs})")
+                    if variant=="dup" and g["n"] in ("Ali Yilmaz","Veli Yilmaz") and len(nm)==2: ok(nm[0]["t"] in ("Ali","Veli"), tag+f"aynı soyad: adlarıyla ayrıldı ({nm[0]['t']})")
                     lb=[t for t in ft if t["t"]==lab and abs(t["x"]-cx)<1 and g["y"]+g["th"]+g["nh"]<t["y"]<=g["y"]+g["h"]+2]
                     ok(len(lb)>=1, tag+f"{g['n'][:10]} mevki etiketi ({lab}) kartın altında çizildi")
                 # eski öğeler duruyor: başlık, sonuç, alt bilgi metinleri

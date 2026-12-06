@@ -7,17 +7,21 @@
 from playwright.sync_api import sync_playwright
 import time, sys, os
 HTML=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","..","index.html"))
-LONG="Alexandros Papadopoulos-Konstantinopoulos"
+LONG="Tim Jabol-Folcarelli"; LONGS=["Tim Jabol-Folcarelli","Saidou Panandétiguiri","Amir Hadžiahmetović","Halil İbrahim Akçay","Youssef Aït Bennasser","El Chadaille Bitshiabu","Almir de Souza Fraga","Colin Kazim-Richards"]
 WIDTHS=[320,360,375,390,414,768,1024,1280,1440]
-CHK="""(SEL)=>{ const P=document.querySelector(SEL); if(!P) return ['saha yok: '+SEL]; const pr=P.getBoundingClientRect(); const sl=[...P.querySelectorAll('.slot.full')]; const bad=[];
+CHK="""(SEL)=>{ mkFit(true); const P=document.querySelector(SEL); if(!P) return ['saha yok: '+SEL]; const pr=P.getBoundingClientRect(); const sl=[...P.querySelectorAll('.slot.full')]; const bad=[];
  if(!sl.length) return ['kart yok: '+SEL];
  const rs=sl.map(e=>[e,e.getBoundingClientRect()]); const nm=e=>e.getAttribute('aria-label')||e.textContent.trim().slice(0,20);
  for(const [e,r] of rs){ if(r.left<pr.left+1||r.right>pr.right-1||r.top<pr.top+1||r.bottom>pr.bottom-1) bad.push('taşma '+nm(e)+' '+[r.left-pr.left,pr.right-r.right,r.top-pr.top,pr.bottom-r.bottom].map(Math.round));
-   const n=e.querySelector('.mk-nm'); if(!n) bad.push('mini kart yok '+nm(e)); else { if(parseFloat(getComputedStyle(n).fontSize)<8.99) bad.push('isim <9px '+nm(e)); const q=(n.title||'').trim().split(/\\s+/), sn=q.length>1?q.slice(1).join(' '):q[0]; if(sn.length<=9 && n.scrollWidth>n.clientWidth+1) bad.push('isim kesildi '+sn+' '+n.scrollWidth+'>'+n.clientWidth); } }
+   const n=e.querySelector('.mk-nm'); if(!n) bad.push('mini kart yok '+nm(e)); else { const sy=n.querySelector('.mk-sy'); if(!sy) bad.push('soyad satırı yok '+nm(e));
+     const parts=(n.title||'').trim().split(/\\s+/); if(parts.length>1 && !n.querySelector('.mk-ad')) bad.push('ad satırı yok '+nm(e));
+     for(const x of n.querySelectorAll('span')){ const fs=parseFloat(getComputedStyle(x).fontSize); if(fs<6.49) bad.push('isim <6.5px '+x.textContent); if(x.scrollWidth>x.clientWidth+1) bad.push('isim kesildi '+x.textContent+' '+x.scrollWidth+'>'+x.clientWidth); }
+     if(sy && parts.length && !(n.title||'').endsWith(sy.textContent)) bad.push('soyad yanlış '+n.title+' -> '+sy.textContent); } }
  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i][1],b=rs[j][1]; if(a.left<b.right+3.5&&b.left<a.right+3.5&&a.top<b.bottom+3.5&&b.top<a.bottom+3.5) bad.push('örtüşme/aralık<4px '+nm(rs[i][0])+' x '+nm(rs[j][0]));}
  return bad;}"""
 SANTRA="""(f)=>{S.runId=(S.runId||0)+1; const L=saTeams(); S.santra={me:L.find(t=>t.id.includes('2026-27|Galatasaray')).id,op:L.find(t=>t.id.includes('2026-27|Fenerbahçe')).id,pk:false}; santraGo(); realSetForm(f); }"""
-LONGN="()=>{ S.slots.forEach((s,i)=>{ if(i%3==0) s.p={...s.p,n:'"+LONG+"'}; }); renderReady(); }"
+import json as _j
+LONGN="()=>{ const L="+_j.dumps(LONGS,ensure_ascii=False)+"; S.slots.forEach((s,i)=>{ if(i%2==0) s.p={...s.p,n:L[(i/2)%L.length]}; }); renderReady(); }"
 errs=[]; tot=0
 def mk(b,w,h=900,lang=None,theme=None):
     pg=b.new_page(viewport={"width":w,"height":h})
@@ -51,7 +55,7 @@ def screens(pg,w,forms,with_mp=True,with_quiz=False):
         pg.evaluate("()=>{S.phase='xi'; S.cur=findTeam(S.realId); S.rolls=1; S.rerolls=2; S.used=new Set(); S.drawn=new Set(); S.deck=null; S.spent=0; renderDraft();}")
         check(pg,".side .pitch","draft "+str(w)+" "+f)
         pg.evaluate("()=>{S.phase='ready'; renderReady();}")
-        pg.evaluate("()=>{startSantra(); if(mustFix(S.T)) autoFixMiss(); S.T.xi.forEach((s,i)=>{ if(i%3==1) s.p={...s.p,n:'"+LONG+"'}; }); preStep(1);}")
+        pg.evaluate("()=>{startSantra(); if(mustFix(S.T)) autoFixMiss(); S.T.xi.forEach((s,i)=>{ if(i%2==1) s.p={...s.p,n:L[((i-1)/2)%L.length]}; }); preStep(1);}".replace("()=>{","()=>{ const L="+_j.dumps(LONGS,ensure_ascii=False)+";",1))
         check(pg,".pitch.lp","maç önü "+str(w)+" "+f)
         if with_mp:
             pg.evaluate("()=>{S.speed='Anında'; setTimeout(()=>runMatch(),0)}")
@@ -70,16 +74,15 @@ with sync_playwright() as p:
         pg=mk(b,w); forms=pg.evaluate("()=>Object.keys(FORMATIONS)")
         screens(pg,w,forms,with_mp=True,with_quiz=(w in (320,390,1280)))
         pg.close()
-    # S2: aynı soyadlı iki oyuncu (1980-81 Trabzonspor: Şenol Güneş / Bahaddin Güneş) sahada baş harfle ayrılır, isim kesilmez
+    # S2: aynı soyadlı iki oyuncu (1980-81 Trabzonspor: Şenol Güneş / Bahaddin Güneş) sahada ADLARIYLA ayrılır (ad üstte, soyad altta), isim kesilmez
     for w in (320,390,1280):
         pg=mk(b,w)
         r=pg.evaluate("""()=>{ const bad=[]; const t=findTeam('1980-81|Trabzonspor'); const g=t.players.filter(p=>/Güneş/.test(p.n)); if(g.length<2) return ['veri yok'];
           S.challenge=null;S.homePick=false;S.mode='solo';S.almanac=false;S.form='4-3-3';startDraft(); S.phase='ready';
           const rest=t.players.filter(p=>!/Güneş/.test(p.n)); let k=0; S.slots.forEach((s,i)=>{ s.p = i===5?g[0] : i===6?g[1] : rest[k++]; }); renderReady();
-          const names=()=>[...document.querySelectorAll('.pitch .slot.full .mk-nm')].map(n=>[n.textContent.trim(),n.scrollWidth>n.clientWidth+1]);
-          let nn=names(); if(!nn.some(x=>x[0]==='Ş. Güneş')||!nn.some(x=>x[0]==='B. Güneş')) bad.push('hazır: baş harf yok '+JSON.stringify(nn.filter(x=>/Güneş/.test(x[0]))));
-          if(nn.some(x=>x[1])) bad.push('hazır: kesik isim');
-          if(nn.filter(x=>/^[A-ZÇĞİÖŞÜ]\\. /.test(x[0])).length!==2) bad.push('hazır: baş harf yalnız çakışanlara verilmeli');
+          mkFit(true); const names=()=>[...document.querySelectorAll('.pitch .slot.full .mk-nm')].map(n=>[(n.querySelector('.mk-ad')||{}).textContent||'', n.querySelector('.mk-sy').textContent, [...n.querySelectorAll('span')].some(x=>x.scrollWidth>x.clientWidth+1)]);
+          let nn=names(); if(!nn.some(x=>x[0]==='Şenol'&&x[1]==='Güneş')||!nn.some(x=>x[0]==='Bahaddin'&&x[1]==='Güneş')) bad.push('hazır: aynı soyadlılar adlarıyla ayrılmıyor '+JSON.stringify(nn.filter(x=>/Güneş/.test(x[1]))));
+          if(nn.some(x=>x[2])) bad.push('hazır: kesik isim');
           return bad; }""")
         tot+=len(r)
         if r: print("HATA aynı soyad",w,r)

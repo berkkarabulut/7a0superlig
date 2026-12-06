@@ -746,6 +746,17 @@ body.yayin main{padding-top:6px}
 .mk-r.drop{background:#ff4d6d;color:#fff;border-radius:.2em;padding:0 .12em;text-shadow:none}
 .mk-nm{padding:calc(var(--sw,56px) * .022) calc(var(--sw,56px) * .015) calc(var(--sw,56px) * .03);background:#0d0216;color:#fff;font-family:"Barlow Condensed","Arial Narrow","TeX Gyre Heros Cn","Liberation Sans Narrow","DejaVu Sans Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,calc(var(--nf,2.2) * 1em),12.5px)}
 .mk-l1{--nf:2.7}.mk-l2{--nf:2.25}.mk-l3{--nf:1.95}.mk-l4{--nf:1.75}
+/* ad üstte (küçük, soluk), soyad altta (kalın). Her satır JS ile karta sığana kadar küçülür (mkFit) */
+.mk-nm.mk-2s{--fy:clamp(8px,calc(var(--sw,56px) * 2.45 / max(var(--ls),6)),11.5px);white-space:normal;overflow:visible;text-overflow:clip;padding:calc(var(--sw,56px)*.025) 1px calc(var(--sw,56px)*.03);line-height:1;font-size:var(--fy)}
+.mk-2s>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.mk-2s .mk-sy{font-weight:800;letter-spacing:-.03em}
+.mk-2s .mk-ad{font-weight:600;color:#ffffffbf;letter-spacing:-.02em;font-size:max(7px,min(clamp(7px,calc(var(--sw,56px) * 2 / max(var(--la),7)),9px),calc(var(--fy) * .84)))}
+/* iki satır isim kartı uzatmasın: reyting bandı biraz kısaldı */
+.mk:has(.mk-2s) .mk-top{aspect-ratio:1/.37}
+.mk:has(.mk-2s) .mk-r{font-size:2.95em;margin-top:-.1em}
+/* maç sahası dar telefonda daha sıkışık: reyting bandı biraz daha ince */
+@media(max-width:360px){.pitch.mp .mk:has(.mk-2s) .mk-top{aspect-ratio:1/.32}.pitch.mp .mk:has(.mk-2s) .mk-r{font-size:2.7em}}
+.slot.selx .mk-ad,.slot.rsel .mk-ad,.slot.hov .mk-ad{color:inherit;opacity:.8}
 .mk-pos{margin-top:.2em;font:700 clamp(9px,1.9em,11px)/1.1 var(--cond);color:#ffffffd9;letter-spacing:.03em;text-shadow:0 1px 2px #000;white-space:nowrap}
 .mk-pos:has(.neg){letter-spacing:0}.mk-pos .neg{color:#ff8da1;margin-left:.2em;font-size:.95em}
 /* boş yer */
@@ -1643,12 +1654,39 @@ function inkOn(c){
   const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
   return (r*299+g*587+b*114)/1000 > 150 ? "#1d1200" : "#fff";
 }
+// AD ÜSTTE, SOYAD ALTTA: "Halil İbrahim / Akçay", "Pierre / van Hooijdonk". Soyad son kelime; önündeki van/de/el/aït gibi ekler soyada katılır.
+const MK_EK = new Set(["van","von","de","da","das","do","dos","di","du","del","della","der","den","ter","le","la","el","al","bin","ben","aït","ait","mac"]);
+const adSoyad = n => { const t = String(n==null?"":n).trim().split(/\s+/); if (t.length<2) return ["", t[0]||""];
+  let i = t.length-2, s = t[t.length-1]; while (i>=1 && MK_EK.has(t[i].toLowerCase())){ s = t[i]+" "+s; i--; } return [t.slice(0,i+1).join(" "), s]; };
+// sn: aynı soyadlı iki oyuncu varsa dışarıdan gelen ayırt edici ad ("Ş. Güneş"); ad satırı zaten tam adı gösterdiği için soyad satırı soyad kalır
+function mkNm(n, sn){
+  const [a, s] = adSoyad(n);
+  return `<div class="mk-nm mk-2s" style="--la:${a.length};--ls:${s.length}" title="${esc(n)}">${a?`<span class="mk-ad">${esc(a)}</span>`:""}<span class="mk-sy">${esc(s)}</span></div>`;
+}
+// her satır kart genişliğine sığana kadar küçülür (en az 6,5px; sadece çok uzun soyadlarda); yazı tipi cihazdan cihaza değiştiği için ölçerek yapılır.
+// sadece yeni eklenen kartlar ölçülür (maç ekranında her karede tüm kartları ölçmemek için), ekran dönünce/boyut değişince hepsi yeniden.
+function mkFit(all){
+  if (typeof document==="undefined" || typeof document.querySelectorAll!=="function") return;
+  document.querySelectorAll(all ? ".mk-2s>span" : ".mk-2s>span:not([data-f])").forEach(e=>{
+    const w = e.clientWidth; if (!w) return;            // görünmüyorsa sonra
+    e.style.fontSize = ""; let fs = parseFloat(getComputedStyle(e).fontSize), k = 0;
+    while (e.scrollWidth > w + 0.5 && fs > 6.5 && k++ < 10){ fs = Math.max(6.5, fs * Math.min(0.97, w / e.scrollWidth)); e.style.fontSize = fs.toFixed(2)+"px"; }
+    e.setAttribute("data-f", "1");
+  });
+}
+let MK_RAF = 0;
+const mkFitSoon = all => { if (typeof requestAnimationFrame!=="function"){ mkFit(all); return; } if (MK_RAF) return; MK_RAF = requestAnimationFrame(()=>{ MK_RAF = 0; mkFit(all); }); };
+if (typeof MutationObserver==="function" && typeof document!=="undefined" && document.body){
+  new MutationObserver(()=>mkFitSoon(false)).observe(document.body, {childList:true, subtree:true});
+  try { addEventListener("resize", ()=>{ MK_RAF && cancelAnimationFrame(MK_RAF); MK_RAF = 0; setTimeout(()=>mkFit(true), 60); }); } catch(e){}
+  try { document.fonts && document.fonts.ready.then(()=>mkFit(true)); } catch(e){}
+}
 // o: {r: gösterilen reyting, rt: reyting yerine yazılacak metin (quiz), c: forma renkleri, drop: mevki dışı (kırmızı), pre: isim önü simge}
 function miniKart(p, o){
   o = o || {};
   const c = o.c || kitC(p.team), r = o.r!=null ? o.r : p.r;
   let sn = sur(p.n); if (o.dup && o.dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn = short(String(p.n).trim());
-  return `<div class="mk ${o.rt!=null ? "rq" : tier(r)}" style="--c1:${c[0]};--c2:${c[1]};--ink:${inkOn(c[0])}"><div class="mk-top"><span class="mk-r ${o.drop?"drop":""}">${o.rt!=null ? esc(o.rt) : showR(r)}</span>${o.pre?`<span class="mk-bd">${o.pre}</span>`:""}</div><div class="mk-nm mk-l${nmLen(sn)}" title="${esc(p.n)}">${esc(sn)}</div></div>`;
+  return `<div class="mk ${o.rt!=null ? "rq" : tier(r)}" style="--c1:${c[0]};--c2:${c[1]};--ink:${inkOn(c[0])}"><div class="mk-top"><span class="mk-r ${o.drop?"drop":""}">${o.rt!=null ? esc(o.rt) : showR(r)}</span>${o.pre?`<span class="mk-bd">${o.pre}</span>`:""}</div>${mkNm(p.n, sn)}</div>`;
 }
 // cezalı (mevki dışı) kartta etiket kısalır ("SLB/O −4" yerine "SLB −4"): kart genişliğini aşmasın; tam ad title'da
 const mkPos = (label, extra) => `<div class="mk-pos"${extra&&/\//.test(label)?` title="${esc(label)}"`:""}>${esc(extra ? String(label).split("/")[0] : label)}${extra||""}</div>`;
@@ -2838,7 +2876,7 @@ function fitText(c,txt,max){ let s=txt; while(c.measureText(s).width>max && s.le
 const SHARE_CW = 104;
 const nmFs = sn => sn.length<=6 ? 2.7 : sn.length<=8 ? 2.25 : sn.length<=10 ? 1.95 : 1.75; // mini kartla aynı soyad boyu kuralı (7b: nmLen)
 function shareLayout(slots, px, py, pw, ph){
-  const cw = SHARE_CW, th = Math.round(cw*.54), nh = Math.round(cw*.3), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
+  const cw = SHARE_CW, th = Math.round(cw*.4), nh = Math.round(cw*.44), lh = Math.round(cw*.16), H = th+nh+3+lh, ring = Math.round(cw*.04);
   return slots.map(s => { const cx = px+pw*s.x/100, cy = py+ph*s.y/100, x = Math.round(cx-cw/2), y = Math.round(cy-H/2);
     return { s, x, y, w:cw, h:H, th, nh, lh, ring, box:{ l:x-ring, t:y-ring, r:x+cw+ring, b:y+H } }; });
 }
@@ -2885,13 +2923,19 @@ function makeShareCanvas(){
     c.fillStyle=kc[0]; c.fillRect(X,Y,cw,th); c.fillStyle=kc[1]; c.fillRect(X,Y+th-Math.round(th*.13),cw,Math.round(th*.13));
     c.fillStyle=TH("#0d0216"); c.fillRect(X,Y+th,cw,nh); c.restore();
     c.lineWidth=g.ring; c.strokeStyle=ringC(p.r); rr(c,X,Y,cw,th+nh,k*.9); c.stroke();
-    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.6)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.0);
+    c.textAlign="center"; c.fillStyle=ink; c.font=`800 ${Math.round(k*3.2)}px ${F}`; c.fillText(S.almanac?"?":p.r,X+cw/2,Y+th*.5+k*1.1);
     if (p.off){ c.fillStyle="#f08a24"; c.beginPath(); c.arc(X+cw-k*1.6,Y+k*1.6,k*1.1,0,Math.PI*2); c.fill(); c.fillStyle="#fff"; c.font=`800 ${Math.round(k*1.5)}px ${F}`; c.fillText("!",X+cw-k*1.6,Y+k*2.1); }
-    let sn=sur(p.n); if (dup.has(sn.toLowerCase()) && /\s/.test(String(p.n).trim())) sn=short(String(p.n).trim());
-    let nf=Math.round(k*nmFs(sn)); c.fillStyle="#fff"; c.font=`700 ${nf}px ${F}`;
-    while (c.measureText(sn).width>cw-k*.6 && nf>Math.round(k*1.5)){ nf--; c.font=`700 ${nf}px ${F}`; } // önce küçül, sığmazsa son çare kes (üç nokta dahil sığar)
-    let sx=sn; while (c.measureText(sx).width>cw-k*.6 && sx.length>2){ sx=sx.slice(0,-1); if (c.measureText(sx+"…").width<=cw-k*.6){ sx+="…"; break; } }
-    c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34);
+    // ad üstte (küçük, soluk), soyad altta (kalın): sahadaki mini kartla aynı. Her satır karta sığana kadar küçülür; son çare üç nokta.
+    const [ad, sn] = adSoyad(p.n), mw = cw-k*.6;
+    const fit = (txt, f0, fmin, wt) => { let f=f0; c.font=`${wt} ${f}px ${F}`; while (c.measureText(txt).width>mw && f>fmin){ f--; c.font=`${wt} ${f}px ${F}`; }
+      let x=txt; while (c.measureText(x).width>mw && x.length>2){ x=x.slice(0,-1); if (c.measureText(x+"…").width<=mw){ x+="…"; break; } } return [x,f]; };
+    const [sx, nf] = fit(sn, Math.round(k*Math.min(2.05, nmFs(sn))), Math.round(k*1.1), 800);
+    if (ad){ const [ax, af] = fit(ad, Math.max(Math.round(k*1.0), Math.min(Math.round(k*1.7), Math.round(nf*.84))), Math.round(k*1.0), 600);
+      // iki satır bloğu isim alanında dikey ortalanır, satırlar birbirine değmez (büyük harf ~0,72 em, alt uzantı ~0,22 em)
+      const top = Y+th+Math.max(2,(nh-(af*.95+nf*.95))/2), b1 = top+af*.74, b2 = b1+af*.22+nf*.78;
+      c.fillStyle="rgba(255,255,255,.75)"; c.font=`600 ${af}px ${F}`; c.fillText(ax,X+cw/2,b1);
+      c.fillStyle="#fff"; c.font=`800 ${nf}px ${F}`; c.fillText(sx,X+cw/2,b2); }
+    else { c.fillStyle="#fff"; c.font=`800 ${nf}px ${F}`; c.fillText(sx,X+cw/2,Y+th+nh*.5+nf*.34); }
     c.fillStyle="rgba(255,255,255,.9)"; c.shadowColor="rgba(0,0,0,.7)"; c.shadowBlur=4; c.font=`700 ${Math.round(k*1.6)}px ${F}`; c.fillText(LABEL[g.s.pos],X+cw/2,Y+th+nh+3+g.lh*.8); c.shadowBlur=0; }
   // alt bilgi
   const pw2=teamPower(T.me,S.style);

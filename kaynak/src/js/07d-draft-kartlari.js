@@ -11,10 +11,12 @@ function dkFresh(){
 }
 // kayıttan devam: kartlar açık gelsin, animasyon tekrar etmesin
 function dkResume(){ if (!S.cur) return; S.dkKey = dkKeyNow(); S.dkOpen = S.cur.players.map((_,i)=>i); S.dkAnim = false; }
+// oyuncunun boş yerlerdeki en küçük gerçek mevki cezası (zorunlu yerleştirmede FORCED, yakın mevkide OFFPOS); metinler sabit yazmaz
+function offPen(p){ const a = openSlots().filter(s=>fits(p,s.pos)).map(s=>penaltyFor(p,s.pos)); return a.length ? Math.min(...a) : (S.forced?FORCED:OFFPOS); }
 function dkFit(p){
   if (inSquad(p.n)) return ["in", "Kadronda"];
   if (S.used.has(keyOf(p))) return ["in", "Alındı"];
-  if (canPick(p)){ const nat = openSlots().some(s=>natural(p,s.pos)); return nat ? ["nat","Yerine uyar"] : ["near", `Mevki dışı −${S.forced?FORCED:OFFPOS}`]; }
+  if (canPick(p)){ const nat = openSlots().some(s=>natural(p,s.pos)); return nat ? ["nat","Yerine uyar"] : ["near", `Mevki dışı −${offPen(p)}`]; }
   if (S.mode==="daily" && S.phase!=="bench" && openSlots().some(s=>fits(p,s.pos))) return ["no","Bütçe yetmez"];
   return ["no","Yerin yok"];
 }

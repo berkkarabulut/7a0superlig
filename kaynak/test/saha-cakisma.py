@@ -25,8 +25,23 @@ def mk(b,w,h=900,lang=None,theme=None):
     pg.goto("file://"+HTML)
     pg.evaluate("([l,t])=>{localStorage.setItem('sl70:team',JSON.stringify({name:'DENEM',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1})); if(l) localStorage.setItem('sl70:dil',JSON.stringify(l)); if(t) localStorage.setItem('sl70:tema',JSON.stringify(t));}",[lang,theme])
     pg.reload(); time.sleep(0.6); return pg
+# S1: mevki dışı "!" rozeti reytingle kesişmemeli (rozet ::after, geometrisi computed style'dan; her karta geçici offp verilir)
+BADGE="""(SEL)=>{ const P=document.querySelector(SEL); if(!P) return []; const bad=[];
+ for(const e of P.querySelectorAll('.slot.full')){ const had=e.classList.contains('offp'); e.classList.add('offp');
+  const mk=e.querySelector('.mk'), r=e.querySelector('.mk-r'); if(mk&&r){ const m=mk.getBoundingClientRect(), cs=getComputedStyle(mk,'::after');
+   const w=parseFloat(cs.width), h=parseFloat(cs.height), rt=parseFloat(cs.right), tp=parseFloat(cs.top);
+   const b={l:m.right-rt-w,r:m.right-rt,t:m.top+tp,b:m.top+tp+h};
+   const g=document.createRange(); g.selectNodeContents(r); const q=g.getBoundingClientRect();
+   if(q.width&&/^\\d+$/.test(r.textContent.trim())&&b.l<q.right&&q.left<b.r&&b.t<q.bottom&&q.top<b.b) bad.push('rozet reytingi kapatıyor '+r.textContent+' ('+Math.round(m.width)+'px kart)');
+   if(b.l<m.left||b.r>m.right) bad.push('rozet kart dışında');
+   // S4: mevki etiketi (cezalıysa en kötü hali '−8' ile) kart genişliğinde kalmalı
+   const ps=e.querySelector('.mk-pos'); if(ps){ const had2=ps.querySelector('.neg'), old=ps.outerHTML; if(!had2){ ps.outerHTML=mkPos(ps.textContent.trim(),'<b class="neg">\u22128</b>'); } const ps2=e.querySelector('.mk-pos'); const g2=document.createRange(); g2.selectNodeContents(ps2); const lq=g2.getBoundingClientRect(); if(lq.left<m.left-1||lq.right>m.right+1) bad.push('mevki etiketi karttan taşıyor '+ps2.textContent+' '+Math.round(lq.width)+'>'+Math.round(m.width)); if(!had2) ps2.outerHTML=old; } }
+  if(!had) e.classList.remove('offp'); }
+ return bad;}"""
 def check(pg,sel,tag):
     global tot
+    bad=pg.evaluate(BADGE,sel); tot+=len(bad)
+    if bad: print("HATA rozet",tag,bad[:3])
     bad=pg.evaluate(CHK,sel); tot+=len(bad)
     if bad: print("HATA",tag,bad[:3])
 def screens(pg,w,forms,with_mp=True,with_quiz=False):
@@ -54,6 +69,39 @@ with sync_playwright() as p:
     for w in WIDTHS:
         pg=mk(b,w); forms=pg.evaluate("()=>Object.keys(FORMATIONS)")
         screens(pg,w,forms,with_mp=True,with_quiz=(w in (320,390,1280)))
+        pg.close()
+    # S2: aynı soyadlı iki oyuncu (1980-81 Trabzonspor: Şenol Güneş / Bahaddin Güneş) sahada baş harfle ayrılır, isim kesilmez
+    for w in (320,390,1280):
+        pg=mk(b,w)
+        r=pg.evaluate("""()=>{ const bad=[]; const t=findTeam('1980-81|Trabzonspor'); const g=t.players.filter(p=>/Güneş/.test(p.n)); if(g.length<2) return ['veri yok'];
+          S.challenge=null;S.homePick=false;S.mode='solo';S.almanac=false;S.form='4-3-3';startDraft(); S.phase='ready';
+          const rest=t.players.filter(p=>!/Güneş/.test(p.n)); let k=0; S.slots.forEach((s,i)=>{ s.p = i===5?g[0] : i===6?g[1] : rest[k++]; }); renderReady();
+          const names=()=>[...document.querySelectorAll('.pitch .slot.full .mk-nm')].map(n=>[n.textContent.trim(),n.scrollWidth>n.clientWidth+1]);
+          let nn=names(); if(!nn.some(x=>x[0]==='Ş. Güneş')||!nn.some(x=>x[0]==='B. Güneş')) bad.push('hazır: baş harf yok '+JSON.stringify(nn.filter(x=>/Güneş/.test(x[0]))));
+          if(nn.some(x=>x[1])) bad.push('hazır: kesik isim');
+          if(nn.filter(x=>/^[A-ZÇĞİÖŞÜ]\\. /.test(x[0])).length!==2) bad.push('hazır: baş harf yalnız çakışanlara verilmeli');
+          return bad; }""")
+        tot+=len(r)
+        if r: print("HATA aynı soyad",w,r)
+        pg.close()
+    # devre arası (canlı reyting etiketleri açık): kutu = kart + canlı reyting + tüm alt öğeler; kartlar arası >=4px, sahadan taşma yok
+    HT = """()=>{ const P=document.querySelector('#htbox .pitch')||document.querySelector('#mpitch .pitch'); if(!P) return ['saha yok']; const sl=[...P.querySelectorAll('.slot')].filter(e=>e.querySelector('.mk')); const bad=[];
+      const box=e=>{ let l=1e9,t=1e9,r=-1e9,b=-1e9; for(const x of [e,...e.querySelectorAll('*')]){ if(getComputedStyle(x).display==='none') continue; const q=x.getBoundingClientRect(); if(!q.width&&!q.height) continue; l=Math.min(l,q.left); t=Math.min(t,q.top); r=Math.max(r,q.right); b=Math.max(b,q.bottom); } return {l,t,r,b}; };
+      const bs=sl.map(e=>[e,box(e)]), pr=P.getBoundingClientRect(); const nm=e=>e.querySelector('.mk-nm').title||e.querySelector('.mk-nm').textContent;
+      for(const [e,q] of bs) if(q.l<pr.left+1||q.r>pr.right-1||q.t<pr.top+1||q.b>pr.bottom-1) bad.push('taşma '+nm(e));
+      for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){ const a=bs[i][1],c=bs[j][1]; if(a.l<c.r+3.5&&c.l<a.r+3.5&&a.t<c.b+3.5&&c.t<a.b+3.5) bad.push('aralık<4px '+nm(bs[i][0])+' x '+nm(bs[j][0])); }
+      return bad; }"""
+    for w in (320,360,390):
+        pg=mk(b,w,844); pg.evaluate("()=>{SPEEDS['Hızlı']=4;}")
+        for f in forms:
+            pg.evaluate(SANTRA,f)
+            pg.evaluate("()=>{startSantra(); if(mustFix(S.T)) autoFixMiss(); preStep(1);}")
+            pg.evaluate("()=>{ S.speed='Hızlı'; if(mustFix(S.T)) autoFixMiss(); document.getElementById('missmodal')?.remove(); runMatch(); }")
+            try: pg.wait_for_selector("#htbox",timeout=30000)
+            except Exception: print("HATA devre arası açılmadı",w,f); tot+=1; continue
+            time.sleep(.3); pg.evaluate("()=>window.__hst&&window.__hst(2)"); time.sleep(.3)
+            r=pg.evaluate(HT); tot+=len(r)
+            if r: print("HATA devre arası",w,f,r[:3])
         pg.close()
     # maç önü başlığı: uzun tek kelimelik ve çok kelimeli takım adları taşmamalı, kelime ortasından kırılmamalı
     for w in (320,360,390,414):

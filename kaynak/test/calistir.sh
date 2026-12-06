@@ -7,6 +7,7 @@ run(){ echo "▶ $1"; out=$(timeout 600 node "$1.js" 2>&1); echo "$out" | grep -
 run kadro-tekrar; run kura-kilit; run turnuva; run skor-oranlar; run ilk11-kalicilik; run gercek-takim; run sl-turnuva; run santra; run atak-bar; run saha-hatlar; run firebase
 echo "▶ kayıt / devam et"; python3 kayit.py "$HTML" || fail=1
 echo "▶ saha çakışma"; python3 saha-cakisma.py "$HTML" || fail=1
+echo "▶ statik sayfalar (taşma)"; python3 sayfa-tasma.py || fail=1
 echo "▶ kart katmanı / draft kartları"; python3 kart-katmani.py "$HTML" || fail=1
 echo "▶ ekran robotu (Türkçe)"; python3 robot.py "$HTML" || fail=1
 echo "▶ ekran robotu (İngilizce)"; DIL=en python3 robot.py "$HTML" || fail=1

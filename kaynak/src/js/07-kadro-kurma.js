@@ -80,6 +80,7 @@ const showR = r => S.almanac ? "?" : r;
 function pitchHTML(){
   const selP = (S.sel!=null && S.cur && S.phase!=="bench") ? S.cur.players[S.sel] : null;
   const rs = S.phase==="ready" ? S.rsel : null, rp = rs ? (rs.k==="x" ? S.slots[rs.i].p : S.bench[rs.i].p) : null;
+  const dup = dupSur(S.slots.map(s=>s.p));
   return `<div class="pitch ${S.phase==="ready"?"rd-edit":""}">${S.slots.map((s,si)=>{ const ok = selP && !s.p && fits(selP,s.pos);
     const rsel = rs && rs.k==="x" && rs.i===si, rok = rp && !rsel && readyCanSwap({k:"x",i:si});
     // dokunma: hazır ekranında takas seçimi, draftta boş yere koy, dolu oyuncuda kartı aç
@@ -87,7 +88,7 @@ function pitchHTML(){
     const lbl = s.p ? `aria-label="${esc(s.p.n)}, ${showR(s.p.r)}, ${LABEL[s.pos]}"` : "";
     return `
     <div class="slot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${s.pos==="GK"?"gk":""} ${s.p&&s.p.r>=LEGEND?"leg":""} ${ok?(natural(selP,s.pos)?"ok":"ok near"):""} ${selP&&!ok&&!s.p?"no":""} ${s.p&&s.p.off?"offp":""}" style="--x:${s.x};--y:${s.y}" ${tap} ${s.p&&tap?`role="button" ${lbl}`:""}>
-      ${s.p ? miniKart(s.p, {r:s.p.r}) + mkPos(LABEL[s.pos]) : `<div class="dot">${LABEL[s.pos]}</div>${ok&&!natural(selP,s.pos)?`<div class="mk-hint" title="${NAME[s.pos]}">−${penaltyFor(selP,s.pos)}</div>`:""}`}
+      ${s.p ? miniKart(s.p, {r:s.p.r, dup}) + mkPos(LABEL[s.pos]) : `<div class="dot">${LABEL[s.pos]}</div>${ok&&!natural(selP,s.pos)?`<div class="mk-hint" title="${NAME[s.pos]}">−${penaltyFor(selP,s.pos)}</div>`:""}`}
     </div>`;}).join("")}</div>`;
 }
 function benchHTML(){
@@ -124,7 +125,7 @@ function renderDraft(){
       ${noNatural&&!free&&!S.forced?`<div class="card hint">Bu takımda boş yerlerine <b>asıl mevkisinde</b> oynayacak oyuncu yok. Mevki dışı koyarsan −${OFFPOS} reyting kaybedersin. ${S.rerolls>0?`<b>Yeniden çekmeni öneririz (${S.rerolls} hakkın var).</b>`:`<b>Yeniden çekme hakkın bitti</b>, birini mevki dışı koymak zorundasın. Takımın zorlanacak.`}</div>`:""}
       ${S.sel!=null?`<div class="card" id="selcard" style="margin-bottom:10px;border-color:var(--gold)"><b>${esc(t.players[S.sel].n)}</b> · nereye koyalım? <span class="mut">Sahada yanan yerlerden birine dokun.</span>
         <div class="row" style="margin-top:8px">${S.slots.map((s,si)=>(!s.p&&fits(t.players[S.sel],s.pos))?`<button class="chip ${natural(t.players[S.sel],s.pos)?"on":"nearc"}" onclick="place(${si})">${NAME[s.pos]}${natural(t.players[S.sel],s.pos)?"":nearFit(t.players[S.sel],s.pos)?` (mevki dışı −${OFFPOS})`:` (zorunlu −${FORCED})`}</button>`:"").join("")}<button class="chip" onclick="openKart({p:S.cur.players[S.sel],tid:S.cur.id})">Kartı aç</button><button class="chip" onclick="S.sel=null;renderDraft()">Vazgeç</button></div>
-        ${natOK(t.players[S.sel])?"":`<div class="hint" style="margin-top:10px">${esc(short(t.players[S.sel].n))}'nın asıl mevkisi (${roles(t.players[S.sel]).map(r=>NAME[r]).join(", ")}) kadronda dolu. Mevki dışı koyarsan −${OFFPOS} olur.
+        ${natOK(t.players[S.sel])?"":`<div class="hint" style="margin-top:10px">${esc(short(t.players[S.sel].n))}'nın asıl mevkisi (${roles(t.players[S.sel]).map(r=>NAME[r]).join(", ")}) kadronda dolu. Mevki dışı koyarsan −${offPen(t.players[S.sel])} olur.
           ${natList.length?` Bu takımdan asıl mevkisine uyanlar: <b>${natList.map(p=>esc(short(p.n))).join(", ")}</b>.`:""}
           <br><b>Dikkat:</b> mevki dışı her oyuncu takımının hücum ve savunmasını ${TEAM_OFF} puan düşürür, kazanmak çok zorlaşır.
           ${S.rerolls>0?`<div class="row" style="margin-top:8px"><button class="btn blink" onclick="reroll()">🎲 Yeniden çek (${S.rerolls} hak)</button></div>`:`<div style="margin-top:6px"><b>Yeniden çekme hakkın kalmadı.</b></div>`}</div>`}

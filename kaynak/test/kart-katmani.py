@@ -130,6 +130,47 @@ with sync_playwright() as p:
         pg.evaluate("()=>kartMine(2)"); ok(layer(pg) and pg.locator(".kl-row b").count()>=1, tag+"maç ekranında kendi oyuncuna dokununca kart"); pg.keyboard.press("Escape")
         pg.evaluate("()=>kartOpp(1)"); ok(layer(pg) and pg.locator(".kl-h2",has_text="Kimya").count()==0, tag+"rakip oyuncunun kartı (kimya yok)"); pg.keyboard.press("Escape")
         pg.close()
+    # ---- kart katmanı küçük ekranlarda sığar: 14 sezonluk oyuncu (çubuklar tek satır, yatay kayma yok), arka yüz dikey kaymaz,
+    #      ön yüzde forma reyting/mevki yazısına binmez, tek sezonluk oyuncunun çubuğu diğerleriyle aynı genişlikte, uzun soyadı kesilmez
+    for w,h in ((320,568),(360,640),(390,844)):
+        pg=page(b,w,h); tag=f"[kart {w}x{h}] "
+        pg.evaluate("""()=>{ const m={}; [...POOL,...CUR].forEach(t=>t.players.forEach(p=>{m[p.n]=(m[p.n]||0)+1})); const n=Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0];
+          const t=[...POOL,...CUR].find(t=>t.players.some(p=>p.n===n)), p=t.players.find(p=>p.n===n); const ps=t.players.filter(x=>x.n!==n);
+          S.mode='solo'; S.form='4-3-3'; startDraft(); S.phase='ready'; S.slots.forEach((s,i)=>{ s.p = i===0 ? {...p,team:t.team,season:t.season} : ps[(i-1)%ps.length]; }); renderReady(); window.__ct=t.id; window.__cp=p; window.__cn=n; }""")
+        pg.evaluate("()=>openKart({p:window.__cp, r:window.__cp.r, pos:'LB', tid:window.__ct})"); time.sleep(.3); pg.evaluate("()=>kartFlip()"); time.sleep(.9)
+        r=pg.evaluate("""()=>{ const f=document.querySelector('.kl-back'), bars=document.querySelector('.kl-bars'); const bs=[...document.querySelectorAll('.kl-bar')], br=bars.getBoundingClientRect();
+          return {vs:f.scrollHeight-f.clientHeight, n:bs.length, out:bs.filter(e=>{const q=e.getBoundingClientRect(); return q.left<br.left-0.5||q.right>br.right+0.5}).length, many:bars.classList.contains('kl-many')} }""")
+        ok(r["n"]>=12 and r["vs"]<=0, tag+f"arka yüz dikey kaymıyor, {r['n']} sezonluk çubuklar sığıyor (taşan fark {r['vs']}px)")
+        ok(r["out"]==0, tag+"çubukların hepsi tek satırda, kutu içinde")
+        pg.evaluate("()=>kartFlip()"); time.sleep(.9)
+        r=pg.evaluate("""()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), sh=q('.kl-shirt'), rr=document.createRange(); rr.selectNodeContents(document.querySelector('.kl-r span')); const lb=rr.getBoundingClientRect();
+          const sn=document.querySelector('.kl-sn'), fn=document.querySelector('.kl-fn'); return {gap:sh.top-lb.bottom, nm:sn.scrollWidth>sn.clientWidth, fn:fn.scrollWidth>fn.clientWidth} }""")
+        ok(r["gap"]>=0, tag+f"ön yüz: forma mevki yazısına binmiyor (boşluk {round(r['gap'])}px)")
+        ok(not r["nm"] and not r["fn"], tag+"ön yüz: soyad ve 'sezon takım' satırı kesilmiyor")
+        pg.keyboard.press("Escape")
+        # tek sezonluk oyuncu: çubuk genişliği çoklu sezonlularla aynı üst sınırda; en uzun soyadlı oyuncu: soyad ve satır kesilmiyor
+        pg.evaluate("""()=>{ const m={}; [...POOL,...CUR].forEach(t=>t.players.forEach(p=>{m[p.n]=(m[p.n]||0)+1})); const t=[...POOL,...CUR].find(t=>t.players.some(p=>m[p.n]===1)); const p=t.players.find(p=>m[p.n]===1);
+          openKart({p,r:p.r,pos:'CB',tid:t.id}); }""")
+        time.sleep(.3)
+        r=pg.evaluate("""()=>{ const b=document.querySelectorAll('.kl-bar'); const bw=b[0].getBoundingClientRect().width, em=parseFloat(getComputedStyle(b[0]).fontSize), bars=document.querySelector('.kl-bars').getBoundingClientRect().width; return {n:b.length,w:bw,em:em,cardw:bars} }""")
+        ok(r["n"]==1 and r["w"]<=r["em"]*3.3 and r["w"]<r["cardw"]*0.5, tag+f"tek sezonluk oyuncu: çubuk makul genişlikte ({round(r['w'])}px)")
+        pg.keyboard.press("Escape")
+        pg.evaluate("""()=>{ let best=null; [...POOL,...CUR].forEach(t=>t.players.forEach(p=>{ if(!best||sur(p.n).length>sur(best.p.n).length) best={p,t}; })); openKart({p:best.p,r:best.p.r,pos:'CB',tid:best.t.id}); }""")
+        time.sleep(.3)
+        r=pg.evaluate("""()=>{ const sn=document.querySelector('.kl-sn'), fn=document.querySelector('.kl-fn'); return {len:sn.textContent.length, cut:sn.scrollWidth>sn.clientWidth, fcut:fn.scrollWidth>fn.clientWidth} }""")
+        ok(not r["cut"] and not r["fcut"], tag+f"en uzun soyad ({r['len']} harf) ön yüzde kesilmiyor")
+        pg.keyboard.press("Escape"); pg.close()
+    # ---- telefonda üst menü sekmeleri: sığmıyorsa kenarda solma ipucu, sonuna kaydırınca tüm sekmeler (KADROLAR dahil) tam görünür
+    for w in (320,360,390):
+        pg=page(b,w,800); tag=f"[menü {w}] "; time.sleep(.3)
+        r=pg.evaluate("()=>{const n=document.querySelector('header nav'); return {over:n.scrollWidth>n.clientWidth+2, hint:n.classList.contains('nv-r')}}")
+        ok((not r["over"]) or r["hint"], tag+"sekmeler sığmıyorsa sağ kenarda devam ipucu var")
+        pg.evaluate("()=>{const n=document.querySelector('header nav'); n.scrollLeft=0; const b=document.getElementById('n-squads'); b.scrollIntoView({inline:'center',block:'nearest'});}"); time.sleep(.3)
+        r=pg.evaluate("()=>{const n=document.querySelector('header nav').getBoundingClientRect(), b=document.getElementById('n-squads').getBoundingClientRect(); return b.left>=n.left-0.5 && b.right<=n.right+0.5}")
+        ok(r, tag+"'Kadrolar' sekmesine kaydırılınca tam görünür")
+        pg.evaluate("()=>{const n=document.querySelector('header nav'); n.scrollLeft=n.scrollWidth;}"); time.sleep(.3)
+        ok(pg.evaluate("()=>!document.querySelector('header nav').classList.contains('nv-r')"), tag+"sona gelince sağ ipucu kalkar")
+        pg.close()
     # ---- hareket azaltma
     pg=page(b,390,844,reduced=True)
     pg.evaluate(SANTRA); pg.evaluate("()=>kartSlot(0)")

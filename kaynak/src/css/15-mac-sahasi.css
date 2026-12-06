@@ -4,8 +4,9 @@
 .pitch.mp{aspect-ratio:5/9.5;position:relative}
 .pitch.mp{--sw:clamp(38px,min(14.5cqw,7.8cqh),62px)}
 .pitch.mp .slot{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.pitch.mp .slot.full{display:flex;flex-direction:column;align-items:center}
 .mp-lbl{position:absolute;left:6px;font:800 12px var(--cond);letter-spacing:.6px;text-transform:uppercase;background:#0d0216cc;padding:2px 7px;border-radius:3px;z-index:3}
-.mp-lt{top:6px;max-width:32%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-lb{bottom:6px;color:var(--gold)}
+.mp-lt{top:6px;max-width:36%;white-space:normal;line-height:1.1;overflow-wrap:anywhere}.mp-lb{bottom:6px;color:var(--gold)}
 .mp-edit .slot.full{cursor:grab}
 
 @media(max-width:900px){
@@ -40,3 +41,4 @@
 .mgrid .minisc .ms-c{font-size:13px;color:var(--mut);min-width:34px;text-align:center}
 .mgrid #after{scroll-margin-top:60px}
 .mgrid:has(#htbox) .minisc .ms-ev{display:none}
+@media(max-width:520px){#htbox .pitch.mp{margin-left:-8px;margin-right:-8px}}

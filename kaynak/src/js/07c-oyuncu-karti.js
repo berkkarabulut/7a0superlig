@@ -26,7 +26,7 @@ function openKart(c){
   if (tm) chips.push(tm.cur ? "Güncel kadro" : RANKTXT(tm.rank));
   if (pen) chips.push(`Mevki dışı −${pen}`);
   const bars = career.map(k => { const h = A ? 50 : Math.max(10, Math.min(100, (k.r-60)/40*100)), cur = k.season===season && k.team===team;
-    return `<div class="kl-bar ${cur?"cur":""}" title="${esc(k.season+" "+k.team)}"><b style="color:${A?"#fff":kartTier(k.r)==="r90"?"var(--gold)":kartTier(k.r)==="r87"?"var(--purp)":kartTier(k.r)==="r84"?"var(--teal)":"var(--mut)"}">${showR(k.r)}</b><i style="height:${h}%;background:${col_(k)}"></i><small>${esc(k.season.slice(2))}</small></div>`; }).join("");
+    return `<div class="kl-bar ${cur?"cur":""}" title="${esc(k.season+" "+k.team)}"><b style="color:${A?"#fff":kartTier(k.r)==="r90"?"var(--gold)":kartTier(k.r)==="r87"?"var(--purp)":kartTier(k.r)==="r84"?"var(--teal)":"var(--mut)"}">${showR(k.r)}</b><i style="height:${h}%;background:${col_(k)}"></i><small>${esc(career.length>8 ? k.season.slice(2,4) : k.season.slice(2))}</small></div>`; }).join("");
   function col_(k){ return A ? "#ffffff55" : kartTier(k.r)==="r90" ? "var(--gold)" : kartTier(k.r)==="r87" ? "var(--purp)" : kartTier(k.r)==="r84" ? "var(--teal)" : "#ffffff66"; }
   const chemRows = chems.map(x => x.kind==="key" ? `<div class="kl-row"><span><span>Aynı takım</span>: ${esc(x.key.replace("|"," "))} <span>(${x.n} oyuncu)</span></span><b>+${x.v}</b></div>`
     : x.kind==="club" ? `<div class="kl-row"><span><span>Kulüp bağı</span>: ${esc(x.team)} <span>(${x.n} oyuncu)</span></span><b>+${x.v}</b></div>`
@@ -44,12 +44,12 @@ function openKart(c){
           <div class="kl-r"><b>${showR(r)}</b><span>${esc(LABEL[role]||"")}</span></div>
           ${!A && base>=92 ? `<div class="kl-leg">EFSANE</div>` : ""}
           <svg class="kl-shirt" aria-hidden="true" viewBox="0 0 40 38"><path d="M13 3 Q20 8 27 3 L37 8 L40 17 L33 19 L32 37 L8 37 L7 19 L0 17 L3 8 Z" fill="${col[0]}" stroke="${col[1]}" stroke-width="1.2"/><path d="M18.3 7.4 L21.7 7.4 L21.7 37 L18.3 37 Z" fill="${col[1]}" opacity=".6"/></svg>
-          <div class="kl-nmb"><div class="kl-sn kl-s${Math.max(1,nmLen(sur(p.n))===1?1:nmLen(sur(p.n)))}">${esc(sur(p.n))}</div><div class="kl-fn">${esc(p.n)} · ${esc(season)} ${esc(team)}</div>
+          <div class="kl-nmb"><div class="kl-sn kl-s${sur(p.n).length>16?6:sur(p.n).length>12?5:nmLen(sur(p.n))}">${esc(sur(p.n))}</div><div class="kl-fn" title="${esc(p.n+" · "+season+" "+team)}">${esc(p.n)}<br>${esc(season)} ${esc(team)}</div>
             ${chips.length ? `<div class="kl-chips">${chips.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>
         </div>
         <div class="kl-face kl-back ${tc}">
-          <div class="kl-h1">${esc(p.n)}</div><div class="kl-sub">${esc(kartPosNames(p))} · <span>oyunda ${career.length||1} sezonu var</span></div>
-          <div class="kl-h2">Kariyer çizgisi</div><div class="kl-bars">${bars}</div>
+          <div class="kl-h1 ${p.n.length>15?"kl-h1s":""}">${esc(p.n)}</div><div class="kl-sub">${esc(kartPosNames(p))} · <span>oyunda ${career.length||1} sezonu var</span></div>
+          <div class="kl-h2">Kariyer çizgisi</div><div class="kl-bars ${career.length>8?"kl-many":""}">${bars}</div>
           ${chemRows ? `<div class="kl-h2">Kimya bağları</div>${chemRows}` : ""}
           <div class="kl-h2">Mevki uyumu</div>${mevki}
         </div>

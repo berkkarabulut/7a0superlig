@@ -23,7 +23,7 @@ async function trackVisit(){
     if (consentOK()) db.ref(`stats/${day}/u/${visitorId()}`).set(true).catch(()=>{});
     let src = "direkt";
     try { const r = document.referrer ? new URL(document.referrer).host : ""; if (r && r !== location.host) src = r.replace(/^www\./,""); } catch(e){}
-    if (/[?&]m=/.test(location.search)) src = "meydan-linki";
+    if (S.meydanGeldi || /[?&]m=/.test(location.search)) src = "meydan-linki";
     else if (/[?&]r=/.test(location.search)) src = "davet-linki";
     bump("src/"+src.replace(/[.#$\[\]\/]/g,"_").slice(0,50));
     bump("dev/"+(window.innerWidth<=700?"telefon":"bilgisayar"));

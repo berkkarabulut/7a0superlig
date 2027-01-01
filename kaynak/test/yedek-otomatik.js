@@ -46,6 +46,7 @@ function T(){
     // kalite: en iyi uygun oyuncu seçildiği için rastgele yedekten iyi olmalı
     const PL = sl?CUR:POOL, used=new Set(xiN); let rs=0;
     for (const z of b){ const c=[]; PL.forEach(t=>t.players.forEach(p=>{ if(!used.has(p.n)&&natural(p,z.pos)) c.push(p.r); })); rs += c[Math.floor(Math.random()*c.length)]; }
+    if (S.mode==="daily"){ chk(b.every(z=>price(z.p.r)<=1), "günlükte 1 M'den pahalı yedek: takasla bütçe aşılır"); continue; }
     sumAuto += b.reduce((a,z)=>a+z.p.r,0); sumRnd += rs; cnt++;
   }
   chk(sumAuto/cnt/7 > sumRnd/cnt/7 + 3, `otomatik yedek ortalaması rastgeleden belirgin iyi değil (${(sumAuto/cnt/7).toFixed(1)} vs ${(sumRnd/cnt/7).toFixed(1)})`);

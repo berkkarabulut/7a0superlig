@@ -16,6 +16,7 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const $ = id => document.getElementById(id);
 
 function show(id){
+  if (id!=="play" && typeof geriBekci==="function") geriBekci();
   for (const s of ["play","rank","squads","profile","ach","how"]) { $(s).classList.toggle("hidden", s!==id); $("n-"+s).classList.toggle("on", s===id); }
   if (id==="squads") renderSquads();
   if (id==="rank") renderRank(todayKey(), (S.mode==="solo"||S.mode==="real") && typeof slOn==="function" && slOn() ? "sl" : S.mode==="solo"||S.mode==="real"?S.mode:"daily");

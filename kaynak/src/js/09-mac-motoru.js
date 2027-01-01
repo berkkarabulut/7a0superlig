@@ -21,7 +21,7 @@ const TXT = {
   penG:["Penaltı! {p} topun başında… GOL!"], penS:["Penaltı! {gk} kurtardı, {p} gol atamadı"], penM:["Penaltı! {p} topu auta attı"],
   y:["Hakem {ref} sarı kartını çıkardı: {p}","{p} sert girdi, {ref} sarı kartı gösterdi","{ref} itirazdan dolayı {p}'ye sarı kart gösterdi"],
   yr:["{ref} ikinci sarıyı gösterdi, ardından kırmızı! {p} oyundan atıldı, takımı 10 kişi"], r:["Direkt kırmızı! {ref} hiç düşünmedi, {p} oyundan atıldı"],
-  flow:["{p} sol kanattan bindirdi, orta kesildi","{p} ceza sahası önünde faul yaptırdı","{t} topu ayağında tutuyor, pas trafiği artıyor","{p} uzun topla arkaya sarktı ama ofsayt","{p} topu kornere gönderdi","Orta sahada sert ikili mücadeleler, {ref} oyunu akıttı","{p} çalımla birini geçti, ikincisine takıldı","{p} kafayla indirdi, savunma uzaklaştırdı","{t} baskıyı artırdı"],
+  flow:["{p} sol kanattan bindirdi, orta kesildi","{p} ceza sahası önünde faul yaptırdı","{t} topu ayağında tutuyor, pas trafiği artıyor","{p} uzun topla arkaya sarktı ama ofsayt","{p} korner kazandırdı","Orta sahada sert ikili mücadeleler, {ref} oyunu akıttı","{p} çalımla birini geçti, ikincisine takıldı","{p} kafayla indirdi, savunma uzaklaştırdı","{t} baskıyı artırdı"],
   injO:["{p} sakatlandı, yerine yedek oyuncu girdi"], injS:["{p} sakatlandı, oyuna devam edemiyor. 🔁 Yerine {q} girdi"], injN:["{p} sakatlandı, değişiklik yapılamıyor, takım 10 kişi"]
 };
 Object.assign(TXT, {
@@ -40,7 +40,10 @@ Object.assign(TXT, {
   tired:["{t} yoruldu, baskının dozu düştü","{t} ayakta zor duruyor, önde basmayı bıraktı"]
 });
 TXT.penG=["{ref} beyaz noktayı gösterdi! {p} topun başında… GOL!"]; TXT.penS=["Penaltı! {gk} kurtardı, {p} gol atamadı"]; TXT.penM=["{ref} penaltı verdi, {p} topu auta attı"];
-const fill = (k, o) => rnd(TXT[k]).replace("{p}", o.p?short(o.p.n):"").replace("{gk}", o.gk?short(o.gk.n):"kaleci").replace(/\{ref\}/g, o.ref||"Hakem").replace("{q}", o.q?short(o.q.n):"").replace("{t}", o.t||"");
+// Atak barı için cümlenin yönü: + o takım bastırıyor, 0 ortada, - o takım geride/baskı yiyor. Sıra TXT (ve 34-dil TXT_I18N) ile aynı.
+const FLOW_YON = { flow:[.7,.8,.5,.5,.9,0,.5,.6,1.1], "f_Önde baskı":[1.1,.6], "f_Topa sahip ol":[.7,.2], "f_Kontra atak":[-.7,.6], "f_Kanat oyunu":[.9,.9], "f_Uzun top":[.5,.3], "f_Otobüsü çek":[-1,-.7], tired:[-.7,-.7] };
+const fillRaw = (x, o) => x.replace("{p}", o.p?short(o.p.n):"").replace("{gk}", o.gk?short(o.gk.n):"kaleci").replace(/\{ref\}/g, o.ref||"Hakem").replace("{q}", o.q?short(o.q.n):"").replace("{t}", o.t||"");
+const fill = (k, o) => fillRaw(rnd(TXT[k]), o);
 function wpick(list, wf){ const w=list.map(wf), s=w.reduce((a,b)=>a+b,0); let r=Math.random()*s; for(let i=0;i<list.length;i++){ r-=w[i]; if(r<=0) return list[i]; } return list[0]; }
 function makeMatch(A,B,pa,pb,o={}){
   const pl=[pa.slice(),pb.slice()], ev=[], g=[0,0], red=[o.startRed||0,0], yel=[{},{}], out=[new Set(),new Set()], adj=[0,0], reds=[], injs=[], subs=[];
@@ -52,11 +55,12 @@ function makeMatch(A,B,pa,pb,o={}){
   const taker = s => { if (s===0 && o.penOrder){ const n=o.penOrder.find(n=>av(0).some(p=>p.n===n)); if(n) return av(0).find(p=>p.n===n); }
     return wpick(av(s).filter(q=>q.pos!=="GK"),q=>({FW:4,MF:2,DF:.5}[q.pos]||1)*q.r); };
   const T = (k,x) => fill(k,{...x,ref});
+  const flow = (m,s,k,x) => { const c=rnd(TXT[k]), yon=(FLOW_YON[k]||[])[TXT[k].indexOf(c)]; ev.push({m,side:s,type:"flow",yon:yon==null?0:yon,...(x.p?{p:x.p}:{}),text:fillRaw(c,{...x,ref})}); };
   const late = (s,m) => STYLES[sty[s]]?.late && m>60 ? 2 : 0;
   const attOf = (s,m) => (s?B.att:A.att)+adj[s]+ment[s].att+ctrOf(sty[s],sty[1-s])-late(s,m);
   const defOf = (s,m) => (s?B.def:A.def)+adj[s]+ment[s].def-late(s,m);
   const step = (m, mult) => { for (const s of [0,1]) { const o2=1-s;
-      if (m===61 && STYLES[sty[s]]?.late && !tired[s]){ tired[s]=true; ev.push({m,side:s,type:"flow",text:T("tired",{t:tn[s]})}); }
+      if (m===61 && STYLES[sty[s]]?.late && !tired[s]){ tired[s]=true; flow(m,s,"tired",{t:tn[s]}); }
       const f = Math.pow(0.65,red[s]) * Math.pow(1.3,red[o2]) * mult, lead = g[s]-g[o2];
       const pg = lam(attOf(s,m), defOf(o2,m))*f/90*0.92 * (lead>=4?0.35:lead>=3?0.55:1);
       const x = Math.random();
@@ -64,7 +68,7 @@ function makeMatch(A,B,pa,pb,o={}){
         const as = Math.random()<0.75 ? wpick(av(s).filter(q=>q.n!==p.n && q.pos!=="GK"), q=>({MF:3,FW:2.2,DF:1}[q.pos]||1)*Math.max(1,q.r-60)) : null; // asist (istatistik için)
         ev.push({m,side:s,type:"goal",p,a:as||null,text:T(k,{p})}); }
       else if (x < pg*2.3){ const p=shooter(s), k=rnd(["save","save","post","wide","wide"]); ev.push({m,side:s,type:k,p,text:T(k,{p,gk:gk(o2)})}); }
-      else if (Math.random() < 0.05){ const p=shooter(s), k=TXT["f_"+sty[s]]&&Math.random()<.4?"f_"+sty[s]:"flow"; ev.push({m,side:s,type:"flow",p,text:T(k,{p,t:tn[s]})}); }
+      else if (Math.random() < 0.05){ const p=shooter(s), k=TXT["f_"+sty[s]]&&Math.random()<.4?"f_"+sty[s]:"flow"; flow(m,s,k,{p,t:tn[s]}); }
       if (Math.random() < 0.11/90*f){ const p=taker(s), k=gk(o2), y=Math.random();
         if (y < 0.76+(p.r-k.r)/250){ g[s]++; ev.push({m,side:s,type:"goal",pen:true,p,text:T("penG",{p})}); }
         else if (y < 0.93){ ev.push({m,side:s,type:"penS",p,text:T("penS",{p,gk:k})}); }
@@ -80,8 +84,10 @@ function makeMatch(A,B,pa,pb,o={}){
           if (sub){ nsub++; pl[0].push(sub); adj[0]+=(sub.r-p.r)/11; subs.push({out:p,in:sub}); ev.push({m,side:0,type:"inj",p,q:sub,text:T("injS",{p,q:sub})}); }
           else { red[0]++; ev.push({m,side:0,type:"inj",p,text:T("injN",{p})}); } } }
   } };
+  // atak barının dayandığı denge: o dakikada iki takımın gerçek gol atma gücü (taktik, değişiklik, kırmızı kart dahil) → -1…+1
+  const denge = m => { const q = [0,1].map(s => lam(attOf(s,m), defOf(1-s,m)) * Math.pow(0.65,red[s]) * Math.pow(1.3,red[1-s])); return (q[0]-q[1]) / ((q[0]+q[1]) || 1); };
   return {
-    ev, g, pl, subs,
+    ev, g, pl, subs, denge,
     run(m0,m1,mult=1){ for (let m=m0;m<=m1;m++) step(m,mult); },
     onPitch: () => av(0),
     subsLeft: () => MAXSUBS-nsub,

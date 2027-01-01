@@ -17,5 +17,10 @@ for(let k=0;k<300;k++){
   }
 }
 console.log("gol:",goals,"golden hemen sonra doğru taraf:",now,"3 dk sonra hâlâ doğru taraf:",later);
+// anlatım cümlesinin yönü: "geride bekliyor", "otobüs" gibi cümleler o takımı öne geçirmemeli; yön tablosu cümle sayısıyla aynı olmalı (3 dil)
+let yon=0; const M0=m=>({ev:m,denge:()=>0});
+for(const k in FLOW_YON){ if(FLOW_YON[k].length!==TXT[k].length||["en","es"].some(l=>TXT_I18N[l][k].length!==TXT[k].length)) yon++; }
+for(const s of [0,1]) for(const [y,bekle] of [[1,1],[-1,-1],[0,0]]){ const v=atkTarget(M0([{m:10,side:s,type:"flow",yon:y}]),1,10)*(s?-1:1); if(Math.sign(v)!==bekle) yon++; }
+if(yon){ console.log("HATA atak barı yönü:",yon); process.exitCode=1; }
 if(errs||now!==goals||later<goals*0.8){ console.log("HATA atak barı gollere uymuyor"); process.exitCode=1; }
 `);

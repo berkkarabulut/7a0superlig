@@ -5,6 +5,7 @@ function readChallengeFromUrl(){
   if (typeof location==="undefined") return;
   const q = new URLSearchParams(location.search), m = q.get("m");
   if (!m) return;
+  S.meydanGeldi = true; // adres aşağıda temizleniyor; istatistik (24) bunu buradan okur
   const seed = parseInt(m, 36); if (!isFinite(seed)) return;
   const form = FORMATIONS[q.get("d")] ? q.get("d") : "4-3-3";
   S.challenge = { seed, form, rec: (q.get("s")||"").slice(0,5), from: (q.get("n")||"Bir arkadaşın").slice(0,24) };

@@ -25,7 +25,7 @@ function reroll(){
 function updateForced(){ S.forced=false; if (S.rerolls<=0 && !S.cur.players.some(canPick)) S.forced=true; }
 function roll(){
   let t;
-  if (S.deck){ let k=0; do { t = S.deck[S.deckI % S.deck.length]; S.deckI++; k++; } while (k<S.deck.length && !t.players.some(p=>!inSquad(p.n) && openSlots().some(s=>natural(p,s.pos)))); }
+  if (S.deck){ let k=0; do { t = S.deck[S.deckI % S.deck.length]; S.deckI++; k++; } while (k<S.deck.length && !t.players.some(p=>!inSquad(p.n) && (S.phase!=="bench" || benchOk(p)) && openSlots().some(s=>natural(p,s.pos)))); }
   else {
     const useful = x => x.players.some(p => !inSquad(p.n) && openSlots().some(s=>natural(p,s.pos)));
     const PL = S.sl ? CUR : POOL;
@@ -43,10 +43,13 @@ const curSlots = () => S.phase==="bench" ? S.bench : S.slots;
 const openSlots = () => curSlots().filter(s=>!s.p);
 const openPos = () => new Set(openSlots().map(s=>NAME[s.pos]));
 const keyOf = p => S.cur.id+"|"+p.n;
+// Günlükte yedek en fazla 1 M'lik olur: 11'deki herkes en az 1 M olduğu için yedekle takas yapınca bütçe aşılamaz.
+const benchOk = p => S.mode!=="daily" || price(p.r)<=1;
 const inSquad = n => S.slots.some(s=>s.p && s.p.n===n) || (S.bench||[]).some(s=>s.p && s.p.n===n);
 function canPick(p){
   if (S.used.has(keyOf(p)) || inSquad(p.n)) return false;
   if (!openSlots().some(s=>fits(p,s.pos))) return false;
+  if (S.phase==="bench" && !benchOk(p)) return false;
   if (S.mode==="daily" && S.phase!=="bench" && S.spent + price(p.r) > DAILY_BUDGET - minRest(1)) return false;
   return true;
 }
@@ -91,7 +94,7 @@ function benchAutoPick(){
     for (const t of deck){
       if (!slots.some(z=>!z.p)) break;
       let best = null;
-      slots.forEach((z,si)=>{ if (z.p) return; t.players.forEach(p=>{ if (used.has(p.n)) return;
+      slots.forEach((z,si)=>{ if (z.p) return; t.players.forEach(p=>{ if (used.has(p.n) || !benchOk(p)) return;
         const ok = pass===0 ? natural(p,z.pos) : natural(p,z.pos) || nearFit(p,z.pos);
         if (ok && (!best || p.r>best.p.r)) best = {p, si}; }); });
       if (best){ slots[best.si].p = {...best.p, base:best.p.r, team:t.team, season:t.season, key:t.id}; used.add(best.p.n); }
@@ -117,7 +120,7 @@ function renderBenchAsk(){
         <div class="am-bbtns">
           <button class="btn am-bb" onclick="benchChoose()"><b>Yedekleri seç (7 oyuncu)</b><span>1 kaleci, 2 defans, 2 orta saha, 2 forvet</span></button>
           <button class="btn gold am-bb" onclick="benchAuto()"><b>Yedekleri otomatik doldur</b><span>Her mevkiye en iyi uygun oyuncu gelir</span></button>
-        </div>
+        </div>${S.mode==="daily"?`<p class="mut am-bnote">${I3("Günün meydan okumasında yedekler en fazla 1 M'lik olur (81 reyting ve altı).","In the daily challenge subs can cost at most 1 M (rated 81 or below).","En el reto del día los suplentes cuestan como máximo 1 M (valoración 81 o menos).")}</p>`:""}
         <button class="btn ghost am-bskip" onclick="skipBench()">Yedeksiz devam et</button>
         <p class="mut am-bnote">Yedeksiz oynarsan kırmızı kart ya da sakatlıkta 10 kişi kalırsın.</p>
       </div>

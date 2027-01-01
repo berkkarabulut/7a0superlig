@@ -154,7 +154,7 @@ async function runMatchInner(rid){
       if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
     if (ms) atkStep(M, ei, m);
-    if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m/len*100)+"%";
+    if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; // uzatmada süre çubuğu baştan dolar
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
       await nap(ms); } } };
   // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)

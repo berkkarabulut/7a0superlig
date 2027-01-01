@@ -17,3 +17,7 @@
   .wz-st{padding:7px 6px;font-size:11px;gap:4px}
   .wz-nav .wz-quick{margin-left:0}
 }
+/* dar yerde (telefon ve devre arası sütunu) adım adı kesilmesin: numara gizlenir, yazı ortalanır */
+@media (max-width:640px){.wz-st{justify-content:center;padding:8px 3px;font-size:12px}.wz-st b{display:none}}
+.ht .wz-st{justify-content:center;padding:8px 3px;font-size:12px}.ht .wz-st b{display:none}
+@media (max-width:420px){.wz-steps{gap:4px}.wz-st,.ht .wz-st{font-size:11px;padding:8px 1px;gap:2px}}

@@ -1,22 +1,21 @@
 // ---------- maç içi: FM 2005 tarzı atak barı + oyuncuların canlı reytingi ----------
-// Atak barı: son ~10 dakikadaki ataklardan (gol, şut, direk, kurtarış, pozisyon) baskı hesaplanır,
-// bar baskın tarafa doğru kayar ve baskı bitince yavaşça ortaya döner.
+// Atak barı iki şeye bakar: (1) takımların o andaki güç dengesi, (2) son ~10 dakikada ekranda yazan olaylar.
+// Anlatım cümlesinin yönü e.yon ile gelir (09-mac-motoru FLOW_YON): "geride bekliyor", "otobüsü çekti" o takımı ileri değil geri götürür.
 // Canlı reyting: herkes 6.5 ile başlar; o ana kadar gösterilen olaylara göre (gol, asist, şut, kurtarış, kart, yenen gol) değişir.
-const ATK_W = {goal:3, save:1.6, post:1.6, penS:1.6, penM:1.2, wide:1, flow:0.45};
+const ATK_W = {goal:3, save:1.8, post:1.8, penS:1.8, penM:1.4, wide:1.2};
+const atkDenge = (M, m) => Math.max(-0.45, Math.min(0.45, (M.denge ? M.denge(m) : 0) * 0.7));
 function atkTarget(M, upto, m){
-  const sc = [0.8, 0.8];
-  for (let k = 0; k < upto; k++){ const e = M.ev[k], w = ATK_W[e.type]; if (!w || e.m > m || e.m < m-10) continue;
-    if (e.type==="flow" && !e.p) continue;
-    sc[e.side] += w * (1 - (m - e.m) / 12); }
-  return (sc[0] - sc[1]) / (sc[0] + sc[1]); // -1 (rakip baskın) … +1 (sen baskınsın)
+  const sc = [0, 0];
+  for (let k = 0; k < upto; k++){ const e = M.ev[k]; if (e.m > m || e.m < m-10) continue;
+    const w = e.type==="flow" ? (e.yon || 0) : ATK_W[e.type]; if (!w) continue;
+    const g = Math.abs(w) * (1 - (m - e.m) / 12);
+    sc[w > 0 ? e.side : 1 - e.side] += g; }
+  return Math.max(-1, Math.min(1, atkDenge(M, m) * 0.6 + (sc[0] - sc[1]) / (sc[0] + sc[1] + 1.4))); // -1 (rakip baskın) … +1 (sen baskınsın)
 }
-function atkInit(M, pw, opw){
-  M._atk = Math.max(-0.25, Math.min(0.25, ((pw.att+pw.def) - (opw.att+opw.def)) / 40));
-  atkPaint(M._atk);
-}
+function atkInit(M){ M._atk = atkDenge(M, 1); atkPaint(M._atk); }
 function atkStep(M, upto, m){
   if (M._atk === undefined) M._atk = 0;
-  M._atk = M._atk * 0.65 + atkTarget(M, upto, m) * 0.35;
+  M._atk = M._atk * 0.55 + atkTarget(M, upto, m) * 0.45;
   atkPaint(M._atk);
 }
 // gol: bar anında atan tarafa sert kayar

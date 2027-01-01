@@ -16,7 +16,7 @@ function renderSLSetup(){
   RNG = Math.random;
   $("play").innerHTML = `${topBar("")}
     <h1>🎮 ${GUNCEL.sezon} · Kendi 11'ini kur</h1>
-    ${flowLineHTML()}<div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Bu modun sonuçları sıralamaya yazılmaz.</div>
+    ${flowLineHTML()}<div class="sl-ban">🏆 <b>${GUNCEL.sezon} Süper Lig modu</b> · Kurada bu sezonun Süper Lig takımları çıkar, rakiplerin de onlar. Sonucun günlük 2026-27 Süper Lig tablosuna yazılır.</div>
     <div class="card" id="slsetup">
       <h3>Diziliş</h3>
       <div class="row">${Object.keys(FORMATIONS).map(f=>`<button class="chip ${f===S.form?"on":""}" onclick="S.form='${f}';renderSLSetup()">${f}</button>`).join("")}</div>
@@ -35,8 +35,8 @@ function renderSL(){
     <h1>🏆 ${GUNCEL.sezon} Süper Lig turnuvası</h1>
     <p class="mut">Bildiğin turnuva: 3 grup maçı, sonra son 16, çeyrek final, yarı final, final. Bu sefer rakiplerin bu sezonun ${CUR.length} Süper Lig takımı, güncel kadrolarıyla. Kadrolar ${GUNCEL.guncelleme.split("-").reverse().join(".")} itibarıyla.</p>
     <div class="modes sl-modes">
-      <button class="card mode" onclick="slDraft()"><b><span class="mi">🎮</span> Kendi 11'ini kur</b><span class="mut">Bu sezonun Süper Lig takımlarından takım çek, oyuncularını seç, 11'ini kur ve yine güncel takımlara karşı oyna. Sonuç sıralamaya yazılmaz.</span></button>
-      <button class="card mode" onclick="renderRealPicker('Güncel ${GUNCEL.sezon}')"><b><span class="mi">🏟️</span> Güncel bir takımla gir</b><span class="mut">Takımını seç, diğer ${CUR.length-1} takıma karşı şampiyonluğa oyna. Sonuç gerçek takım tablosuna yazılır.</span></button>
+      <button class="card mode" onclick="slDraft()"><b><span class="mi">🎮</span> Kendi 11'ini kur</b><span class="mut">Bu sezonun Süper Lig takımlarından takım çek, oyuncularını seç, 11'ini kur ve yine güncel takımlara karşı oyna. Sonuç 2026-27 Süper Lig tablosuna yazılır.</span></button>
+      <button class="card mode" onclick="renderRealPicker('Güncel ${GUNCEL.sezon}')"><b><span class="mi">🏟️</span> Güncel bir takımla gir</b><span class="mut">Takımını seç, diğer ${CUR.length-1} takıma karşı şampiyonluğa oyna. Sonuç 2026-27 Süper Lig tablosuna yazılır.</span></button>
     </div>
     <h3 style="margin-top:18px">Takımlar ve güçleri</h3>
     <div class="sl-list">${list.map((t,i)=>{ const c = kitC(t.team);

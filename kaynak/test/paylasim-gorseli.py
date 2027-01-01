@@ -89,12 +89,25 @@ with sync_playwright() as p:
                     txt=[t["t"] for t in ft]
                     ok(any(t.startswith("GORSEL FC") for t in txt) and any("Sen de 11'ini kur" in t for t in txt) and any(t.startswith(f) for t in txt), tag+"üst/alt metinler yerinde")
     pg.close()
-    # ---- eski sürümle karşılaştırma: aynı durum, başlık ve alt bölge piksel piksel aynı, paylaşım metni aynı
+    # ---- hikâye boyutu (1080x1920): yazılar üstte 250, altta 340 px'in dışında; elenene 0-7 yazılmıyor
+    pg=page(b,HTML); pg.evaluate(HOOK); pg.evaluate(GEO,["4-3-3",None,False,"normal"])
+    d=pg.evaluate("()=>{ window.__ft=[]; const cv=makeShareCanvas(true); return {w:cv.width,h:cv.height,ft:window.__ft,dy:STORY_DY}; }")
+    ok((d["w"],d["h"])==(1080,1920), f"hikâye boyutu 1080x1920 ({d['w']}x{d['h']})")
+    ys=[(t["y"]+d["dy"], float(t["f"].split("px")[0].split()[-1]), t["t"]) for t in d["ft"]]
+    ok(all(y-fs*.9>=250 and y+fs*.25<=1920-340 for y,fs,_ in ys), f"hikâye: yazılar güvenli alanda ({round(min(y-fs*.9 for y,fs,_ in ys))}..{round(max(y+fs*.25 for y,fs,_ in ys))})")
+    ok(not any(t=="1-6" or t=="0-7" for _,_,t in ys) and any("GRUPTA ELENDİN"==t for _,_,t in ys), "elenene görselde skor yerine tur yazıyor")
+    for w,h,want in ((390,844,1920),(1280,800,1350)):
+        pg.set_viewport_size({"width":w,"height":h}); pg.evaluate("async ()=>{ closeShare(); await openShare(); }"); time.sleep(.5)
+        ok(pg.evaluate("()=>document.getElementById('shareimg').naturalHeight")==want, f"[{w}] varsayılan paylaşım boyutu {want}")
+        pg.locator("#sz_post").click(); time.sleep(.5); ok(pg.evaluate("()=>document.getElementById('shareimg').naturalHeight")==1350, f"[{w}] Gönderi seçeneği 1350")
+        pg.locator("#sz_story").click(); time.sleep(.5); ok(pg.evaluate("()=>document.getElementById('shareimg').naturalHeight")==1920, f"[{w}] Hikâye seçeneği 1920")
+    pg.close()
+    # ---- eski sürümle karşılaştırma (şampiyon yolu; elenen görseli bilerek değişti): aynı durum, başlık ve alt bölge piksel piksel aynı, paylaşım metni aynı
     if OLD:
         pn=page(b,HTML); po=page(b,OLD)
         for f in ("4-3-3","3-5-2","4-2-3-1"):
             enc=pn.evaluate("""async (f)=>{ S.mode='solo'; S.challenge=null; S.almanac=false; S.form=f; startDraft(); let k=0; while(S.phase==='xi'&&k++<80){ const i=S.cur.players.findIndex(p=>canPick(p)&&openSlots().some(z=>natural(p,z.pos))); if(i<0){roll();continue} pick(i); place(curSlots().findIndex(z=>!z.p&&natural(S.cur.players[i],z.pos))) }
-              skipBench(); S.speed='Anında'; startTournament(); const T=S.T; T.res=[{res:'W',g1:2,g2:1,opp:'A'},{res:'W',g1:1,g2:0,opp:'B'},{res:'D',g1:1,g2:1,opp:'C',pen:[4,3]}]; T.out='Grupta elendin'; T.gf=4; T.ga=2; T.W=2;T.D=1;T.L=0; return kayitKodla(S); }""",f)
+              skipBench(); S.speed='Anında'; startTournament(); const T=S.T; T.res=[{res:'W',g1:2,g2:1,opp:'A'},{res:'W',g1:1,g2:0,opp:'B'},{res:'D',g1:1,g2:1,opp:'C',pen:[4,3]}]; T.out=null; T.gf=4; T.ga=2; T.W=2;T.D=1;T.L=0; return kayitKodla(S); }""",f)
             po.evaluate("(e)=>{ for(const k of Object.keys(S)) delete S[k]; Object.assign(S, kayitCoz(e)); }",enc)
             pn.evaluate("(e)=>{ for(const k of Object.keys(S)) delete S[k]; Object.assign(S, kayitCoz(e)); }",enc)
             H="""async ()=>{ try{ await document.fonts.load("800 40px 'Barlow Condensed'"); }catch(e){} const cv=makeShareCanvas(), c=cv.getContext('2d'); const hs=(x,y,w,h)=>{ const d=c.getImageData(x,y,w,h).data; let a=1,b=0; for(let i=0;i<d.length;i++){ a=(a+d[i])%65521; b=(b+a)%65521; } return (b*65536+a)>>>0; };

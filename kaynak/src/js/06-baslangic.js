@@ -11,7 +11,7 @@ function renderStart(){
   $("play").innerHTML = `
     ${kayitBanner()}
     <section class="am-hero">
-      <h1>${esc(myName())}, efsane 11'ini kur, 7-0 yap.</h1>
+      <h1>${getTeam()?`${esc(myName())}, efsane 11'ini kur, 7-0 yap.`:"Efsane 11'ini kur, 7-0 yap."}</h1>
       <p class="am-goal">Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.</p>
       <button class="mode am-start ${S.homePick&&S.mode==="solo"?"on":""}" onclick="pickMode('solo')"><span class="am-go">BAŞLA</span><span class="am-sub"><span>Efsaneler Draft'ı</span><span class="am-un">Sınırsız oyna</span></span></button>
       <p class="am-meta mut">1980–2026 · ${sum}</p>

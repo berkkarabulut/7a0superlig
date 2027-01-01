@@ -1,0 +1,25 @@
+/* sonuç ekranı: büyük başlık, hemen altında paylaş butonları, adsız oyuncuya küçük ad kutusu (sn-) */
+.sn-elendi{font-size:clamp(34px,10vw,58px);line-height:1.05;text-transform:uppercase;margin:0 0 4px}
+.sn-baslik{font:800 26px/1.15 var(--cond);text-transform:uppercase}
+.sn-alt{margin:4px 0 0;font-size:15px}
+.sn-satir{font:800 20px/1.2 var(--cond);letter-spacing:.04em}
+.sn-paylas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px auto 0;max-width:520px}
+.sn-paylas .btn{flex:1 1 130px;width:auto;min-height:44px}
+.sn-cp{font-size:12px;margin:0}
+.sn-ad{max-width:520px;margin:10px auto 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;text-align:left}
+.sn-ad label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.sn-row{display:flex;gap:6px}
+.sn-row input,.sn-row select{background:#170528;color:var(--txt);border:1px solid var(--line);border-radius:3px;font:inherit;font-size:16px;padding:6px 8px;min-width:0}
+.sn-row input{flex:1 1 0}
+.sn-row select{flex:0 0 96px}
+.sn-row .btn{flex:0 0 auto;width:auto;padding:6px 12px}
+.sn-err{font-size:12px;margin:4px 0 0}
+.sn-err:empty{display:none}
+.sn-ad.ok{text-align:center;border-style:solid;border-color:var(--gold)}
+.sn-boyut{justify-content:center;margin-top:10px}
+#shareimg{display:block;width:100%;margin:12px auto}
+#shareimg.sn-story{width:auto;max-width:100%;max-height:52vh}
+@media(max-width:700px){
+  body:has(.sn-kart) #betanote{display:none}
+  .sn-kart{padding:12px 10px !important}
+}

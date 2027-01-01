@@ -89,6 +89,7 @@ function devamEt(){
   NAV.length = 0; navPush("home", () => { S.T=null; S.sl=false; S.santraOn=false; S.homePick=false; S.challenge=null; renderStart(); });
   show("play");
   const T = S.T;
+  adEsitle(); // kayıttan beri ad ya da dil değişmiş olabilir
   try {
     if (k.nerede === "draft"){ dkResume(); renderDraft(); }
     else if (k.nerede === "ready") renderReady();

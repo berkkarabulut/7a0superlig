@@ -56,7 +56,8 @@ def prog_check(pg,tag):
     ok(len(d["boxes"])==7, tag+"7 kutucuk")
     ok(d["boxes"][:len(d["res"])]==d["res"] and all(x=="" for x in d["boxes"][len(d["res"]):]), tag+f"kutucuklar sonuçlarla uyumlu {d['boxes']} vs {d['res']}")
     w=sum(1 for x in d["res"] if x=="W")
-    ok(f"{w}/7" in pg.evaluate("()=>document.querySelector('.am-progcap').textContent") and f"{w} / 7" in pg.evaluate("()=>document.querySelector('.am-prog').getAttribute('aria-label')"), tag+"ilerleme yazısı ve aria-label doğru")
+    # elenende sayı büyük başlığın altında (.sn-satir), kutuların altında sadece hedef yazar; şampiyonda eskisi gibi kutuların altında
+    ok(f"{w}/7" in pg.evaluate("()=>document.querySelector(S.T.out?'.sn-satir':'.am-progcap').textContent") and f"{w} / 7" in pg.evaluate("()=>document.querySelector('.am-prog').getAttribute('aria-label')"), tag+"ilerleme yazısı ve aria-label doğru")
     ok(pg.evaluate("()=>[...document.querySelectorAll('.am-pb')].every(e=>{const r=e.getBoundingClientRect(); return r.width>=24 && r.right<=innerWidth+1 && r.left>=-1})"), tag+"kutucuklar ekran içinde ve ≥24px")
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
@@ -66,6 +67,10 @@ with sync_playwright() as p:
         play(pg)
         ok(pg.locator(".am-result").count()==1, tag+"sonuç ekranı")
         tabs_check(pg,tag); prog_check(pg,tag)
+        if w<=414:
+            pg.evaluate("()=>window.scrollTo(0,0)"); time.sleep(.2)
+            alt=pg.evaluate("()=>[...document.querySelectorAll('.sn-paylas button')].map(e=>e.getBoundingClientRect().bottom)")
+            ok(len(alt)>=1 and (h<740 or max(alt)<=h), tag+f"paylaş butonları ilk ekranda ({[round(x) for x in alt]} / {h})")
         ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"), tag+"yatay taşma yok")
         ok(pg.evaluate("()=>[...document.querySelectorAll('.result .btn, .am-tab')].every(e=>{const r=e.getBoundingClientRect(); return e.offsetParent===null || (r.left>=-1 && r.right<=innerWidth+1)})"), tag+"butonlar ekran içinde")
         h_oz=pg.evaluate("()=>document.documentElement.scrollHeight")
@@ -77,7 +82,10 @@ with sync_playwright() as p:
         # kısa sonuç: grupta elendi
         pg.close()
         pg=page(b,w,h); play(pg,"group",bench="skip")
-        prog_check(pg,tag+"grup: "); ok(pg.locator(".am-cf i").count()==0 and pg.locator(".am-big").count()==0, tag+"elenince konfeti/büyük kutlama yok")
+        prog_check(pg,tag+"grup: ");
+        ok(pg.evaluate("()=>document.querySelector('.rec').textContent")=="Grupta elendin", tag+"grup: büyük yazı elenilen tur (0-7 yazmıyor)")
+        ok(pg.evaluate("()=>!/0-7|1-6/.test(shareText())"), tag+"grup: paylaşım metninde 0-7 biçimi yok")
+        ok(pg.locator(".am-cf i").count()==0 and pg.locator(".am-big").count()==0, tag+"elenince konfeti/büyük kutlama yok")
         ok(pg.evaluate("()=>document.querySelectorAll('.am-pb:not(.W):not(.D):not(.L)').length")==4, tag+"oynanmayan 4 kutucuk boş")
         pg.screenshot(path=f"{OUT}/sonuc-{w}-grup-elendi.png",full_page=True)
         pg.close()

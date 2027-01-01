@@ -35,7 +35,8 @@ function startTournament(){
   if (rest.length < 15) rest = [...rest, ...[...gTeams].sort((a,b)=>curPow(b)-curPow(a))].slice(0, 15);
   const group = gTeams.map(opp);
   const T = { xi, bench, orig: xi.map(s=>s.p.n), mor:{}, outs:{}, penOrder:null, style:S.style, group, pots, R:null, rest15: rest.slice(0,15), M:[], i:0, res:[], table:null, W:0,D:0,L:0,gf:0,ga:0, out:null, done:false };
-  S.T = T;
+  S.T = T; T.ad = myName();
+  BEKLEYEN = null;
   T.me = lineup(T); T.mePw = teamPower(T.me, T.style);
   const tbl = {}; [myName(), ...group.map(g=>g.name)].forEach(n=>tbl[n]={n,O:0,G:0,B:0,M:0,A:0,Y:0,P:0});
   T.table = tbl;

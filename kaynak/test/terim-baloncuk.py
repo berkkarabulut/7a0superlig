@@ -95,6 +95,7 @@ with sync_playwright() as p:
           document.getElementById('kskip')?.click(); await new Promise(r=>setTimeout(r,200)); document.getElementById('kgo')?.click(); await new Promise(r=>setTimeout(r,200));
           preMatch(); if(mustFix(S.T)) autoFixMiss(); document.getElementById('missmodal')?.remove();
           while(!S.T.out && S.T.i<7){ await runMatch(); if(S.T.out||S.T.i>=7) break; if(S.T.i===3&&!S.T.R) setupR16(); preMatch(); if(mustFix(S.T)) autoFixMiss(); document.getElementById('missmodal')?.remove(); }
+          S.T.out=null;   // "6-1" açıklaması sadece şampiyon ekranında var (elenende büyük yazı tur adıdır)
           finish(); }"""); time.sleep(.6)
         tip_check(pg,".am-recx .am-q",tag+"sonuç 6-1: ",w,f"sonuc-{w}")
         ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"), tag+"sonuç ekranında yatay taşma yok")

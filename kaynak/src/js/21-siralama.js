@@ -16,7 +16,7 @@ function paintLeader(){
   el.innerHTML = parts.length ? "👑 "+parts.join(" · ") : ""; el.classList.toggle("hidden", !parts.length);
 }
 async function submitSolo(entry){
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), key = nameKey(entry.name), ref = db.ref("solo/"+todayKey()+"/"+key);
     const old = (await ref.once("value")).val();
@@ -27,7 +27,7 @@ async function submitSolo(entry){
   } catch(e){ return null; }
 }
 async function submitDaily(entry){
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), ref = db.ref("daily/"+todayKey()).push();
     await ref.set({...entry, t: TS()}); store.set("dailyId:"+todayKey(), ref.key); return ref.key;

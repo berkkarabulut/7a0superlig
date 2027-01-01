@@ -4,7 +4,7 @@ applyI18nData();
 readChallengeFromUrl();
 kadroLinkOku();
 if (myTeamBad()){ store.set("team", null); S.badNameMsg = "Takım adın kurallarımıza uymadığı için silindi, yeni bir ad seç."; renderNameScreen(false); }
-else if (getTeam()){ renderStart(); kadroAc(); } else renderNameScreen(false);
+else { renderStart(); kadroAc(); } // ilk gelen de doğrudan ana sayfayı (ya da linkteki ekranı) görür; ad sonuç ekranında sorulur
 updateHeaderName();
 paintSoundBtn();
 startI18n();

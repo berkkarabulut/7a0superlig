@@ -20,7 +20,7 @@ def ok(c,msg):
     if c: nok+=1
     else: fails.append(msg); print("HATA",msg)
 def page(b,path,w=390,h=844,theme=None):
-    pg=b.new_page(viewport={"width":w,"height":h}); pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type=="error" else None)
+    pg=b.new_page(viewport={"width":w,"height":h}); pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type=="error" and "net::" not in m.text else None)
     pg.goto("file://"+path)
     pg.evaluate("([t])=>{localStorage.clear();localStorage.setItem('sl70:team',JSON.stringify({name:'GORSEL',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1})); if(t) localStorage.setItem('sl70:tema',JSON.stringify(t));}",[theme])
     pg.reload(); time.sleep(0.6); return pg

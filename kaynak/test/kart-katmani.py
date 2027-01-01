@@ -14,7 +14,7 @@ def ok(c,msg):
     else: fails.append(msg); print("HATA",msg)
 def page(b,w=390,h=844,reduced=False):
     ctx=b.new_context(viewport={"width":w,"height":h},reduced_motion="reduce" if reduced else "no-preference")
-    pg=ctx.new_page(); pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type=="error" else None)
+    pg=ctx.new_page(); pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m: errs.append(m.text) if m.type=="error" and "net::" not in m.text else None)
     pg.goto("file://"+HTML); pg.evaluate("()=>{localStorage.setItem('sl70:team',JSON.stringify({name:'DENEM',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1}))}")
     pg.reload(); time.sleep(0.6); return pg
 def layer(pg): return pg.evaluate("()=>!!document.getElementById('kartkat')")

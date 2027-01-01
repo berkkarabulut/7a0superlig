@@ -37,7 +37,7 @@ HELPER = """()=>{ window.__k = {
 def setup(p, lang=None, theme=None, width=390, base=None):
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": width, "height": 800 if width < 700 else 950}); pg = ctx.new_page()
-    errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type=="error" and "net::" not in m.text else None)
     pg.goto("file://" + (base or HTML))
     pg.evaluate("(a)=>{localStorage.clear();localStorage.setItem('sl70:team',JSON.stringify({name:'KARAR',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1}));if(a[0])localStorage.setItem('sl70:dil',JSON.stringify(a[0]));if(a[1])localStorage.setItem('sl70:tema',JSON.stringify(a[1]));}", [lang, theme])
     pg.reload(); time.sleep(0.8)

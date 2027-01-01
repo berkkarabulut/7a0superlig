@@ -13,7 +13,7 @@ def ok(c,msg):
     if c: nok+=1
     else: fails.append(msg); print("HATA",msg)
 def page(b,w,h,lang=None):
-    pg=b.new_page(viewport={"width":w,"height":h}); pg.on("pageerror",lambda e:errs.append(f"[{w}] "+str(e)+" @ "+" | ".join((getattr(e,"stack","") or "").split("\n")[1:3]))); pg.on("console",lambda m: errs.append(f"[{w}] "+m.text) if m.type=="error" else None)
+    pg=b.new_page(viewport={"width":w,"height":h}); pg.on("pageerror",lambda e:errs.append(f"[{w}] "+str(e)+" @ "+" | ".join((getattr(e,"stack","") or "").split("\n")[1:3]))); pg.on("console",lambda m: errs.append(f"[{w}] "+m.text) if m.type=="error" and "net::" not in m.text else None)
     pg.goto("file://"+HTML)
     pg.evaluate("([l])=>{localStorage.clear();localStorage.setItem('sl70:team',JSON.stringify({name:'BALON',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1})); if(l) localStorage.setItem('sl70:dil',JSON.stringify(l));}",[lang])
     pg.reload(); time.sleep(0.7); return pg

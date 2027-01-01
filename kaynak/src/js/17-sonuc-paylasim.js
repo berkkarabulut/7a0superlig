@@ -27,6 +27,7 @@ function finish(){
   } : null;
   const gonder = !!getTeam(), bekler = !gonder && !!BEKLEYEN;
   const hist = store.get("hist", []); hist.unshift({d:Date.now(), title:recStr()+" · "+title, mode:S.mode}); store.set("hist", hist.slice(0,50));
+  if (champ && typeof M3!=="undefined" && M3.kupa && typeof setTimeout==="function") setTimeout(() => M3.kupa($("kupa3")).then(ok => { if (ok && $("kupaE")) $("kupaE").style.display = "none"; }), 0);
   const big = champ || seven, nCf = seven ? 52 : champ ? 28 : 0;
   const confetti = nCf ? `<div class="am-cf" aria-hidden="true">${[...Array(nCf)].map((_,i)=>`<i style="left:${(i*37+11)%100}%;background:${["#ffb703","#00d9b8","#ff4d6d","#b388ff","#ffffff"][i%5]};animation-delay:${((i*13)%17)/10}s;animation-duration:${2.6+((i*7)%10)/10}s"></i>`).join("")}</div>` : "";
   const tabsL = [["ozet","Özet"],["saha","Saha"],["tablo","Tablo"]];
@@ -112,7 +113,6 @@ async function sonucAdVer(){
   adUygula(n, s);
   const box=$("snad"); if (box){ box.classList.add("ok"); box.innerHTML = `<b>✓ ${esc(I3("Takım adın kaydedildi:","Team name saved:","Nombre guardado:"))}</b> <span>${esc(myName())}</span>`; }
   const t=$("am-p-tablo"); if (t && S.T) t.innerHTML = tabloHTML(S.T);
-  if (champ && typeof M3!=="undefined" && M3.kupa) M3.kupa($("kupa3")).then(ok => { if (ok && $("kupaE")) $("kupaE").style.display = "none"; });
 }
 // 7 kutucuk: hedefe (7 galibiyet) ne kadar yaklaştın. Oynanmayan maç boş kalır.
 function progHTML(T){

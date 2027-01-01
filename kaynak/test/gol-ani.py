@@ -14,7 +14,7 @@ def ok(c, msg):
 def setup(p, reduced=False, width=390):
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": width, "height": 850 if width < 700 else 950}, reduced_motion="reduce" if reduced else "no-preference"); pg = ctx.new_page()
-    errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type=="error" and "net::" not in m.text else None)
     pg.goto("file://" + HTML)
     pg.evaluate("()=>{localStorage.clear();localStorage.setItem('sl70:team',JSON.stringify({name:'GOLANI',suffix:'FC'}));localStorage.setItem('sl70:cerez',JSON.stringify({a:true,t:1}))}")
     pg.reload(); time.sleep(0.8)

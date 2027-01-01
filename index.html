@@ -187,7 +187,7 @@ tr.me td{color:var(--gold);font-weight:700}
 .W{color:var(--win)}.L{color:var(--loss)}.D{color:var(--gold)}
 .hidden{display:none}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.ach .card{opacity:.45}.ach .card.got{opacity:1;border-color:var(--gold)}
+.ach .card{opacity:.7}.ach .card.got{opacity:1;border-color:var(--gold)}
 .budget{font-weight:800}.budget.over{color:var(--loss)}
 .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
 
@@ -230,7 +230,8 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
 .bar{background:#ffffff18}.bar i{background:var(--acc)}
 .pensc{color:#fff}
 .events li{border-bottom:1px solid var(--line)}
-.events li.ev-goal{background:#e30a1714;border-left:3px solid var(--acc)}
+.events li.ev-goal{background:#ffb70318;border-left:3px solid var(--gold)}
+.events li.away.ev-goal{background:#e30a1714}
 .events li.away.ev-goal{border-left:0;border-right:3px solid var(--acc)}
 .events li.penh{background:#ffb70314;color:var(--gold)}
 .path span{border-radius:2px;background:#2a0f45;font-family:var(--cond);text-transform:uppercase;font-size:13px;letter-spacing:.4px}
@@ -611,7 +612,7 @@ body.yayin main{padding-top:6px}
 .ts-form{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .ts-fm{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;padding:4px 9px;border-radius:4px;background:#ffffff14}
 .ts-fm i{font-style:normal;font-weight:600;opacity:.75;font-size:11px}
-.ts-fm.W{background:#00a88f;color:#fff}.ts-fm.L{background:#c0233b;color:#fff}.ts-fm.D{background:#6b6f7a;color:#fff}
+.ts-fm.W{background:#007a66;color:#fff}.ts-fm.L{background:#c0233b;color:#fff}.ts-fm.D{background:#6b6f7a;color:#fff}
 /* yıldız */
 .ts-star{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:8px;background:linear-gradient(90deg,rgba(255,183,3,.14),rgba(255,183,3,.03));border:1px solid rgba(255,183,3,.45);margin-bottom:14px}
 .ts-star-rt .ts-rt{font-size:22px;min-width:64px;padding:8px 6px}
@@ -694,12 +695,12 @@ body.yayin main{padding-top:6px}
 .atk-lb{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
 .atk{flex:1}
 .atk-tr{position:relative;height:16px;border-radius:8px;background:var(--atk-o,#8ab4ff);overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff22}
-.atk-tr i{display:block;height:100%;width:50%;background:var(--gold);transition:width .45s ease}
-.atk-tr b{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#fff;opacity:.7}
+.atk-tr i{display:block;height:100%;width:50%;background:var(--gold);border-right:2px solid #0d0216;transition:width .45s ease}
+.atk-tr b{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0d0216;opacity:.85}
 .minisc .atk{max-width:760px;margin:5px auto 0}
 .minisc .atk-tr{height:9px}
 .lr{position:absolute;left:50%;top:13px;transform:translateX(-50%);background:#0b0312d9;padding:2px 4px;border-radius:4px;font:800 12.5px/1 var(--cond),sans-serif;color:#fff;white-space:nowrap;pointer-events:none;z-index:2}
-.lr.lr1{color:#ff4d4d}.lr.lr2{color:#ffa94d}.lr.lr3{color:#fff}.lr.lr4{color:#9dffa8}.lr.lr5{color:#2bff6a}.lr.lr6{color:#ffd23f}
+.lr.lr1{color:#ff4d4d}.lr.lr2{color:#ffa94d}.lr.lr3{color:#fff}.lr.lr4{color:#c3f7cb}.lr.lr5{color:#22e06a}.lr.lr6{color:#ffd23f}
 .pitch.mp .lr{position:static;transform:none;display:inline-block;margin-top:.35em;padding:1px 4px;font-size:clamp(9px,2.6cqw,12.5px)}
 /* yarım kalan oyun: ana sayfanın en üstünde devam notu */
 .devam-kart{border:2px solid var(--gold);background:linear-gradient(135deg,#3a1d00cc,#1d0b2ccc);margin:4px 0 16px;padding:14px 16px}
@@ -785,7 +786,9 @@ body.yayin main{padding-top:6px}
 .slot .prev{margin-top:2px;font:800 clamp(9px,2.6cqw,11px) var(--cond);padding:0 4px;border-radius:2px;display:inline-block}
 .slot .prev.good{background:#00c2a8;color:#00241f}.slot .prev.bad{background:#ff4d6d;color:#fff}
 /* maç ekranı: rakip yarısı ve canlı reyting */
-.pitch.mp .mp-o .mk-nm{background:#0b1a38}
+/* rakip: isim bandı açık zemin, bizimki koyu; forma renkleri benzese de iki takım karışmaz */
+.pitch.mp .mp-o .mk-nm{background:#e8edf5;color:#0b1a38}
+.pitch.mp .mp-o .mk-nm .mk-ad,.pitch.mp .mp-o .mk-nm .mk-sy{color:#0b1a38}
 .pitch.mp .mp-o{opacity:.97}
 /* ===== alttan kart şeridi (kadro değişiminde seçilen oyuncu) ===== */
 .ks{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:2px solid var(--gold);border-radius:16px 16px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;box-shadow:0 -10px 30px #000c;animation:ksup .22s ease-out}
@@ -928,6 +931,8 @@ body.kl-lock{overflow:hidden}
 @keyframes gahl{0%{filter:brightness(1.6)}100%{filter:none}}
 @media(max-width:380px){.ga{gap:8px;padding:6px 10px 6px 8px}.ga-k{--sw:50px;width:50px}.ga-t b{font-size:19px}.ga-n{font-size:16px;max-width:130px}}
 @media (prefers-reduced-motion:reduce){.ga{animation:none}.ga-hl-me,.ga-hl-op{animation:none}}
+/* devre arası, karar anı, penaltı ya da maç sonu paneli açıldıysa gol kartı üstünde asılı kalmaz */
+.ga-host:has(#after>*) .ga{display:none}
 /* ===== kura animasyonu (kz-): torbadan top çekme, sadece görsel ===== */
 .kz{width:84px;height:54px;margin:0 auto 4px;position:relative}
 .kz-jar{position:absolute;left:6px;right:6px;bottom:0;height:46px;border:2px solid #c9a3e0aa;border-top-color:transparent;border-radius:6px 6px 24px 24px;background:#ffffff0d;overflow:hidden}
@@ -1656,11 +1661,14 @@ const sur = n => { const q = String(n==null?"":n).trim().split(/\s+/); return q.
 // aynı kadroda (aynı takım) aynı soyada sahip iki oyuncu: sahada baş harfle ayrılır ("Ş. Güneş" / "B. Güneş")
 const dupSur = list => { const m = {}, d = new Set(); (list||[]).forEach(p=>{ if(!p||!p.n) return; const k = sur(p.n).toLowerCase(); (m[k] = m[k]||new Set()).add(p.n); }); Object.keys(m).forEach(k=>{ if (m[k].size>1) d.add(k); }); return d; };
 const nmLen = s => s.length<=6 ? 1 : s.length<=8 ? 2 : s.length<=10 ? 3 : 4;
+// iki forma rengi sahada karışacak kadar yakın mı
+function renkYakin(a, b){ const q = h => { const n = parseInt(String(h).replace("#",""),16); return [n>>16&255, n>>8&255, n&255]; }, [x,y] = [q(a),q(b)];
+  return Math.hypot((x[0]-y[0])*.55, (x[1]-y[1])*.77, (x[2]-y[2])*.33) < 32; }
 function inkOn(c){
   let h = String(c||"").replace("#",""); if (h.length===3) h = h.split("").map(x=>x+x).join("");
   const n = parseInt(h,16); if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#fff";
   const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
-  return (r*299+g*587+b*114)/1000 > 150 ? "#1d1200" : "#fff";
+  return (r*299+g*587+b*114)/1000 > 130 ? "#1d1200" : "#fff";
 }
 // AD ÜSTTE, SOYAD ALTTA: "Halil İbrahim / Akçay", "Pierre / van Hooijdonk". Soyad son kelime; önündeki van/de/el/aït gibi ekler soyada katılır.
 const MK_EK = new Set(["van","von","de","da","das","do","dos","di","du","del","della","der","den","ter","le","la","el","al","bin","ben","aït","ait","mac"]);
@@ -2495,7 +2503,7 @@ function mpYs(xi){
 function matchPitchHTML(M,T,o,ht){
   const sel = ht && ht.sel, selP = ht && ht.selP, meP = [], oppP = [];
   const sc = M._sc || M.g || [0,0], rate = liveRatings(M, M._shown ?? M.ev.length, sc[0], sc[1]);
-  const mine = new Set(T.xi.map(s=>kitC(s.p.team)[0])), oc0 = kitC(o.t.team), oc = mine.has(oc0[0]) ? [oc0[1], oc0[0]] : oc0; // aynı renkse rakip deplasman formasıyla
+  const mine = new Set(T.xi.map(s=>kitC(s.p.team)[0])), oc0 = kitC(o.t.team), oc = [...mine].some(c=>renkYakin(c, oc0[0])) && ![...mine].some(c=>renkYakin(c, oc0[1])) ? [oc0[1], oc0[0]] : oc0; // aynı renkse rakip deplasman formasıyla
   const oXI = oppXI(o), dupO = dupSur(oXI.map(z=>z.p)), dupM = dupSur(T.xi.map((s,k)=>slotPlayer(M,T,k)));
   const opp = oXI.map(({p,x,y},oi)=>{ oppP[oi]=p; return `<div class="slot full mp-o" style="--x:${x};--y:${y}" onclick="kartOpp(${oi})" role="button" aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, c:oc, dup:dupO})}${lrTag(rate(p,1))}</div>`; }).join("");
   const YS = mpYs(T.xi);
@@ -3715,8 +3723,8 @@ if (typeof window!=="undefined" && window.addEventListener && typeof history!=="
 // ---------- temalar: aynı tasarım, farklı renk paleti (TV yayını renkleri çalışma anında eşlenir) ----------
 const THEMES = {
   tv:     { ad:"📺 TV Yayını", meta:"#14061f", map:{} },
-  klasik: { ad:"🟩 Klasik Yeşil", meta:"#0d1410", map:{ "14061f":"0d1410","1f0a33":"16211b","2a0f45":"1d2b23","3e1a5c":"2c4235","c9a3e0":"8ea697","170528":"0f1813","0d0216":"0a100c","1b0630":"0f1813","2a0a44":"16211b","22093a":"16211b","3a1257":"1f3328","0b0012":"050806","2e1a05":"2b2410","4a3a5a":"55635b","6b4f86":"5d6e64","5a2a7a":"2f5a3e","e8dcf0":"e0ebe4","ffb703":"f2c14e","00d9b8":"7ee08f","ff4d6d":"ff7a7a","00c2a8":"3fb96b","00241f":"06200f","3d8bff":"3b8fd9","d99a00":"b8902e","00a88f":"2f8a50","c40812":"b03a3a" } },
-  gece:   { ad:"🌙 Gece Mavisi", meta:"#070d1a", map:{ "14061f":"070d1a","1f0a33":"0f1a2e","2a0f45":"16233d","3e1a5c":"26385a","c9a3e0":"93a4c3","170528":"0b1426","0d0216":"050a14","1b0630":"0b1426","2a0a44":"0f1a2e","22093a":"0f1a2e","3a1257":"1c2c4a","0b0012":"02050c","2e1a05":"2a2208","4a3a5a":"3d4a63","6b4f86":"56637d","5a2a7a":"2a4a7a","e8dcf0":"e2e8f5","e30a17":"2563eb","ff5a36":"38bdf8","ffb703":"facc15","00c2a8":"22d3ee","00d9b8":"34d399","ff4d6d":"fb7185","3d8bff":"a78bfa","1d1200":"1a1400","c40812":"1d4ed8","e8221a":"2563eb","d99a00":"ca8a04","00a88f":"0891b2" } },
+  klasik: { ad:"🟩 Klasik Yeşil", meta:"#0d1410", map:{ "14061f":"0d1410","1f0a33":"16211b","2a0f45":"1d2b23","3e1a5c":"2c4235","c9a3e0":"8ea697","170528":"0f1813","0d0216":"0a100c","1b0630":"0f1813","2a0a44":"16211b","22093a":"16211b","3a1257":"1f3328","0b0012":"050806","2e1a05":"2b2410","4a3a5a":"55635b","6b4f86":"5d6e64","5a2a7a":"2f5a3e","e8dcf0":"e0ebe4","ffb703":"f2c14e","00d9b8":"7ee08f","ff4d6d":"ff7a7a","00c2a8":"3fb96b","00241f":"06200f","3d8bff":"3b8fd9","d99a00":"b8902e","00a88f":"2f8a50","c40812":"b03a3a","1d0b2c":"0f1813","9b82b3":"8ea697" } },
+  gece:   { ad:"🌙 Gece Mavisi", meta:"#070d1a", map:{ "14061f":"070d1a","1f0a33":"0f1a2e","2a0f45":"16233d","3e1a5c":"26385a","c9a3e0":"93a4c3","170528":"0b1426","0d0216":"050a14","1b0630":"0b1426","2a0a44":"0f1a2e","22093a":"0f1a2e","3a1257":"1c2c4a","0b0012":"02050c","2e1a05":"2a2208","4a3a5a":"3d4a63","6b4f86":"56637d","5a2a7a":"2a4a7a","e8dcf0":"e2e8f5","e30a17":"2563eb","ff5a36":"1d6fe0","ffb703":"facc15","00c2a8":"22d3ee","00d9b8":"34d399","ff4d6d":"fb7185","3d8bff":"a78bfa","1d1200":"1a1400","c40812":"1d4ed8","e8221a":"2563eb","d99a00":"ca8a04","00a88f":"0891b2","1d0b2c":"0b1426","9b82b3":"93a4c3" } },
 };
 const curTheme = () => THEMES[store.get("tema","tv")] ? store.get("tema","tv") : "tv";
 const TH = hex => { const m = THEMES[curTheme()].map, k = hex.replace("#","").toLowerCase(); return m[k] ? "#"+m[k] : hex; };
@@ -4728,10 +4736,13 @@ function atkPaint(v){
 function atkHTML(o, id){
   return `<div class="atk" style="--atk-o:${atkOppColor(o)}"><div class="atk-tr"><i id="${id}"></i><b></b></div></div>${id==="atk-a"?tip("atak"):""}`;
 }
-// rakip rengi: sarıya çok yakınsa (bizim renk sarı) ya da çok koyuysa (zemin koyu) ikinci renk / açık mavi
+// Rakibin bar rengi: kulübün rengine en yakın, ama hem bizim sarıdan hem koyu zeminden net ayrılan ton (ölçülerek seçildi).
+const ATK_RENK = { "Fenerbahçe":"#3f7fd6", "Trabzonspor":"#6cace4", "Galatasaray":"#e0365a", "Eyüpspor":"#a66be0", "Kasımpaşa":"#6f9bff", "Erzurumspor":"#3d8be8",
+  "Başakşehir":"#8ab4ff", "Adanaspor":"#8ab4ff", "Alanyaspor":"#1fae5e", "Beşiktaş":"#cfd6e4", "Göztepe":"#e0363c", "Malatyaspor":"#8ab4ff" };
 function atkOppColor(o){
   const rgb = h => { h = String(h).replace("#",""); if (h.length===3) h = h.split("").map(x=>x+x).join(""); const n = parseInt(h,16); return isNaN(n) ? [128,128,128] : [n>>16&255, n>>8&255, n&255]; };
-  const bad = h => { const [r,g,b] = rgb(h), lum = (0.299*r + 0.587*g + 0.114*b)/255; return lum < 0.2 || (r > 190 && g > 140 && b < 110); };
+  const bad = h => { const [r,g,b] = rgb(h), lum = (0.299*r + 0.587*g + 0.114*b)/255; return lum < 0.2 || lum > 0.95 || (r > 190 && g > 100 && b < 110); };
+  if (ATK_RENK[o.t.team]) return ATK_RENK[o.t.team];
   const k = kitC(o.t.team);
   return !bad(k[0]) ? k[0] : !bad(k[1]) ? k[1] : "#8ab4ff";
 }

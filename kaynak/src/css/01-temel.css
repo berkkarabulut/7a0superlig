@@ -160,7 +160,7 @@ tr.me td{color:var(--gold);font-weight:700}
 .W{color:var(--win)}.L{color:var(--loss)}.D{color:var(--gold)}
 .hidden{display:none}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.ach .card{opacity:.45}.ach .card.got{opacity:1;border-color:var(--gold)}
+.ach .card{opacity:.7}.ach .card.got{opacity:1;border-color:var(--gold)}
 .budget{font-weight:800}.budget.over{color:var(--loss)}
 .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
 

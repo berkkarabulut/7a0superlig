@@ -5,11 +5,14 @@ const sur = n => { const q = String(n==null?"":n).trim().split(/\s+/); return q.
 // aynı kadroda (aynı takım) aynı soyada sahip iki oyuncu: sahada baş harfle ayrılır ("Ş. Güneş" / "B. Güneş")
 const dupSur = list => { const m = {}, d = new Set(); (list||[]).forEach(p=>{ if(!p||!p.n) return; const k = sur(p.n).toLowerCase(); (m[k] = m[k]||new Set()).add(p.n); }); Object.keys(m).forEach(k=>{ if (m[k].size>1) d.add(k); }); return d; };
 const nmLen = s => s.length<=6 ? 1 : s.length<=8 ? 2 : s.length<=10 ? 3 : 4;
+// iki forma rengi sahada karışacak kadar yakın mı
+function renkYakin(a, b){ const q = h => { const n = parseInt(String(h).replace("#",""),16); return [n>>16&255, n>>8&255, n&255]; }, [x,y] = [q(a),q(b)];
+  return Math.hypot((x[0]-y[0])*.55, (x[1]-y[1])*.77, (x[2]-y[2])*.33) < 32; }
 function inkOn(c){
   let h = String(c||"").replace("#",""); if (h.length===3) h = h.split("").map(x=>x+x).join("");
   const n = parseInt(h,16); if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#fff";
   const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
-  return (r*299+g*587+b*114)/1000 > 150 ? "#1d1200" : "#fff";
+  return (r*299+g*587+b*114)/1000 > 130 ? "#1d1200" : "#fff";
 }
 // AD ÜSTTE, SOYAD ALTTA: "Halil İbrahim / Akçay", "Pierre / van Hooijdonk". Soyad son kelime; önündeki van/de/el/aït gibi ekler soyada katılır.
 const MK_EK = new Set(["van","von","de","da","das","do","dos","di","du","del","della","der","den","ter","le","la","el","al","bin","ben","aït","ait","mac"]);

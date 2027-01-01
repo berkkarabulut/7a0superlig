@@ -83,7 +83,7 @@ function mpYs(xi){
 function matchPitchHTML(M,T,o,ht){
   const sel = ht && ht.sel, selP = ht && ht.selP, meP = [], oppP = [];
   const sc = M._sc || M.g || [0,0], rate = liveRatings(M, M._shown ?? M.ev.length, sc[0], sc[1]);
-  const mine = new Set(T.xi.map(s=>kitC(s.p.team)[0])), oc0 = kitC(o.t.team), oc = mine.has(oc0[0]) ? [oc0[1], oc0[0]] : oc0; // aynı renkse rakip deplasman formasıyla
+  const mine = new Set(T.xi.map(s=>kitC(s.p.team)[0])), oc0 = kitC(o.t.team), oc = [...mine].some(c=>renkYakin(c, oc0[0])) && ![...mine].some(c=>renkYakin(c, oc0[1])) ? [oc0[1], oc0[0]] : oc0; // aynı renkse rakip deplasman formasıyla
   const oXI = oppXI(o), dupO = dupSur(oXI.map(z=>z.p)), dupM = dupSur(T.xi.map((s,k)=>slotPlayer(M,T,k)));
   const opp = oXI.map(({p,x,y},oi)=>{ oppP[oi]=p; return `<div class="slot full mp-o" style="--x:${x};--y:${y}" onclick="kartOpp(${oi})" role="button" aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, c:oc, dup:dupO})}${lrTag(rate(p,1))}</div>`; }).join("");
   const YS = mpYs(T.xi);

@@ -43,7 +43,9 @@
 .slot .prev{margin-top:2px;font:800 clamp(9px,2.6cqw,11px) var(--cond);padding:0 4px;border-radius:2px;display:inline-block}
 .slot .prev.good{background:#00c2a8;color:#00241f}.slot .prev.bad{background:#ff4d6d;color:#fff}
 /* maç ekranı: rakip yarısı ve canlı reyting */
-.pitch.mp .mp-o .mk-nm{background:#0b1a38}
+/* rakip: isim bandı açık zemin, bizimki koyu; forma renkleri benzese de iki takım karışmaz */
+.pitch.mp .mp-o .mk-nm{background:#e8edf5;color:#0b1a38}
+.pitch.mp .mp-o .mk-nm .mk-ad,.pitch.mp .mp-o .mk-nm .mk-sy{color:#0b1a38}
 .pitch.mp .mp-o{opacity:.97}
 /* ===== alttan kart şeridi (kadro değişiminde seçilen oyuncu) ===== */
 .ks{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:2px solid var(--gold);border-radius:16px 16px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;box-shadow:0 -10px 30px #000c;animation:ksup .22s ease-out}

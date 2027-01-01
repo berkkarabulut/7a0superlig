@@ -15,3 +15,5 @@
 @keyframes gahl{0%{filter:brightness(1.6)}100%{filter:none}}
 @media(max-width:380px){.ga{gap:8px;padding:6px 10px 6px 8px}.ga-k{--sw:50px;width:50px}.ga-t b{font-size:19px}.ga-n{font-size:16px;max-width:130px}}
 @media (prefers-reduced-motion:reduce){.ga{animation:none}.ga-hl-me,.ga-hl-op{animation:none}}
+/* devre arası, karar anı, penaltı ya da maç sonu paneli açıldıysa gol kartı üstünde asılı kalmaz */
+.ga-host:has(#after>*) .ga{display:none}

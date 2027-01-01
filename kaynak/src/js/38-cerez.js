@@ -12,8 +12,8 @@ function showConsent(force){
   if (!force && consent()) return;
   document.getElementById("cerezbar")?.remove();
   const d = document.createElement("div"); d.id="cerezbar"; d.className="cerezbar"; d.setAttribute("role","dialog");
-  d.innerHTML = `<div class="cztxt">🍪 <b>Çerezler ve gizlilik</b><br><span>Oyunun çalışması için ayarlarını ve skorlarını cihazında saklıyoruz. İzin verirsen ziyaret istatistiği ve ileride reklam için de çerez kullanırız. Ayrıntılar <a href="gizlilik.html" target="_blank" rel="noopener">gizlilik politikasında</a>.</span></div>
-    <div class="czbtn"><button class="btn" id="cz_ok" onclick="setConsent(true)">Kabul et</button><button class="btn ghost" id="cz_no" onclick="setConsent(false)">Sadece gerekli</button></div>`;
+  d.innerHTML = `<div class="cztxt">🍪 <span>Ayarlarını ve skorlarını cihazında saklıyoruz. İzin verirsen istatistik ve ileride reklam için de çerez kullanırız.</span> <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></div>
+    <div class="czbtn"><button class="btn ghost" id="cz_ok" onclick="setConsent(true)">Kabul et</button><button class="btn ghost" id="cz_no" onclick="setConsent(false)">Sadece gerekli</button></div>`;
   document.body.appendChild(d);
 }
 function openConsent(){ showConsent(true); return false; }

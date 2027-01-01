@@ -91,7 +91,7 @@ function realFormHTML(){
 }
 async function submitReal(entry, path){
   path = path || "real";
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), key = nameKey(entry.name), ref = db.ref(path+"/"+todayKey()+"/"+key);
     const old = (await ref.once("value")).val();

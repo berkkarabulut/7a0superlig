@@ -68,8 +68,11 @@ def run(name, vp, b):
         try: fn()
         except Exception as e: fails.append(f"[{name}] {screen}: adım çalışmadı -> {str(e).splitlines()[0][:160]}")
 
-    # 1) takım adı
+    # 1) ilk giriş: doğrudan ana sayfa; takım adı üst menüden verilir
     def s1():
+        chk("00-ilk-giris", ".am-start", "#myteam")
+        if pg.locator("#tname").count(): fails.append(f"[{name}] ilk gelen yine takım adı formuyla karşılaştı")
+        click("#myteam")
         chk("01-takim-adi", "input", "#tgo")
         pg.fill("input", "ROBOT"); click("#tgo"); time.sleep(0.6)
     step("01-takim-adi", s1)

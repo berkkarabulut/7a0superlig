@@ -428,7 +428,9 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 .cerezbar .czbtn{display:flex;gap:8px;flex-wrap:wrap}
 .ftr{text-align:center;font-size:13px;color:var(--mut,#a99bbd);padding:26px 12px 90px;opacity:.85}
 .ftr a{color:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:700px){ .cerezbar{left:8px;right:8px;bottom:8px;font-size:13px} .cerezbar .czbtn{width:100%} .cerezbar .czbtn .btn{flex:1} }
+.cerezbar .czbtn .btn{min-width:150px;background:var(--card2,#2a0f45);border:1px solid #ffffff80;color:#fff}
+@media(max-width:700px){ .cerezbar{left:0;right:0;bottom:0;border-radius:0;border-width:2px 0 0;gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));font-size:11px;line-height:1.3}
+  .cerezbar .cztxt{flex:1 1 100%} .cerezbar .czbtn{width:100%;flex-wrap:nowrap} .cerezbar .czbtn .btn{flex:1 1 0;min-width:0;min-height:32px;padding:4px 6px;font-size:13px} }
 .ftr .sosyal{display:flex;justify-content:center;gap:10px;margin:0 0 6px}
 .ftr .sos-ad{font-weight:800;font-size:13px;color:#fff;opacity:.85;margin:0 0 14px}
 .ftr .sosyal a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:800;font-size:14px;padding:8px 16px;border-radius:24px;background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);box-shadow:0 3px 10px #0006}
@@ -1078,10 +1080,62 @@ body.kl-lock{overflow:hidden}
   .grid.draft .draw .mut{display:none}
   .grid.draft .draw h2{margin-top:4px!important}
 }
+/* ilk kart sırası ilk ekranda görünsün: üst başlık, boşluklar ve sayılar küçülür (kısa telefonda saha da biraz küçülür) */
+@media (max-width:700px) and (min-height:540px) and (max-height:880px){
+  body:has(.grid.draft) header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:2px;gap:2px}
+  body:has(.grid.draft) header button{min-height:0;padding-top:3px;padding-bottom:3px}
+  body:has(.grid.draft) main{padding-top:4px}
+  body:has(.grid.draft) div:has(> .exitc){margin:0 0 4px}
+  body:has(.grid.draft) div > button:is([onclick^="askBack"],[onclick^="askExit"]){min-height:30px;padding-top:3px;padding-bottom:3px}
+  .grid.draft>.side .stats{margin-top:3px;padding-top:1px;padding-bottom:1px}
+  .grid.draft>.side .stat b{display:inline;font-size:13px;margin-right:4px}
+  .grid.draft>.side .stat span{display:inline}
+  .grid.draft #dkgrid{margin-top:0}
+  .grid.draft div:has(> #dkall){margin:0;min-height:0}
+  .grid.draft div:has(> #dkall) b{font-size:14px}
+  .grid.draft div:has(> #dkall) button{min-height:28px;padding-top:2px;padding-bottom:2px}
+}
+@media (max-width:700px) and (min-height:540px) and (max-height:780px){
+  /* saha boyu aynı kalır (küçülürse kartlar biner); yer, üst sekmelerden ve boşluklardan açılır. ← Geri / Ana sayfa butonları duruyor */
+  body:has(.grid.draft) header nav{display:none}
+  .grid.draft .drawbtns button{min-height:32px!important}
+  .grid.draft>.side{padding:2px 0 2px}
+  .grid.draft button[data-i]{height:88px}
+  .grid.draft #selcard,.grid.draft button[data-i]{scroll-margin-top:470px}
+}
 @media (max-width:700px) and (min-width:360px) and (min-height:540px){
   .grid.draft .dk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .grid.draft .dk{height:clamp(96px,30cqw,112px)}
-  .grid.draft .dk-n{font-size:clamp(10px,2.9cqw,13px);letter-spacing:0;padding-left:2px;padding-right:2px}
+  .grid.draft .dk-n{font-size:clamp(12px,3.3cqw,13px);letter-spacing:0;padding-left:2px;padding-right:2px}
+}
+/* dar telefonda 12 px'lik ad karta sığsın: büyük harf yerine normal yazım (kart adı 12 px'in altına inmez) */
+@media (max-width:389px) and (min-width:360px) and (min-height:540px){
+  .grid.draft .dk-n{text-transform:none}
+}
+/* sonuç ekranı: büyük başlık, hemen altında paylaş butonları, adsız oyuncuya küçük ad kutusu (sn-) */
+.sn-elendi{font-size:clamp(34px,10vw,58px);line-height:1.05;text-transform:uppercase;margin:0 0 4px}
+.sn-baslik{font:800 26px/1.15 var(--cond);text-transform:uppercase}
+.sn-alt{margin:4px 0 0;font-size:15px}
+.sn-satir{font:800 20px/1.2 var(--cond);letter-spacing:.04em}
+.sn-paylas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px auto 0;max-width:520px}
+.sn-paylas .btn{flex:1 1 130px;width:auto;min-height:44px}
+.sn-cp{font-size:12px;margin:0}
+.sn-ad{max-width:520px;margin:10px auto 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;text-align:left}
+.sn-ad label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.sn-row{display:flex;gap:6px}
+.sn-row input,.sn-row select{background:#170528;color:var(--txt);border:1px solid var(--line);border-radius:3px;font:inherit;font-size:16px;padding:6px 8px;min-width:0}
+.sn-row input{flex:1 1 0}
+.sn-row select{flex:0 0 96px}
+.sn-row .btn{flex:0 0 auto;width:auto;padding:6px 12px}
+.sn-err{font-size:12px;margin:4px 0 0}
+.sn-err:empty{display:none}
+.sn-ad.ok{text-align:center;border-style:solid;border-color:var(--gold)}
+.sn-boyut{justify-content:center;margin-top:10px}
+#shareimg{display:block;width:100%;margin:12px auto}
+#shareimg.sn-story{width:auto;max-width:100%;max-height:52vh}
+@media(max-width:700px){
+  body:has(.sn-kart) #betanote{display:none}
+  .sn-kart{padding:12px 10px !important}
 }
 </style>
 </head>
@@ -1344,11 +1398,40 @@ const SUFFIXES = [
  ["SC Corinthians","Brezilya"],["Deportivo","Latin Amerika"],["Esporte Clube","Brezilya"],["Sporting","Portekiz / dünya"],["Dinamo","Doğu Avrupa"],["Spartak","Rusya"],["Lokomotiv","Rusya"],["Galaxy","ABD"],["FC Inter","dünya"]
 ];
 const getTeam = () => store.get("team", null);
-const myName = () => { const t=getTeam(); const n = t ? (t.suffix ? `${t.name} ${t.suffix}` : t.name) : "Senin takımın"; return badName(n) ? "Adsız Takım" : n; };
+// ad verilmemişse ekranlarda geçici ad görünür; bu adla sıralamaya sonuç gönderilmez (bkz. 17, 21, 40)
+const myName = () => { const t=getTeam(); if (!t) return I3("Takımım","My Team","Mi equipo"); const n = t.suffix ? `${t.name} ${t.suffix}` : t.name; return badName(n) ? "Adsız Takım" : n; };
 const myTeamBad = () => { const t=getTeam(); return !!t && badName(t.suffix ? `${t.name} ${t.suffix}` : t.name); };
 const NAME_RE = /^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû0-9 .'-]{4,20}$/;
+const sufOptions = (cur, kisa) => SUFFIXES.map(([s,c])=>`<option value="${esc(s)}" ${s===cur?"selected":""}>${esc(s)}${kisa?"":` · ${esc(c)}`}</option>`).join("")+`<option value="" ${cur===""?"selected":""}>Uzantısız</option>`;
+// yazılan ad uygun mu, değilse ne söyleyelim (ad ekranı ve sonuç ekranındaki küçük kutu aynı kuralı kullanır)
+function adKontrol(n, s, bosMsg){
+  const bad = badName(s?`${n} ${s}`:n), ok = NAME_RE.test(n) && !bad;
+  const msg = !n ? bosMsg : bad ? "Bu ad kullanılamaz. Küfür, hakaret ya da ırk/din/etnik köken içeren adlara izin vermiyoruz." : ok ? "" : n.length<4 ? `En az 4 karakter (${n.length}/4)` : "Sadece harf, rakam, boşluk, nokta ve tire kullanabilirsin";
+  return {ok, msg};
+}
+// adı ayırtır; alınmışsa uyarıyı yazar ve false döner
+async function adAyir(full, err, btn){
+  $(btn).disabled=true; $(err).textContent="Kontrol ediliyor…";
+  try { const ok = await Promise.race([reserveName(full), new Promise((_,no)=>setTimeout(()=>no("zaman"),6000))]);
+    if (!ok){ $(err).textContent=`"${full}" adı başka biri tarafından alınmış, başka bir ad ya da uzantı dene.`; $(btn).disabled=false; return false; } }
+  catch(e){ /* sunucuya ulaşılamazsa adı yine kaydet */ }
+  return true;
+}
+// turnuva içindeki tablo ve eleme ağacı takım adına göre tutulur: ad değişince oradaki eski adı da değiştir
+function adEsitle(){
+  const T=S.T; if (!T || !T.table || !T.ad) return;
+  const yeni=myName(), eski=T.ad; if (yeni===eski) return;
+  if (T.table[eski]){ T.table[yeni]=T.table[eski]; T.table[yeni].n=yeni; delete T.table[eski]; }
+  if (T.R) T.R.forEach(r=>r.forEach(x=>{ if (x && x.me) x.name=yeni; }));
+  T.ad=yeni;
+}
+// ad kaydı: başlık güncellenir, süren turnuva eşitlenir, ad bekleyen son sonuç sıralamaya bir kez gönderilir
+function adUygula(n, s){
+  store.set("team", {name:n, suffix:s}); updateHeaderName(); adEsitle(); bekleyenGonder();
+}
 function renderNameScreen(edit){
   const cur = getTeam() || {name:"", suffix:"FC"};
+  edit = edit && !!getTeam(); // adı olmayana "değiştir" değil "kur" ekranı
   $("play").innerHTML = `
     <div class="card" style="max-width:520px;margin:30px auto;text-align:center">
       <h1 style="margin-top:0">${edit?"Takımının adını değiştir":"Takımını kur ⚽"}</h1>
@@ -1356,16 +1439,16 @@ function renderNameScreen(edit){
       <p class="mut">Takımının adını yaz, yanından uzantısını seç. Bütün maçlarda, tabloda ve paylaşım görselinde bu ad yazacak.</p>
       <div class="namebox">
         <input id="tname" maxlength="20" placeholder="Örn: BERKO" value="${esc(cur.name)}" autocomplete="off">
-        <select id="tsuf">${SUFFIXES.map(([s,c])=>`<option value="${esc(s)}" ${s===cur.suffix?"selected":""}>${esc(s)} · ${esc(c)}</option>`).join("")}<option value="" ${cur.suffix===""?"selected":""}>Uzantısız</option></select>
+        <select id="tsuf">${sufOptions(cur.suffix)}</select>
       </div>
       <div class="preview" id="tprev"></div>
       <p class="mut" id="terr" style="font-size:13px;min-height:18px"></p>
-      <div class="row" style="justify-content:center"><button class="btn" id="tgo" onclick="saveName()">${edit?"Kaydet":"Oynamaya başla"}</button>${edit?`<button class="btn ghost" onclick="renderStart()">Vazgeç</button>`:""}</div>
+      <div class="row" style="justify-content:center"><button class="btn" id="tgo" onclick="saveName()">${edit?"Kaydet":S.badNameMsg?"Oynamaya başla":"Adı kaydet"}</button>${edit||!S.badNameMsg?`<button class="btn ghost" onclick="renderStart()">Vazgeç</button>`:""}</div>
     </div>`;
-  const upd = () => { const n=($("tname").value||"").trim(), s=$("tsuf").value||"", bad=badName(s?`${n} ${s}`:n), ok=NAME_RE.test(n) && !bad;
+  const upd = () => { const n=($("tname").value||"").trim(), s=$("tsuf").value||"", k=adKontrol(n, s, S.badNameMsg||"En az 4 karakter");
     $("tprev").textContent = n ? (s?`${n} ${s}`:n) : "";
-    $("terr").textContent = !n ? (S.badNameMsg||"En az 4 karakter") : bad ? "Bu ad kullanılamaz. Küfür, hakaret ya da ırk/din/etnik köken içeren adlara izin vermiyoruz." : ok ? "" : n.length<4 ? `En az 4 karakter (${n.length}/4)` : "Sadece harf, rakam, boşluk, nokta ve tire kullanabilirsin";
-    $("tgo").disabled = !ok; };
+    $("terr").textContent = k.msg;
+    $("tgo").disabled = !k.ok; };
   $("tname").oninput = upd; $("tsuf").onchange = upd; $("tname").onkeydown = e=>{ if(e.key==="Enter" && !$("tgo").disabled) saveName(); };
   upd(); try{ $("tname").focus(); }catch(e){}
 }
@@ -1373,13 +1456,10 @@ async function saveName(){
   const n=$("tname").value.trim().replace(/\s+/g," "), s=$("tsuf").value;
   const full = s ? `${n} ${s}` : n;
   if (!NAME_RE.test(n) || badName(full)) return;
-  $("tgo").disabled=true; $("terr").textContent="Kontrol ediliyor…";
-  try { const ok = await Promise.race([reserveName(full), new Promise((_,no)=>setTimeout(()=>no("zaman"),6000))]);
-    if (!ok){ $("terr").textContent=`"${full}" adı başka biri tarafından alınmış, başka bir ad ya da uzantı dene.`; $("tgo").disabled=false; return; } }
-  catch(e){ /* sunucuya ulaşılamazsa adı yine kaydet */ }
-  store.set("team", {name:n, suffix:s}); updateHeaderName(); renderStart(); kadroAc();
+  if (!await adAyir(full, "terr", "tgo")) return;
+  adUygula(n, s); renderStart(); kadroAc();
 }
-function updateHeaderName(){ const el=$("myteam"); if(!el) return; const t=getTeam(); el.textContent = t ? "🛡️ "+myName() : ""; el.classList.toggle("hidden", !t); }
+function updateHeaderName(){ const el=$("myteam"); if(!el) return; const t=getTeam(); el.textContent = t ? "🛡️ "+myName() : "🛡️ Ad ver"; el.title = t ? "Takım adını değiştir" : "Takımına ad ver"; el.classList.toggle("hidden", false); }
 
 // ---------- başlangıç ----------
 let S = { mode:"solo", form:"4-3-3", style:"Dengeli", almanac:false, speed:"Normal" };
@@ -1394,7 +1474,7 @@ function renderStart(){
   $("play").innerHTML = `
     ${kayitBanner()}
     <section class="am-hero">
-      <h1>${esc(myName())}, efsane 11'ini kur, 7-0 yap.</h1>
+      <h1>${getTeam()?`${esc(myName())}, efsane 11'ini kur, 7-0 yap.`:"Efsane 11'ini kur, 7-0 yap."}</h1>
       <p class="am-goal">Her sezondan bir oyuncu çek, efsane 11'ini kur, 7 maçta 7 galibiyet al.</p>
       <button class="mode am-start ${S.homePick&&S.mode==="solo"?"on":""}" onclick="pickMode('solo')"><span class="am-go">BAŞLA</span><span class="am-sub"><span>Efsaneler Draft'ı</span><span class="am-un">Sınırsız oyna</span></span></button>
       <p class="am-meta mut">1980–2026 · ${sum}</p>
@@ -1450,7 +1530,7 @@ function startDraft(){
   if (S.mode==="daily"){ const k=todayKey(); RNG = seeded([...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)); S.deck = shuffle(POOL).slice(0,40); S.deckI = 0; }
   else { if (S.challenge){ S.form = S.challenge.form; S.seed = S.challenge.seed; } else S.seed = Math.floor(Math.random()*2e9);
     RNG = seeded(S.seed); S.deck = shuffle(S.sl ? CUR : POOL); S.deckI = 0; }
-  bump("g");
+  bump("g"); BEKLEYEN = null;
   S.slots = FORMATIONS[S.form].map(([pos,x,y])=>({pos,x,y,p:null}));
   S.phase = "xi"; S.bench = []; S.benchAsk = false; S.benchAuto = false;
   S.rolls = 0; S.rerolls = REROLLS; S.used = new Set(); S.drawn = new Set(); S.spent = 0; S.counted = S.mode==="daily" && !store.get("daily:"+todayKey(), null);
@@ -2194,7 +2274,8 @@ function startTournament(){
   if (rest.length < 15) rest = [...rest, ...[...gTeams].sort((a,b)=>curPow(b)-curPow(a))].slice(0, 15);
   const group = gTeams.map(opp);
   const T = { xi, bench, orig: xi.map(s=>s.p.n), mor:{}, outs:{}, penOrder:null, style:S.style, group, pots, R:null, rest15: rest.slice(0,15), M:[], i:0, res:[], table:null, W:0,D:0,L:0,gf:0,ga:0, out:null, done:false };
-  S.T = T;
+  S.T = T; T.ad = myName();
+  BEKLEYEN = null;
   T.me = lineup(T); T.mePw = teamPower(T.me, T.style);
   const tbl = {}; [myName(), ...group.map(g=>g.name)].forEach(n=>tbl[n]={n,O:0,G:0,B:0,M:0,A:0,Y:0,P:0});
   T.table = tbl;
@@ -2824,14 +2905,81 @@ function finish(){
   const unlocked = checkAch({champ,perfect,unbeaten,seven});
   const newLeg = recordProfile(T, champ, perfect); bump("f");
   const stk = (S.mode==="daily" && S.counted) ? bumpStreak() : null;
-  let submitP = null, soloP = null;
   const resTxt = champ ? "Şampiyon" : T.out.replace(" elendin","").replace(/^Grupta \d\. oldun,?/,"Grup");
   const LM = (S.mode==="solo"||S.mode==="real") && slOn() ? "sl" : S.mode==="real" ? "real" : S.mode==="solo" ? "solo" : null;
-  if (LM==="sl") soloP = submitReal({ name: myName(), team: S.mode==="real" ? realLabel() : "Kendi 11'i", w: record()[0], gf: T.gf, ga: T.ga, spent: 0, ovr: teamPower(T.me,S.style).ovr, res: resTxt }, "sl");
-  if (LM==="real") soloP = submitReal({ name: myName(), team: realLabel(), w: record()[0], gf: T.gf, ga: T.ga, spent: 0, ovr: teamPower(T.me,S.style).ovr, res: resTxt });
-  if (LM==="solo") soloP = submitSolo({ name: myName(), w: record()[0], gf: T.gf, ga: T.ga, spent: 0, ovr: teamPower(T.me,S.style).ovr, res: resTxt });
-  if (S.mode==="daily" && S.counted){ store.set("daily:"+todayKey(), {title:recStr()+" · "+title, spent:S.spent, ovr:teamPower(T.me,S.style).ovr, perfect}); S.counted=false;
-    submitP = submitDaily({ name: myName(), w: record()[0], gf: T.gf, ga: T.ga, spent: S.spent, ovr: teamPower(T.me,S.style).ovr, res: resTxt }); }
+  const sayilan = S.mode==="daily" && !!S.counted;
+  const ozet = { w: record()[0], gf: T.gf, ga: T.ga, spent: 0, ovr: teamPower(T.me,S.style).ovr, res: resTxt };
+  const takim = S.mode==="real" ? realLabel() : "Kendi 11'i", spent = S.spent, gun = todayKey();
+  if (sayilan){ store.set("daily:"+todayKey(), {title:recStr()+" · "+title, spent:S.spent, ovr:ozet.ovr, perfect}); S.counted=false; }
+  // sıralamaya gönderme: adı olan için hemen, adı olmayan için ad verdiği anda (bir kez)
+  BEKLEYEN = (LM || sayilan) ? () => {
+    if (todayKey()!==gun) return;
+    const e = {name: myName(), ...ozet};
+    const soloP = LM==="sl" ? submitReal({...e, team: takim}, "sl") : LM==="real" ? submitReal({...e, team: takim}) : LM==="solo" ? submitSolo(e) : null;
+    const submitP = sayilan ? submitDaily({...e, spent}) : null;
+    sonucSirasi(LM, soloP, submitP);
+  } : null;
+  const gonder = !!getTeam(), bekler = !gonder && !!BEKLEYEN;
+  const hist = store.get("hist", []); hist.unshift({d:Date.now(), title:recStr()+" · "+title, mode:S.mode}); store.set("hist", hist.slice(0,50));
+  const big = champ || seven, nCf = seven ? 52 : champ ? 28 : 0;
+  const confetti = nCf ? `<div class="am-cf" aria-hidden="true">${[...Array(nCf)].map((_,i)=>`<i style="left:${(i*37+11)%100}%;background:${["#ffb703","#00d9b8","#ff4d6d","#b388ff","#ffffff"][i%5]};animation-delay:${((i*13)%17)/10}s;animation-duration:${2.6+((i*7)%10)/10}s"></i>`).join("")}</div>` : "";
+  const tabsL = [["ozet","Özet"],["saha","Saha"],["tablo","Tablo"]];
+  $("play").innerHTML = `${pathHTML()}
+    <div class="card result am-result sn-kart ${big?"am-big":""} ${seven?"am-gold-win":""}">
+      ${confetti}
+      ${big?`<div class="am-trophy sn-kupa am-pop" aria-hidden="true">🏆</div>`:""}
+      ${champ
+        ? `<div class="rec am-pop ${seven?"gold":"W"}">${recStr()}</div>
+      <div class="sn-baslik am-rise W">${esc(title)}</div>
+      <div class="sn-alt am-recx"><b class="sn-satir">${T.W}G ${T.D}B ${T.L}M</b>${tip("rec")}</div>`
+        : `<div class="rec sn-elendi am-pop L">${esc(elendigi())}</div>
+      <div class="sn-alt"><b class="sn-satir">${I3(`Kazanılan maç ${wins}/7`,`Matches won ${wins}/7`,`Partidos ganados ${wins}/7`)}</b>${/^Grupta \d/.test(T.out)?` <span class="mut">· ${esc(grupSirasi())}</span>`:""}</div>`}
+      <div class="sn-paylas">
+        <button class="btn gold" onclick="openShare()">📸 Paylaş</button>
+        ${S.mode!=="daily"&&S.mode!=="real"&&S.seed!=null?`<button class="btn gold" onclick="shareChallenge()">⚔️ Arkadaşına meydan oku</button>`:""}
+      </div><div id="chalout" style="max-width:520px;margin:8px auto 0"></div><p class="mut sn-cp" id="cp"></p>
+      ${bekler?adKutusuHTML():""}
+      ${progHTML(T)}
+      <div class="site">⚽ SÜPER LİG 7-0 · <a href="https://${SITE}/" target="_blank">${SITE}</a></div>
+      <div class="am-tabs" role="tablist" aria-label="${esc(I3("Sonuç bölümleri","Result sections","Secciones del resultado"))}" onkeydown="amTabKey(event)">${tabsL.map(([k,l],i)=>`<button type="button" role="tab" class="am-tab" id="am-t-${k}" aria-selected="${i===0}" aria-controls="am-p-${k}" tabindex="${i===0?0:-1}" onclick="amTab('${k}')">${l}</button>`).join("")}</div>
+      <div class="am-panel am-ozet" role="tabpanel" id="am-p-ozet" aria-labelledby="am-t-ozet">
+      <p class="mut">${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}${S.mode==="daily"?` · Bütçe ${S.spent}/${DAILY_BUDGET} M`:""}${S.almanac?" · Almanak":""}</p>
+      <p>${sub}</p>
+      ${LM?`<p id="solorank" class="mut">${gonder?"Günün sıralamasına bakılıyor…":"Takımına ad verirsen sonucun tabloya girer."}</p>`:""}
+      ${S.mode==="daily"?`<p id="dailyrank" class="mut">${!sayilan?"Bugünkü hakkını kullanmıştın, bu oyun sıralamaya sayılmadı.":gonder?"Sıralamaya ekleniyor…":"Takımına ad verirsen sonucun tabloya girer."}</p>`:""}
+      ${challengeResultHTML()}
+      ${stk?`<p>🔥 <b style="color:var(--gold)">${stk.n} gün</b> seri! Yarın da oyna, seriyi bozma.</p>`:""}
+      ${newLeg>0?`<div class="am-reward"><span>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi.</span><button type="button" class="btn am-rw" onclick="show('profile')">Albümü gör</button></div>`:""}
+      ${unlocked.length?`<div class="am-reward"><span>🏅 Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</span><button type="button" class="btn am-rw" onclick="show('ach')">Başarımlar</button></div>`:""}
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn" onclick="startTournament()">Aynı kadroyla tekrar</button>
+        <button class="btn ghost" onclick="renderStart()">Yeni kadro</button>
+      </div>
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-saha" aria-labelledby="am-t-saha" hidden>
+        <p class="mut" style="text-align:center;margin:0 0 10px">${S.form} · ${S.style}${S.almanac?" · Almanak":""}</p>
+        <div class="am-sahawrap">${pitchHTML()}${benchHTML()}</div>
+      </div>
+      <div class="am-panel" role="tabpanel" id="am-p-tablo" aria-labelledby="am-t-tablo" hidden>
+        ${tabloHTML(T)}
+      </div>
+    </div>`;
+  if (gonder) bekleyenGonder();
+}
+// ad bekleyen son sonuç (sayfa yenilenirse ya da yeni oyun başlarsa düşer)
+var BEKLEYEN = null;
+function bekleyenGonder(){ const f = BEKLEYEN; BEKLEYEN = null; if (f) f(); }
+function tabloHTML(T){
+  return `<h3>Maçlarımız</h3><table class="am-tbl">${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table>
+        ${T.res.length>3?`<h3 style="margin-top:16px">Eleme ağacı</h3>${bracketHTML()}`:""}
+        <div style="margin-top:14px">${tsHTML(T)}</div>`;
+}
+// elenilen tur: büyük yazıda sıra numarası olmadan ("Grupta elendin")
+const elendigi = () => /^Grupta/.test(S.T.out) ? "Grupta elendin" : S.T.out;
+const grupSirasi = () => { const m = /^Grupta (\d)/.exec(S.T.out); return m ? I3(`Grupta ${m[1]}. oldun`,`${m[1]}. in the group`.replace(/^(\d)\./,(x,n)=>ORD(+n)),`${m[1]}.º del grupo`) : ""; };
+function sonucSirasi(LM, soloP, submitP){
+  if (soloP){ const el=$("solorank"); if (el) el.textContent="Günün sıralamasına bakılıyor…"; }
+  if (submitP){ const el=$("dailyrank"); if (el) el.textContent="Sıralamaya ekleniyor…"; }
   if (soloP) soloP.then(async r => { const el=$("solorank"); if(!el) return;
     if (!r){ el.textContent="Sıralamaya gönderilemedi (bağlantı yok)."; return; }
     try { const db=await fb(), rows=rowsOf((await db.ref(LM+"/"+todayKey()).once("value")).val()), pos=rows.findIndex(x=>x.id===r.key)+1;
@@ -2841,52 +2989,29 @@ function finish(){
     if (!id){ el.textContent="Sıralamaya gönderilemedi (bağlantı yok)."; return; }
     try { const db=await fb(), s=await db.ref("daily/"+todayKey()).once("value"); const rows=rowsOf(s.val());
       const pos=rows.findIndex(r=>r.id===id)+1; el.innerHTML=`🏅 Meydan okuma sıralamasında <b style="color:var(--gold)">${pos}. sıradasın</b> (${rows.length} takım). <a href="#" onclick="show('rank');return false">Sıralamayı gör</a>`; } catch(e){} });
-  const hist = store.get("hist", []); hist.unshift({d:Date.now(), title:recStr()+" · "+title, mode:S.mode}); store.set("hist", hist.slice(0,50));
-  const big = champ || seven, nCf = seven ? 52 : champ ? 28 : 0;
-  const confetti = nCf ? `<div class="am-cf" aria-hidden="true">${[...Array(nCf)].map((_,i)=>`<i style="left:${(i*37+11)%100}%;background:${["#ffb703","#00d9b8","#ff4d6d","#b388ff","#ffffff"][i%5]};animation-delay:${((i*13)%17)/10}s;animation-duration:${2.6+((i*7)%10)/10}s"></i>`).join("")}</div>` : "";
-  const tabsL = [["ozet","Özet"],["saha","Saha"],["tablo","Tablo"]];
-  $("play").innerHTML = `${pathHTML()}
-    <div class="card result am-result ${big?"am-big":""} ${seven?"am-gold-win":""}">
-      ${confetti}
-      ${big?`<div class="am-trophy am-pop" aria-hidden="true">🏆</div>`:""}
-      <div class="rec am-pop ${seven?"gold":champ?"W":"L"}">${recStr()}</div>
-      <div class="am-recx"><div class="recx mut">${record()[0]} galibiyet${T.res.some(r=>r.res==="D")?` · ${T.res.filter(r=>r.res==="D").length} beraberlik`:""}${T.res.some(r=>r.res==="L")?` · ${T.res.filter(r=>r.res==="L").length} mağlubiyet`:""}</div>${tip("rec")}</div>
-      <div class="big am-rise ${champ?"W":"L"}" style="font-size:28px">${esc(title)}</div>
-      ${progHTML(T)}
-      <div class="site">⚽ SÜPER LİG 7-0 · <a href="https://${SITE}/" target="_blank">${SITE}</a></div>
-      <div class="am-tabs" role="tablist" aria-label="${esc(I3("Sonuç bölümleri","Result sections","Secciones del resultado"))}" onkeydown="amTabKey(event)">${tabsL.map(([k,l],i)=>`<button type="button" role="tab" class="am-tab" id="am-t-${k}" aria-selected="${i===0}" aria-controls="am-p-${k}" tabindex="${i===0?0:-1}" onclick="amTab('${k}')">${l}</button>`).join("")}</div>
-      <div class="am-panel am-ozet" role="tabpanel" id="am-p-ozet" aria-labelledby="am-t-ozet">
-      <p class="mut">${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}${S.mode==="daily"?` · Bütçe ${S.spent}/${DAILY_BUDGET} M`:""}${S.almanac?" · Almanak":""}</p>
-      <p>${sub}</p>
-      ${LM?`<p id="solorank" class="mut">Günün sıralamasına bakılıyor…</p>`:""}
-      ${S.mode==="daily"?`<p id="dailyrank" class="mut">${submitP?"Sıralamaya ekleniyor…":"Bugünkü hakkını kullanmıştın, bu oyun sıralamaya sayılmadı."}</p>`:""}
-      ${challengeResultHTML()}
-      ${stk?`<p>🔥 <b style="color:var(--gold)">${stk.n} gün</b> seri! Yarın da oyna, seriyi bozma.</p>`:""}
-      ${newLeg>0?`<div class="am-reward"><span>📒 Albümüne <b style="color:var(--gold)">${newLeg} yeni efsane</b> eklendi.</span><button type="button" class="btn am-rw" onclick="show('profile')">Albümü gör</button></div>`:""}
-      ${unlocked.length?`<div class="am-reward"><span>🏅 Yeni başarım: ${unlocked.map(a=>`<b style="color:var(--gold)">${esc(a)}</b>`).join(", ")}</span><button type="button" class="btn am-rw" onclick="show('ach')">Başarımlar</button></div>`:""}
-      <div class="row" style="justify-content:center;margin-top:12px">
-        <button class="btn" onclick="startTournament()">Aynı kadroyla tekrar</button>
-        <button class="btn ghost" onclick="renderStart()">Yeni kadro</button>
-        <button class="btn gold" onclick="openShare()">📸 Paylaş</button>
-        ${S.mode!=="daily"&&S.mode!=="real"&&S.seed!=null?`<button class="btn gold" onclick="shareChallenge()">⚔️ Arkadaşına meydan oku</button>`:""}
-      </div><div id="chalout" style="max-width:520px;margin:8px auto 0"></div><p class="mut" id="cp" style="font-size:12px"></p>
-      </div>
-      <div class="am-panel" role="tabpanel" id="am-p-saha" aria-labelledby="am-t-saha" hidden>
-        <p class="mut" style="text-align:center;margin:0 0 10px">${S.form} · ${S.style}${S.almanac?" · Almanak":""}</p>
-        <div class="am-sahawrap">${pitchHTML()}${benchHTML()}</div>
-      </div>
-      <div class="am-panel" role="tabpanel" id="am-p-tablo" aria-labelledby="am-t-tablo" hidden>
-        <h3>Maçlarımız</h3><table class="am-tbl">${T.res.map((r,i)=>`<tr><td>${STAGES[i]}</td><td>${esc(r.opp)}</td><td class="${r.res}"><b>${r.g1}-${r.g2}</b>${r.pen?` (pen. ${r.pen[0]}-${r.pen[1]})`:""}</td></tr>`).join("")}</table>
-        ${T.res.length>3?`<h3 style="margin-top:16px">Eleme ağacı</h3>${bracketHTML()}`:""}
-        <div style="margin-top:14px">${tsHTML(T)}</div>
-      </div>
-    </div>`;
+}
+// adsız oyuncuya sonuç ekranında küçük, isteğe bağlı ad kutusu
+function adKutusuHTML(){
+  return `<div class="sn-ad" id="snad"><label for="adk_n">Takımına bir ad ver, tabloya yazılsın</label>
+    <div class="sn-row"><input id="adk_n" maxlength="20" placeholder="Örn: BERKO" autocomplete="off" oninput="adKutuKontrol()" onkeydown="if(event.key==='Enter')sonucAdVer()">
+    <select id="adk_s" aria-label="Takım uzantısı" onchange="adKutuKontrol()">${sufOptions("FC", true)}</select><button class="btn" id="adk_go" onclick="sonucAdVer()">Kaydet</button></div>
+    <p class="mut sn-err" id="adk_err" aria-live="polite"></p></div>`;
+}
+function adKutuKontrol(){ const n=$("adk_n").value.trim(), k=adKontrol(n, $("adk_s").value, ""); $("adk_err").textContent=k.msg; $("adk_go").disabled=false; return k; }
+async function sonucAdVer(){
+  if ($("adk_go").disabled) return;
+  const n=$("adk_n").value.trim().replace(/\s+/g," "), s=$("adk_s").value, k=adKontrol(n, s, "En az 4 karakter");
+  if (!k.ok){ $("adk_err").textContent=k.msg; return; }
+  if (!await adAyir(s?`${n} ${s}`:n, "adk_err", "adk_go")) return;
+  adUygula(n, s);
+  const box=$("snad"); if (box){ box.classList.add("ok"); box.innerHTML = `<b>✓ ${esc(I3("Takım adın kaydedildi:","Team name saved:","Nombre guardado:"))}</b> <span>${esc(myName())}</span>`; }
+  const t=$("am-p-tablo"); if (t && S.T) t.innerHTML = tabloHTML(S.T);
 }
 // 7 kutucuk: hedefe (7 galibiyet) ne kadar yaklaştın. Oynanmayan maç boş kalır.
 function progHTML(T){
   const w = T.res.filter(r=>r.res==="W").length;
   return `<div class="am-prog am-rise2" role="img" aria-label="${esc(I3(`Kazanılan maç: ${w} / 7`,`Matches won: ${w} of 7`,`Partidos ganados: ${w} de 7`))}">${[0,1,2,3,4,5,6].map(i=>{ const r=T.res[i], c=r?r.res:""; return `<span class="am-pb ${c}" aria-hidden="true"><b>${r?(c==="W"?"✓":c==="D"?"=":"✗"):"·"}</b>${SHORTST[i]}</span>`; }).join("")}</div>
-    <p class="mut am-progcap am-rise2">${I3(`Kazanılan maç: ${w}/7 · hedef 7/7`,`Matches won: ${w}/7 · goal 7/7`,`Partidos ganados: ${w}/7 · objetivo 7/7`)}</p>`;
+    <p class="mut am-progcap am-rise2">${T.out ? I3("Hedef 7/7","Goal 7/7","Objetivo 7/7") : I3(`Kazanılan maç: ${w}/7 · hedef 7/7`,`Matches won: ${w}/7 · goal 7/7`,`Partidos ganados: ${w}/7 · objetivo 7/7`)}</p>`;
 }
 function amTab(k, focus){
   for (const t of ["ozet","saha","tablo"]){
@@ -2909,7 +3034,9 @@ function resultTitle(){ const T=S.T, champ=!T.out, [w]=record();
 function shareText(){ return Lines(shareTextTr()); }
 function shareTextTr(){
   const T=S.T, line = T.res.map(r=>r.res==="W"?"🟩":r.res==="D"?"🟨":"🟥").join("") + "⬛".repeat(7-T.res.length);
-  return `⚽ Süper Lig 7-0 · ${myName()}: ${recStr()}\n${S.mode==="real"?"🏟️ "+realLabel()+" ile\n":""}${resultTitle()}\n${line}\n${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}\n${S.form} · ${S.style}${S.almanac?" · Almanak":""}${S.mode==="daily"?` · Günün meydan okuması (${todayKey()})`:""}\n11'im: ${S.slots.map(s=>short(s.p.n)).join(", ")}\n${SITE}`;
+  const w = record()[0], bas = !T.out ? `⚽ Süper Lig 7-0 · ${myName()}: ${recStr()}` : `⚽ Süper Lig 7-0 · ${myName()}`;
+  const tur = !T.out ? resultTitle() : `${L(elendigi())} · ${I3(`Kazanılan maç ${w}/7`,`Matches won ${w}/7`,`Partidos ganados ${w}/7`)}`;
+  return `${bas}\n${S.mode==="real"?"🏟️ "+realLabel()+" ile\n":""}${tur}\n${line}\n${T.W}G ${T.D}B ${T.L}M · Atılan ${T.gf} · Yenen ${T.ga}\n${S.form} · ${S.style}${S.almanac?" · Almanak":""}${S.mode==="daily"?` · Günün meydan okuması (${todayKey()})`:""}\n11'im: ${S.slots.map(s=>short(s.p.n)).join(", ")}\n${SITE}`;
 }
 function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 function fitText(c,txt,max){ let s=txt; while(c.measureText(s).width>max && s.length>3) s=s.slice(0,-2); return s===txt?s:s+"…"; }
@@ -2921,12 +3048,15 @@ function shareLayout(slots, px, py, pw, ph){
   return slots.map(s => { const cx = px+pw*s.x/100, cy = py+ph*s.y/100, x = Math.round(cx-cw/2), y = Math.round(cy-H/2);
     return { s, x, y, w:cw, h:H, th, nh, lh, ring, box:{ l:x-ring, t:y-ring, r:x+cw+ring, b:y+H } }; });
 }
-function makeShareCanvas(){
-  const T=S.T, W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
+// story: 1080x1920. Aynı çizim 225 px aşağı kayar; üstte ~250 ve altta ~340 px'e yazı gelmez.
+const STORY_DY = 225;
+function makeShareCanvas(story){
+  const T=S.T, W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=story?1920:H; const c=cv.getContext("2d");
   const F = "'Barlow Condensed','Arial Narrow',system-ui,sans-serif";
-  c.fillStyle=TH("#14061f"); c.fillRect(0,0,W,H);
+  c.fillStyle=TH("#14061f"); c.fillRect(0,0,W,cv.height);
   // başlık
   c.fillStyle=TH("#e30a17"); c.fillRect(0,0,W,10);
+  if (story) c.translate(0,STORY_DY);
   c.textAlign="left"; c.fillStyle=TH("#ffffff"); c.font=`800 58px ${F}`; c.fillText("SÜPER LİG",60,100);
   const w1=c.measureText("SÜPER LİG ").width; c.fillStyle=TH("#e30a17"); c.fillRect(60+w1-4,52,c.measureText("7-0").width+16,62); c.fillStyle="#fff"; c.fillText("7-0",60+w1+4,100);
   c.textAlign="right"; c.fillStyle=TH("#c9a3e0"); c.font=`600 28px ${F}`;
@@ -2934,8 +3064,14 @@ function makeShareCanvas(){
   // sonuç
   const champ=!T.out, [wins]=record(), seven=wins===7;
   c.textAlign="center"; c.fillStyle= seven?TH("#ffb703"): champ?TH("#00d9b8"):TH("#ff4d6d"); c.font=`900 120px ${F}`;
-  c.fillText(recStr(),W/2,215);
-  c.font=`800 36px ${F}`; c.fillText(fitText(c,(champ?"🏆 ":"")+myName()+" · "+resultTitle(),W-120),W/2,262);
+  if (champ){
+    c.fillText(recStr(),W/2,215);
+    c.font=`800 36px ${F}`; c.fillText(fitText(c,"🏆 "+myName()+" · "+resultTitle(),W-120),W/2,262);
+  } else {
+    const yazi = L(elendigi()).toLocaleUpperCase(LANG); let f=104; c.font=`900 ${f}px ${F}`; while (c.measureText(yazi).width>W-100 && f>48){ f-=4; c.font=`900 ${f}px ${F}`; }
+    c.fillText(yazi,W/2,208);
+    c.fillStyle=TH("#ffffff"); c.font=`800 36px ${F}`; c.fillText(fitText(c,myName()+" · "+I3(`Kazanılan maç ${wins}/7`,`Matches won ${wins}/7`,`Partidos ganados ${wins}/7`),W-120),W/2,262);
+  }
   c.fillStyle=TH("#c9a3e0"); c.font=`600 26px ${F}`;
   c.fillText(`Atılan ${T.gf}  ·  Yenen ${T.ga}`,W/2,296);
   // maç kutuları
@@ -2986,13 +3122,19 @@ function makeShareCanvas(){
   c.textAlign="center"; c.fillStyle=TH("#ffb703"); c.font=`700 26px ${F}`; c.fillText(`Sen de 11'ini kur · ${SITE}`,W/2,1322);
   return cv;
 }
+const sharePhone = () => { try { return matchMedia("(max-width:700px), (pointer:coarse) and (max-height:540px)").matches; } catch(e){ return false; } };
+function shareBoyut(story){
+  S.shareStory = story; S.shareUrl = makeShareCanvas(story).toDataURL("image/png");
+  const img=$("shareimg"); if (img){ img.src=S.shareUrl; img.className = story?"sn-story":""; }
+  for (const [id,on] of [["sz_story",story],["sz_post",!story]]){ const e=$(id); if (e){ e.classList.toggle("on",on); e.setAttribute("aria-pressed",on?"true":"false"); } }
+}
 async function openShare(){
   try { await document.fonts?.load?.("800 40px 'Barlow Condensed'"); } catch(e){}
-  const cv = makeShareCanvas(), url = cv.toDataURL("image/png");
-  S.shareUrl = url;
+  const story = sharePhone();
   const m = document.createElement("div"); m.id="sharebox"; m.className="modal";
   m.innerHTML = `<div class="mbox"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Sonucunu paylaş</h3><button class="chip" onclick="closeShare()">✕</button></div>
-    <img src="${url}" alt="Sonuç görseli" style="width:100%;border-radius:12px;margin:12px 0">
+    <div class="row sn-boyut"><button class="chip" id="sz_story" onclick="shareBoyut(true)">Hikâye (9:16)</button><button class="chip" id="sz_post" onclick="shareBoyut(false)">Gönderi (4:5)</button></div>
+    <img id="shareimg" alt="Sonuç görseli" style="border-radius:12px">
     <div class="row">
       <button class="btn gold" onclick="downloadShare()">⬇️ Görseli indir</button>
       <button class="btn" onclick="nativeShare()">📤 Paylaş</button>
@@ -3002,6 +3144,7 @@ async function openShare(){
     <textarea id="sharetxt" readonly style="width:100%;margin-top:8px;background:#0f1813;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px" rows="5">${esc(shareText())}</textarea></div>`;
   m.addEventListener("click", e=>{ if(e.target===m) closeShare(); });
   document.body.appendChild(m);
+  shareBoyut(story);
 }
 const shareMsg = t => { const e = $("sharecp") || $("cp"); if (e) e.textContent = t; };
 function closeShare(){ document.getElementById("sharebox")?.remove(); }
@@ -3304,7 +3447,7 @@ function paintLeader(){
   el.innerHTML = parts.length ? "👑 "+parts.join(" · ") : ""; el.classList.toggle("hidden", !parts.length);
 }
 async function submitSolo(entry){
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), key = nameKey(entry.name), ref = db.ref("solo/"+todayKey()+"/"+key);
     const old = (await ref.once("value")).val();
@@ -3315,7 +3458,7 @@ async function submitSolo(entry){
   } catch(e){ return null; }
 }
 async function submitDaily(entry){
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), ref = db.ref("daily/"+todayKey()).push();
     await ref.set({...entry, t: TS()}); store.set("dailyId:"+todayKey(), ref.key); return ref.key;
@@ -3477,7 +3620,7 @@ function readChallengeFromUrl(){
 function challengeBanner(){
   const c = S.challenge; if (!c) return "";
   return `<div class="card chal"><div style="font-size:20px;font-weight:800;font-family:var(--cond);text-transform:uppercase">⚔️ ${esc(c.from)} sana meydan okudu!</div>
-    <p style="margin:6px 0">${c.rec?`Bu kurayla <b style="color:var(--gold)">${esc(c.rec)}</b> yaptı. `:""}Aynı takım sırası, aynı diziliş (${esc(c.form)}), aynı grup ve Son 16 kurası. Bakalım geçebilecek misin?</p>
+    <p style="margin:6px 0">${c.rec?((parseInt(c.rec)||0)>=4?`Bu kurayla <b style="color:var(--gold)">${esc(c.rec)}</b> yaptı. `:`<span>${I3(`Bu kurayla 7 maçta ${parseInt(c.rec)||0} galibiyet aldı. `,`With this draw they won ${parseInt(c.rec)||0} of 7 matches. `,`Con este sorteo ganó ${parseInt(c.rec)||0} de 7 partidos. `)}</span>`):""}Aynı takım sırası, aynı diziliş (${esc(c.form)}), aynı grup ve Son 16 kurası. Bakalım geçebilecek misin?</p>
     <p class="mut" style="font-size:12px;margin:0 0 8px">Farklı oyuncu seçersen sonraki çekilişlerde bazı takımlar atlanabilir, maçlar her zaman sürprize açık.</p>
     <div class="row"><button class="btn gold" onclick="startDraft()">Meydan okumayı kabul et ▶</button><button class="btn ghost" onclick="S.challenge=null;renderStart()">Vazgeç</button></div></div>`;
 }
@@ -3485,14 +3628,23 @@ function challengeResultHTML(){
   const c = S.challenge; if (!c || !c.rec) return "";
   const mine = record()[0], his = parseInt(c.rec)||0;
   const verdict = mine>his ? `🏆 Kazandın! ${esc(c.from)}'i geçtin.` : mine<his ? `😤 ${esc(c.from)} kazandı. Bir daha dene!` : "🤝 Berabere!";
-  return `<div class="card chal" style="margin:10px 0"><b>⚔️ Meydan okuma sonucu</b><div style="font-size:22px;font-weight:800;font-family:var(--cond);margin:4px 0">Sen ${recStr()} · ${esc(c.from)} ${esc(c.rec)}</div>${verdict}</div>`;
+  return `<div class="card chal" style="margin:10px 0"><b>⚔️ Meydan okuma sonucu</b><div style="font-size:22px;font-weight:800;font-family:var(--cond);margin:4px 0">${mine>=4&&his>=4?`Sen ${recStr()} · ${esc(c.from)} ${esc(c.rec)}`:I3(`Galibiyet: sen ${mine}, ${esc(c.from)} ${his}`,`Wins: you ${mine}, ${esc(c.from)} ${his}`,`Victorias: tú ${mine}, ${esc(c.from)} ${his}`)}</div>${verdict}</div>`;
 }
 function challengeLink(){
   const base = IS_WEB ? location.origin+location.pathname : SITE_URL;
-  return `${base}?m=${(S.seed>>>0).toString(36)}&d=${encodeURIComponent(S.form)}&s=${recStr()}&n=${encodeURIComponent(myName())}${S.sl?"&l=1":""}`;
+  return `${base}?m=${(S.seed>>>0).toString(36)}&d=${encodeURIComponent(S.form)}&s=${recStr()}${getTeam()?"&n="+encodeURIComponent(myName()):""}${S.sl?"&l=1":""}`;
+}
+// meydan okuma metni: şampiyon skorunu söyler (6-1), elenen kaç maç kazandığını söyler (0-7 yazmaz)
+function challengeText(){
+  const w = record()[0], sampiyon = !S.T.out, ad = getTeam() ? myName() : "";
+  const bas = I3(ad?`⚔️ ${ad} sana Süper Lig 7-0'da meydan okuyor!`:"⚔️ Süper Lig 7-0'da sana meydan okuyorum!", ad?`⚔️ ${ad} challenges you on Süper Lig 7-0!`:"⚔️ I challenge you on Süper Lig 7-0!", ad?`⚔️ ¡${ad} te reta en Süper Lig 7-0!`:"⚔️ ¡Te reto en Süper Lig 7-0!");
+  const son = sampiyon
+    ? I3(`Ben ${recStr()} yaptım, aynı kurayla sen kaç yaparsın?`, `I went ${recStr()}, what can you do with the same draw?`, `Yo hice ${recStr()}, ¿cuánto haces tú con el mismo sorteo?`)
+    : I3(`Ben 7 maçta ${w} galibiyet aldım, aynı kurayla sen kaç alırsın?`, `I won ${w} of 7 matches, how many can you win with the same draw?`, `Gané ${w} de 7 partidos, ¿cuántos ganas tú con el mismo sorteo?`);
+  return bas+" "+son;
 }
 async function shareChallenge(){
-  const url = challengeLink(), txt = LANG==="tr" ? `⚔️ ${myName()} sana Süper Lig 7-0'da meydan okuyor! Ben ${recStr()} yaptım, aynı kurayla sen kaç yaparsın?` : LANG==="en" ? `⚔️ ${myName()} challenges you on Süper Lig 7-0! I went ${recStr()}, what can you do with the same draw?` : `⚔️ ¡${myName()} te reta en Süper Lig 7-0! Yo hice ${recStr()}, ¿cuánto haces tú con el mismo sorteo?`;
+  const url = challengeLink(), txt = challengeText();
   try { if (navigator.share){ await navigator.share({title:"Süper Lig 7-0 meydan okuma", text:txt, url}); return; } } catch(e){ if (e && e.name==="AbortError") return; }
   const el = $("chalout"); if (!el) return;
   el.innerHTML = `<textarea class="inp" rows="3" readonly onclick="this.select()">${esc(txt+"\n"+url)}</textarea>`;
@@ -3528,7 +3680,7 @@ async function renderWeek(){
     <div class="row" style="margin:10px 0 16px">${Object.entries(MODES).map(([k,v])=>`<button class="chip ${k==="week"?"on":""}" onclick="renderRank('${todayKey()}','${k}')">${v.icon} ${v.title}</button>`).join("")}</div>
     <div class="card" id="rankbox"><p class="mut">Yükleniyor…</p></div>
     <p class="mut" style="font-size:13px">Bu haftanın (pazartesiden bugüne) Günün Meydan Okuması galibiyetleri toplanır. Her gün oynayan öne geçer. Pazar gecesi tablonun lideri haftanın şampiyonu olur.</p>`;
-  try { const rows = await weekTable(), me = nameKey(myName());
+  try { const rows = await weekTable(), me = getTeam() ? nameKey(myName()) : null;
     $("rankbox").innerHTML = rows.length ? `${rows[0]?`<div class="weekking">👑 Haftanın lideri: <b>${esc(rows[0].name)}</b> · ${rows[0].w} galibiyet</div>`:""}
       <div style="overflow-x:auto"><table><tr><th>#</th><th>Takım</th><th>Galibiyet</th><th>Gün</th><th>A-Y</th></tr>${rows.map((r,i)=>`<tr class="${nameKey(r.name)===me?"me":""}"><td>${i+1}</td><td>${i===0?"👑 ":""}${esc(r.name)}</td><td><b>${r.w}</b></td><td>${r.n}/7</td><td>${r.gf}-${r.ga}</td></tr>`).join("")}</table></div>`
       : `<p class="mut">Bu hafta henüz kimse meydan okumayı oynamadı.</p>`;
@@ -3931,6 +4083,11 @@ DICT_ROWS.push(["← Geri","← Back","← Atrás"],["⌂ Ana sayfa","⌂ Home",
 DICT_ROWS.push(["Yarım kalan oyunun var","You have an unfinished game","Tienes una partida sin terminar"],["Kaldığın yerden devam edebilirsin. Devam etmek istiyorsan \"Devam et\"e tıkla.","You can pick up where you left off. Tap \"Continue\" to carry on.","Puedes seguir donde lo dejaste. Toca \"Continuar\" para seguir."],["▶ Devam et","▶ Continue","▶ Continuar"],["✕ Sil, yeni oyun","✕ Delete, new game","✕ Borrar, nueva partida"],["Turnuva öncesi","Before the tournament","Antes del torneo"],["Maç öncesi","Before the match","Antes del partido"],["Maç oynanıyordu","Match in progress","Partido en curso"],["Bu maç","This match","Este partido"],["Turnuva","Tournament","Torneo"],["Maçın oyuncusu","Player of the match","Jugador del partido"],["Atak","Attack","Ataque"],["Şampiyon","Champions","Campeón"],["1 · Sezon","1 · Season","1 · Temporada"],["2 · Takım","2 · Team","2 · Equipo"],["Bu takımla oyna ▶","Play with this team ▶","Jugar con este equipo ▶"],["Bir sezonun gerçek kadrosunu seç, 7-0 yapabilecek misin?","Pick a real squad from any season. Can you go 7-0?","Elige una plantilla real de cualquier temporada. ¿Puedes hacer 7-0?"],["Bu sezonda oynanabilir kadro yok.","No playable squad in this season.","No hay plantillas jugables en esta temporada."],["Güncel","Current","Actual"],["Beta sürüm:","Beta version:","Versión beta:"],["Kadrolar güncel olmayabilir. Şikayet ve önerilerini","Squads may not be up to date. Send complaints and suggestions via the","Las plantillas pueden no estar actualizadas. Envía quejas y sugerencias desde la pestaña"],["sekmesinden bekliyoruz.","tab.","."]);
 DICT_ROWS.push(["Kendi 11'i","Own XI","Once propio"],["2026-27 Süper Lig","2026-27 Süper Lig","Süper Lig 2026-27"],["2026-27 Süper Lig turnuvasında rakiplerin bu sezonun gerçek kadroları. İster kendi 11'ini bu sezonun oyuncularından kur, ister güncel bir takımla gir; tabloya her takımın günün en iyi sonucu yazılır. Sıralama: galibiyet sayısı, averaj, atılan gol.","In the 2026-27 Süper Lig tournament your opponents are this season's real squads. Build your own XI from this season's players or enter with a current team; each team's best result of the day goes on the table. Ranking: wins, goal difference, goals scored.","En el torneo de la Süper Lig 2026-27 tus rivales son las plantillas reales de esta temporada. Arma tu once con jugadores de esta temporada o entra con un equipo actual; en la tabla queda el mejor resultado del día de cada equipo. Orden: victorias, diferencia de goles, goles a favor."]);
 DICT_ROWS.push(["📋 Taktik","📋 Tactics","📋 Táctica"],["👥 Kadro","👥 Squad","👥 Plantilla"],["🗣️ Konuşma","🗣️ Team talk","🗣️ Charla"],["⚽ Maç","⚽ Match","⚽ Partido"],["🎯 Anlayış","🎯 Approach","🎯 Enfoque"],["🔁 Değişiklik","🔁 Subs","🔁 Cambios"],["⚽ 2. yarı","⚽ 2nd half","⚽ 2ª parte"],["İleri: Kadro ▶","Next: Squad ▶","Siguiente: Plantilla ▶"],["İleri: Konuşma ▶","Next: Team talk ▶","Siguiente: Charla ▶"],["İleri: Anlayış ▶","Next: Approach ▶","Siguiente: Planteamiento ▶"],["İleri: Değişiklik ▶","Next: Subs ▶","Siguiente: Cambios ▶"],["◀ Taktik","◀ Tactics","◀ Táctica"],["◀ Kadro","◀ Squad","◀ Plantilla"],["◀ Anlayış","◀ Approach","◀ Planteamiento"],["⏩ Direkt maça çık","⏩ Skip to the match","⏩ Ir al partido"],["⏩ Direkt başlat","⏩ Start now","⏩ Empezar ya"]);
+// ilk giriş, sonuç ekranı ve paylaşım
+DICT_ROWS.push(["Takımım","My Team","Mi equipo"],["🛡️ Ad ver","🛡️ Name team","🛡️ Pon nombre"],["Takımına ad ver","Name your team","Pon nombre a tu equipo"],["Takım adını değiştir","Change team name","Cambiar el nombre del equipo"],["Adı kaydet","Save name","Guardar nombre"],["Efsane 11'ini kur, 7-0 yap.","Build your legendary XI and go 7-0.","Crea tu once legendario y haz el 7-0."],
+ ["Takımına bir ad ver, tabloya yazılsın","Name your team to get on the leaderboard","Pon nombre a tu equipo y entra en la tabla"],["Takım uzantısı","Team suffix","Sufijo del equipo"],["Takımına ad verirsen sonucun tabloya girer.","Name your team and your result goes on the leaderboard.","Pon nombre a tu equipo y tu resultado entrará en la tabla."],["Grupta elendin","Knocked out in the group","Eliminado en la fase de grupos"],
+ ["Hikâye (9:16)","Story (9:16)","Historia (9:16)"],["Gönderi (4:5)","Post (4:5)","Publicación (4:5)"],
+ ["Ayarlarını ve skorlarını cihazında saklıyoruz. İzin verirsen istatistik ve ileride reklam için de çerez kullanırız.","We store your settings and scores on your device. If you allow it, we also use cookies for statistics and, later, ads.","Guardamos tus ajustes y puntuaciones en tu dispositivo. Si lo permites, también usamos cookies para estadísticas y, más adelante, anuncios."],["Gizlilik politikası","Privacy policy","Política de privacidad"]);
 const DICT = {}; for (const r of DICT_ROWS) DICT[r[0]] = [r[1], r[2]];
 for (const k of ["Dengeli","Topa sahip ol","Önde baskı","Kontra atak","Kanat oyunu","Uzun top","Otobüsü çek"]) DICT[k+":"] = [DICT[k][0]+":", DICT[k][1]+":"];
 DICT["GOL!"] = ["GOAL!","¡GOL!"]; DICT["GOL…"] = ["GOAL…","GOL…"];
@@ -4182,8 +4339,8 @@ function showConsent(force){
   if (!force && consent()) return;
   document.getElementById("cerezbar")?.remove();
   const d = document.createElement("div"); d.id="cerezbar"; d.className="cerezbar"; d.setAttribute("role","dialog");
-  d.innerHTML = `<div class="cztxt">🍪 <b>Çerezler ve gizlilik</b><br><span>Oyunun çalışması için ayarlarını ve skorlarını cihazında saklıyoruz. İzin verirsen ziyaret istatistiği ve ileride reklam için de çerez kullanırız. Ayrıntılar <a href="gizlilik.html" target="_blank" rel="noopener">gizlilik politikasında</a>.</span></div>
-    <div class="czbtn"><button class="btn" id="cz_ok" onclick="setConsent(true)">Kabul et</button><button class="btn ghost" id="cz_no" onclick="setConsent(false)">Sadece gerekli</button></div>`;
+  d.innerHTML = `<div class="cztxt">🍪 <span>Ayarlarını ve skorlarını cihazında saklıyoruz. İzin verirsen istatistik ve ileride reklam için de çerez kullanırız.</span> <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></div>
+    <div class="czbtn"><button class="btn ghost" id="cz_ok" onclick="setConsent(true)">Kabul et</button><button class="btn ghost" id="cz_no" onclick="setConsent(false)">Sadece gerekli</button></div>`;
   document.body.appendChild(d);
 }
 function openConsent(){ showConsent(true); return false; }
@@ -4280,7 +4437,7 @@ function realFormHTML(){
 }
 async function submitReal(entry, path){
   path = path || "real";
-  if (myTeamBad() || badName(entry.name)) return null;
+  if (!getTeam() || myTeamBad() || badName(entry.name)) return null;
   try {
     const db = await fb(), key = nameKey(entry.name), ref = db.ref(path+"/"+todayKey()+"/"+key);
     const old = (await ref.once("value")).val();
@@ -4894,6 +5051,7 @@ function devamEt(){
   NAV.length = 0; navPush("home", () => { S.T=null; S.sl=false; S.santraOn=false; S.homePick=false; S.challenge=null; renderStart(); });
   show("play");
   const T = S.T;
+  adEsitle(); // kayıttan beri ad ya da dil değişmiş olabilir
   try {
     if (k.nerede === "draft"){ dkResume(); renderDraft(); }
     else if (k.nerede === "ready") renderReady();
@@ -5191,7 +5349,7 @@ applyI18nData();
 readChallengeFromUrl();
 kadroLinkOku();
 if (myTeamBad()){ store.set("team", null); S.badNameMsg = "Takım adın kurallarımıza uymadığı için silindi, yeni bir ad seç."; renderNameScreen(false); }
-else if (getTeam()){ renderStart(); kadroAc(); } else renderNameScreen(false);
+else { renderStart(); kadroAc(); } // ilk gelen de doğrudan ana sayfayı (ya da linkteki ekranı) görür; ad sonuç ekranında sorulur
 updateHeaderName();
 paintSoundBtn();
 startI18n();

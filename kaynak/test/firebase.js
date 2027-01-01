@@ -1,12 +1,13 @@
 const h=require('fs').readFileSync((process.env.HTML||require('path').join(__dirname,'../../index.html')),'utf8');let s=h.split('<script>')[1].split('</script>')[0];
-const els={};const mk=(id)=>({id,innerHTML:'',textContent:'',value:'',style:{},classList:{_h:true,toggle(c,v){if(c==='hidden')this._h=v===undefined?!this._h:v},remove(c){if(c==='hidden')this._h=false},add(c){if(c==='hidden')this._h=true},contains(c){return c==='hidden'?this._h:false}},insertAdjacentHTML(){},focus(){}});
+const els={};const mk=(id)=>({id,innerHTML:'',textContent:'',value:'',style:{},remove(){},classList:{_h:true,toggle(c,v){if(c==='hidden')this._h=v===undefined?!this._h:v},remove(c){if(c==='hidden')this._h=false},add(c){if(c==='hidden')this._h=true},contains(c){return c==='hidden'?this._h:false}},insertAdjacentHTML(){},focus(){}});
 global.document={getElementById:id=>els[id]||(els[id]=mk(id)),querySelector:()=>({value:"1"}),createElement:()=>({addEventListener(){},remove(){}}),body:{appendChild(){}},head:{appendChild(){}}};
 global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v}};global.window={innerWidth:1200,scrollTo(){}};
 global.location={protocol:"file:"};
 eval(require('fs').readFileSync(require('path').join(__dirname,'fbmock.js'),'utf8').replace(/window\./g,'global.'));
 eval(s+`;FBready=Promise.resolve(firebase.database());
 (async()=>{
- // ad rezervasyonu
+ // ad rezervasyonu (ad ekranı artık açılışta çizilmiyor; alanları burada oluştur)
+ document.getElementById("tname"); document.getElementById("tsuf"); document.getElementById("terr"); document.getElementById("tgo");
  els.tname.value="TAKEN"; els.tsuf.value="FC"; await saveName(); console.log("alınmış ad:",els.terr.textContent);
  els.tname.value="BERKO"; els.tsuf.value="FC"; await saveName(); console.log("kaydedilen:",myName(), "rezerv:",JSON.stringify(__DB.names.berkofc));
  await startPresence();

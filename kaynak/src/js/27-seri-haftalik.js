@@ -28,7 +28,7 @@ async function renderWeek(){
     <div class="row" style="margin:10px 0 16px">${Object.entries(MODES).map(([k,v])=>`<button class="chip ${k==="week"?"on":""}" onclick="renderRank('${todayKey()}','${k}')">${v.icon} ${v.title}</button>`).join("")}</div>
     <div class="card" id="rankbox"><p class="mut">Yükleniyor…</p></div>
     <p class="mut" style="font-size:13px">Bu haftanın (pazartesiden bugüne) Günün Meydan Okuması galibiyetleri toplanır. Her gün oynayan öne geçer. Pazar gecesi tablonun lideri haftanın şampiyonu olur.</p>`;
-  try { const rows = await weekTable(), me = nameKey(myName());
+  try { const rows = await weekTable(), me = getTeam() ? nameKey(myName()) : null;
     $("rankbox").innerHTML = rows.length ? `${rows[0]?`<div class="weekking">👑 Haftanın lideri: <b>${esc(rows[0].name)}</b> · ${rows[0].w} galibiyet</div>`:""}
       <div style="overflow-x:auto"><table><tr><th>#</th><th>Takım</th><th>Galibiyet</th><th>Gün</th><th>A-Y</th></tr>${rows.map((r,i)=>`<tr class="${nameKey(r.name)===me?"me":""}"><td>${i+1}</td><td>${i===0?"👑 ":""}${esc(r.name)}</td><td><b>${r.w}</b></td><td>${r.n}/7</td><td>${r.gf}-${r.ga}</td></tr>`).join("")}</table></div>`
       : `<p class="mut">Bu hafta henüz kimse meydan okumayı oynamadı.</p>`;

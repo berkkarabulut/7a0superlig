@@ -38,7 +38,7 @@ with sync_playwright() as p:
                 ok(pr["mk"] and "GOL" in pr["txt"] and pr["pe"] == "none", f"gol kartı: mini kart + GOL yazısı var, dokunmayı engellemiyor ({pr['txt'].replace(chr(10),' | ')!r})")
                 ok(pr["l"] >= pr["cl"] - 1 and pr["r"] <= pr["cr"] + 1 and pr["l"] >= -1 and pr["r"] <= pr["vw"] + 1, f"gol kartı kartın/ekranın içinde ({pr['l']:.0f}..{pr['r']:.0f})")
                 ok(("ga-hl-me" in pr["hl"]) or ("ga-hl-op" in pr["hl"]), "skor tabelası vurgulandı: " + pr["hl"])
-                ok(pr["golfx"] >= 1, "mevcut 'GOL!' yazısı (goalFx) hâlâ çalışıyor")
+                ok(pr["golfx"] == 0, "büyük 'GOL!' yazısı yeni skoru kapatmıyor")
             if not pr and last: durs.append(time.time() - last); last = None
             time.sleep(0.03)
         if seenMe and seenOp and len(durs) >= 4: break

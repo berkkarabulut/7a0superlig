@@ -28,7 +28,7 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
 .rv.r90{background:#ffb703;color:#1d1200}.rv.r87{background:#b388ff;color:#1d0a3a}.rv.r84{background:#00c2a8;color:#00241f}
 .rv.r70{background:#4a3a5a;color:#e8dcf0}.rv.rq{background:#4a3a5a;color:#e8dcf0}
 .pitch{border-radius:4px;border:2px solid #3e1a5c;box-shadow:inset 0 0 0 2px #ffffff10}
-.stats{border-left:3px solid var(--acc)}
+.stats{border-left:3px solid var(--acc);padding-left:10px}
 .stat b{font-weight:800;font-size:24px}
 .score{background:#0d0216;border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:3px;padding:14px 10px;margin-top:6px}
 .score .tn{font-weight:800;font-size:20px;letter-spacing:.6px}

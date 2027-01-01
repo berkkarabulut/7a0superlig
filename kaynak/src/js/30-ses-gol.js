@@ -27,10 +27,6 @@ function sfx(kind, mine){
     else if (kind==="miss") noise(0.9, 600, 350, 0.15);
   } catch(e){}
 }
-function goalFx(mine){
-  if (typeof document==="undefined" || typeof document.querySelector!=="function") return;
-  const box = document.querySelector("#play .score"); if (!box || SPEEDS[S.speed]===0) return;
-  const d = document.createElement("div"); d.className = "golfx "+(mine?"golfx-me":"golfx-op"); d.textContent = mine?"GOL!":"GOL…";
-  box.style.position="relative"; box.appendChild(d); setTimeout(()=>d.remove(), 1500);
-}
+// Skorun üstüne büyük "GOL!" yazısı konmaz (yeni skoru kapatıyordu); gol anını golAni (30b) skor tabelasının altında gösterir.
+function goalFx(){}
 function paintSoundBtn(){ /* ses ayarı sadece ⚙️ Ayarlar menüsünde */ }

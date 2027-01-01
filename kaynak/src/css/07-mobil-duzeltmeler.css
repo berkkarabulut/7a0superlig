@@ -4,3 +4,4 @@
   .grid.draft .drawbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%;height:auto;flex:none}
   .grid.draft .drawbtns .btn{flex:none;width:100%;min-height:44px;font-size:14px;padding:8px 6px}
 }
+

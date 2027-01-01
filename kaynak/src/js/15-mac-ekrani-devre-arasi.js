@@ -145,7 +145,9 @@ async function runMatchInner(rid){
   const ICON={goal:"⚽",save:"🧤",post:"🥅",wide:"↗️",penS:"🧤",penM:"❌",yellow:"🟨",red:"🟥",inj:"🚑",flow:"·",sub:""};
   const add = h => { const el=$("ev"); el.insertAdjacentHTML("beforeend", h); if(el.scrollTop!==undefined) el.scrollTop=el.scrollHeight; };
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
+  const saat = m => { $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; }; // uzatmada süre çubuğu baştan dolar
   const anim = async (m0,m1) => { for (let m=m0;m<=m1;m++){
+    if (ms) saat(m); // önce saat, sonra o dakikanın olayları
     while (ei<M.ev.length && M.ev[ei].m<=m){
       const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
@@ -154,7 +156,7 @@ async function runMatchInner(rid){
       if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
     if (ms) atkStep(M, ei, m);
-    if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; // uzatmada süre çubuğu baştan dolar
+    if (ms){
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
       await nap(ms); } } };
   // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)
@@ -209,7 +211,7 @@ async function runMatchInner(rid){
   for (const n of r.injs) T.outs[n] = {k:"inj", n: Math.random()<0.6?1:2};
   // maç içi değişiklikler kalıcı değil: bir sonraki maça senin kurduğun 11 ile çıkılır (sakat/cezalı olan maç önünde otomatik değişir)
   afterMorale(T,res,r);
-  T.gf+=r.g1; T.ga+=r.g2; if(r.g1>r.g2)T.W++; else if(r.g1<r.g2)T.L++; else T.D++;
+  T.gf+=r.g1; T.ga+=r.g2; if(res==="W")T.W++; else if(res==="L")T.L++; else T.D++; // penaltıyla biten maç da galibiyet/mağlubiyettir (7-0 sayımıyla aynı)
   T.res.push({res, g1:r.g1, g2:r.g2, pen, et:r.et, opp:o.name, team:o.t.team});
   r.lr = liveRatings(M, M.ev.length, r.g1, r.g2); // maç sonu notları sahadaki canlı notlarla aynı
   tsRecord(T, r, L, pw, opw, o);
@@ -244,7 +246,7 @@ function miniScore(){
     const sync = () => { const a=$("ms-s"), b=$("ms-c"); if (a) a.textContent = sc.textContent; if (b) b.textContent = ck ? ck.textContent : ""; };
     new MutationObserver(sync).observe(sc, {childList:true, characterData:true, subtree:true});
     const ev=$("ev"), mev=$("ms-ev");
-    if (ev && mev) new MutationObserver(() => { mev.innerHTML = [...ev.children].slice(-4).map(li=>li.outerHTML).join(""); }).observe(ev, {childList:true}); // son 4 olay
+    if (ev && mev) new MutationObserver(() => { mev.innerHTML = [...ev.children].slice(-2).map(li=>li.outerHTML).join(""); }).observe(ev, {childList:true}); // son 2 olay (telefonda 1)
     if (ck) new MutationObserver(sync).observe(ck, {childList:true, characterData:true, subtree:true});
     new IntersectionObserver(es => { for (const e of es) mini.classList.toggle("on", !e.isIntersecting); }).observe(box);
     sync();

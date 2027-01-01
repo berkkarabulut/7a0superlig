@@ -18,3 +18,6 @@
 .kr-p .pos{flex:none}.kr-p .neg{color:#ff8da1}
 @media(max-width:520px){.kr-list{grid-template-columns:1fr}}
 @media(max-width:380px){.kr-btns{grid-template-columns:1fr}.kr-btns .kr-go{grid-column:auto}}
+
+/* üstteki sabit skor şeridinin altında kalmasın */
+.kr{scroll-margin-top:84px;scroll-margin-bottom:12px}

@@ -69,7 +69,7 @@ body.kl-lock{overflow:hidden}
 .kl-card:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:24px}
 .kl-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .kl-in.kl-b{transform:rotateY(180deg)}
-.kl-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px var(--mkr,#ffffff55),0 20px 50px #000a;font-size:calc(var(--kw) / 300 * 16px)}
+.kl-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px var(--mkr,#ffffff55),0 20px 50px #000a;font-size:calc(var(--kw) * .05333)}
 .kl-front{background:linear-gradient(160deg,var(--c1) 0%,var(--c1) 45%,#00000066 130%),var(--c1);color:var(--ink,#fff)}
 .kl-front.r90{--mkr:var(--gold)}.kl-front.r87{--mkr:var(--purp)}.kl-front.r84{--mkr:var(--teal)}.kl-front.r70,.kl-front.rq{--mkr:#ffffff55}
 .kl-back{transform:rotateY(180deg);background:var(--card);padding:1.2em 1.3em;text-align:left;overflow:auto;color:#fff}

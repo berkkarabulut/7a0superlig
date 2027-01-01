@@ -43,3 +43,6 @@
 .wz .chip.on,#htbox .chip.on{background:var(--gold);color:#1d1200;border-color:#fff;box-shadow:0 0 0 2px #ffffff40;font-weight:800}
 .wz .chip.on:before,#htbox .chip.on:before{content:"✓ "}
 @media (prefers-reduced-motion:reduce){.score .big.flash{animation:none}}
+
+/* telefon yatay: saha ekrana sığsın */
+@media (orientation:landscape) and (max-height:500px){.pitch{max-width:calc((100vh - 16px) * .75);margin-left:auto;margin-right:auto}}

@@ -221,7 +221,7 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
 .rv.r90{background:#ffb703;color:#1d1200}.rv.r87{background:#b388ff;color:#1d0a3a}.rv.r84{background:#00c2a8;color:#00241f}
 .rv.r70{background:#4a3a5a;color:#e8dcf0}.rv.rq{background:#4a3a5a;color:#e8dcf0}
 .pitch{border-radius:4px;border:2px solid #3e1a5c;box-shadow:inset 0 0 0 2px #ffffff10}
-.stats{border-left:3px solid var(--acc)}
+.stats{border-left:3px solid var(--acc);padding-left:10px}
 .stat b{font-weight:800;font-size:24px}
 .score{background:#0d0216;border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:3px;padding:14px 10px;margin-top:6px}
 .score .tn{font-weight:800;font-size:20px;letter-spacing:.6px}
@@ -329,6 +329,9 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 .wz .chip.on,#htbox .chip.on{background:var(--gold);color:#1d1200;border-color:#fff;box-shadow:0 0 0 2px #ffffff40;font-weight:800}
 .wz .chip.on:before,#htbox .chip.on:before{content:"✓ "}
 @media (prefers-reduced-motion:reduce){.score .big.flash{animation:none}}
+
+/* telefon yatay: saha ekrana sığsın */
+@media (orientation:landscape) and (max-height:500px){.pitch{max-width:calc((100vh - 16px) * .75);margin-left:auto;margin-right:auto}}
 .lp .slot.full{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .rv.rb.drop{background:#ff4d6d!important;color:#fff!important;box-shadow:0 0 0 2px #fff}
 .neg{color:#ff6b84}
@@ -344,6 +347,7 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
   .grid.draft .drawbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%;height:auto;flex:none}
   .grid.draft .drawbtns .btn{flex:none;width:100%;min-height:44px;font-size:14px;padding:8px 6px}
 }
+
 
 /* ===== büyüme paketi: meydan linki, seri, haftalık, profil, albüm, quiz, gol efekti ===== */
 .chal{border:2px solid var(--gold);background:linear-gradient(90deg,#ffb7031a,transparent);margin:10px 0}
@@ -514,6 +518,10 @@ th{text-transform:uppercase;font-family:var(--cond);letter-spacing:.5px}
 .mgrid .minisc .ms-s{font-family:var(--cond);font-size:26px;color:var(--gold);background:var(--acc);color:#fff;border-radius:4px;padding:0 10px;line-height:1.25}
 .mgrid .minisc .ms-c{font-size:13px;color:var(--mut);min-width:34px;text-align:center}
 .mgrid #after{scroll-margin-top:60px}
+/* panel açıkken ve dar/kısa ekranda şerit büyümesin: sahayı ve butonları kapatmasın */
+.mgrid:has(#after>*) .minisc .ms-ev{display:none}
+@media(max-width:640px){.mgrid .minisc .ms-ev li:not(:last-child){display:none}}
+@media(max-height:500px){.mgrid .minisc .ms-ev{display:none}}
 .mgrid:has(#htbox) .minisc .ms-ev{display:none}
 @media(max-width:520px){#htbox .pitch.mp{margin-left:-8px;margin-right:-8px}}
 
@@ -579,7 +587,7 @@ body.yayin main{padding-top:6px}
 .modes.mg-inv{margin-top:8px}
 
 /* ===== Santra (tek maç) ===== */
-.sa-cfg{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.sa-cfg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
 .sa-lab{font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
 .sa-selw{display:flex;align-items:center;gap:8px}
 .sa-sel{flex:1;min-width:0;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;font-weight:700}
@@ -588,7 +596,7 @@ body.yayin main{padding-top:6px}
 .sa-swap{padding:6px 12px;font-size:13px}
 .sa-pk{display:block;margin-top:12px}
 .sa-end{font-size:17px}
-@media (max-width:640px){ .sa-cfg{grid-template-columns:1fr} .sa-mid{text-align:center} }
+@media (max-width:640px){ .sa-cfg{grid-template-columns:minmax(0,1fr)} .sa-mid{text-align:center} }
 
 /* ===== turnuva / maç istatistikleri (FM tarzı) ===== */
 .ts-card{margin-top:16px}
@@ -812,7 +820,7 @@ body.kl-lock{overflow:hidden}
 .kl-card:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:24px}
 .kl-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .kl-in.kl-b{transform:rotateY(180deg)}
-.kl-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px var(--mkr,#ffffff55),0 20px 50px #000a;font-size:calc(var(--kw) / 300 * 16px)}
+.kl-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px var(--mkr,#ffffff55),0 20px 50px #000a;font-size:calc(var(--kw) * .05333)}
 .kl-front{background:linear-gradient(160deg,var(--c1) 0%,var(--c1) 45%,#00000066 130%),var(--c1);color:var(--ink,#fff)}
 .kl-front.r90{--mkr:var(--gold)}.kl-front.r87{--mkr:var(--purp)}.kl-front.r84{--mkr:var(--teal)}.kl-front.r70,.kl-front.rq{--mkr:#ffffff55}
 .kl-back{transform:rotateY(180deg);background:var(--card);padding:1.2em 1.3em;text-align:left;overflow:auto;color:#fff}
@@ -914,9 +922,12 @@ body.kl-lock{overflow:hidden}
 .kr-p .pos{flex:none}.kr-p .neg{color:#ff8da1}
 @media(max-width:520px){.kr-list{grid-template-columns:1fr}}
 @media(max-width:380px){.kr-btns{grid-template-columns:1fr}.kr-btns .kr-go{grid-column:auto}}
+
+/* üstteki sabit skor şeridinin altında kalmasın */
+.kr{scroll-margin-top:84px;scroll-margin-bottom:12px}
 /* ===== gol anı (ga-): skor tabelası vurgusu + golcü mini kartı ===== */
 .ga-host{position:relative}
-.ga{position:absolute;left:50%;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:14px;background:#0d0216ee;border:2px solid var(--gold);box-shadow:0 8px 26px #000b;pointer-events:none;max-width:calc(100% - 16px);box-sizing:border-box;transform:translateX(-50%);animation:gain .22s ease-out,gaout .25s ease-in 1.05s forwards}
+.ga{position:absolute;left:50%;width:calc(100% - 16px);justify-content:center;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:14px;background:#0d0216;border:2px solid var(--gold);box-shadow:0 8px 26px #000b;pointer-events:none;max-width:calc(100% - 16px);box-sizing:border-box;transform:translateX(-50%);animation:gain .22s ease-out,gaout .25s ease-in 1.05s forwards}
 .ga-op{border-color:#ffffff80}
 .ga-k{--sw:58px;width:58px;flex:none}
 .ga-t{min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1585,7 +1596,7 @@ function benchHTML(){
   const selP = (S.sel!=null && S.cur && S.phase==="bench") ? S.cur.players[S.sel] : null;
   return `<div class="bench"><div class="bh2">YEDEK KULÜBESİ</div><div class="brow">${S.bench.map((s,si)=>{ const ok = selP && !s.p && fits(selP,s.pos);
     const rs = S.phase==="ready" ? S.rsel : null, rsel = rs && rs.k==="b" && rs.i===si, rok = rs && !rsel && s.p && readyCanSwap({k:"b",i:si});
-    return `<div class="bslot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${ok?"ok":""}" ${S.phase==="ready"&&s.p?`onclick="readyTap('b',${si})"`:ok?`onclick="place(${si})"`:s.p?`onclick="kartBench(${si})"`:""}>${s.p?`<span class="rv ${tier(s.p.base)}">${showR(s.p.base)}</span><span class="bn">${esc(short(s.p.n))}</span>`:`<span class="bl">${LABEL[s.pos]}</span>`}</div>`; }).join("")}</div></div>`;
+    return `<div class="bslot ${rsel?"rsel":""} ${rok?"rok":""} ${s.p?"full":""} ${ok?"ok":""}" ${S.phase==="ready"&&s.p?`onclick="readyTap('b',${si})"`:ok?`onclick="place(${si})"`:s.p?`onclick="kartBench(${si})"`:""}>${s.p?`<span class="rv ${tier(s.p.base)}">${showR(s.p.base)}</span><span class="bn" title="${esc(s.p.n)}">${esc(sur(s.p.n))}</span>`:`<span class="bl">${LABEL[s.pos]}</span>`}</div>`; }).join("")}</div></div>`;
 }
 function renderDraft(){
   kayitAl("draft");
@@ -2139,7 +2150,7 @@ function addTbl(n,gf,ga){ const r=S.T.table[n]; r.O++; r.A+=gf; r.Y+=ga; if(gf>g
 function sortedTable(){ return Object.values(S.T.table).sort((a,b)=>b.P-a.P||(b.A-b.Y)-(a.A-a.Y)||b.A-a.A); }
 
 function pathHTML(){
-  const T=S.T; if (T.single) return `<div class="pathbar">${exitBtn(T.done?"":"Maç yarıda kalacak.")}</div><div class="path"><span class="cur">⚽ Santra · tek maç</span></div>`; return `<div class="pathbar">${exitBtn(T.done?"":"Turnuvan yarıda kalacak, bu kadroyla oynadıkların kaybolur.")}</div><div class="path">${STAGES.map((s,i)=>`<span class="${i<T.res.length?T.res[i].res:(i===T.i&&!T.done?"cur":"")}">${s}${i<T.res.length?` ${T.res[i].g1}-${T.res[i].g2}`:""}</span>`).join("")}</div>`;
+  const T=S.T; if (T.single) return `<div class="pathbar">${exitBtn(T.done?"":"Maç yarıda kalacak.")}</div><div class="path"><span class="cur">⚽ Santra · tek maç</span></div>`; return `<div class="pathbar">${exitBtn(T.done?"":"Turnuvan yarıda kalacak, bu kadroyla oynadıkların kaybolur.")}</div><div class="path">${STAGES.map((s,i)=>`<span class="${i<T.res.length?T.res[i].res:(i===T.i&&!T.done?"cur":"")}">${s}${i<T.res.length?` ${T.res[i].g1}-${T.res[i].g2}${T.res[i].pen?` (p ${T.res[i].pen[0]}-${T.res[i].pen[1]})`:""}`:""}</span>`).join("")}</div>`;
 }
 function tableHTML(){
   return `<table><tr><th>Grup</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th><th>P</th></tr>${sortedTable().map(r=>`<tr class="${r.n===myName()?"me":""}"><td>${esc(r.n)}</td><td>${r.O}</td><td>${r.G}</td><td>${r.B}</td><td>${r.M}</td><td>${r.A}</td><td>${r.Y}</td><td>${r.P}</td></tr>`).join("")}</table>`;
@@ -2565,7 +2576,9 @@ async function runMatchInner(rid){
   const ICON={goal:"⚽",save:"🧤",post:"🥅",wide:"↗️",penS:"🧤",penM:"❌",yellow:"🟨",red:"🟥",inj:"🚑",flow:"·",sub:""};
   const add = h => { const el=$("ev"); el.insertAdjacentHTML("beforeend", h); if(el.scrollTop!==undefined) el.scrollTop=el.scrollHeight; };
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
+  const saat = m => { $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; }; // uzatmada süre çubuğu baştan dolar
   const anim = async (m0,m1) => { for (let m=m0;m<=m1;m++){
+    if (ms) saat(m); // önce saat, sonra o dakikanın olayları
     while (ei<M.ev.length && M.ev[ei].m<=m){
       const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
@@ -2574,7 +2587,7 @@ async function runMatchInner(rid){
       if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
     if (ms) atkStep(M, ei, m);
-    if (ms){ $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; // uzatmada süre çubuğu baştan dolar
+    if (ms){
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
       await nap(ms); } } };
   // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)
@@ -2629,7 +2642,7 @@ async function runMatchInner(rid){
   for (const n of r.injs) T.outs[n] = {k:"inj", n: Math.random()<0.6?1:2};
   // maç içi değişiklikler kalıcı değil: bir sonraki maça senin kurduğun 11 ile çıkılır (sakat/cezalı olan maç önünde otomatik değişir)
   afterMorale(T,res,r);
-  T.gf+=r.g1; T.ga+=r.g2; if(r.g1>r.g2)T.W++; else if(r.g1<r.g2)T.L++; else T.D++;
+  T.gf+=r.g1; T.ga+=r.g2; if(res==="W")T.W++; else if(res==="L")T.L++; else T.D++; // penaltıyla biten maç da galibiyet/mağlubiyettir (7-0 sayımıyla aynı)
   T.res.push({res, g1:r.g1, g2:r.g2, pen, et:r.et, opp:o.name, team:o.t.team});
   r.lr = liveRatings(M, M.ev.length, r.g1, r.g2); // maç sonu notları sahadaki canlı notlarla aynı
   tsRecord(T, r, L, pw, opw, o);
@@ -2664,7 +2677,7 @@ function miniScore(){
     const sync = () => { const a=$("ms-s"), b=$("ms-c"); if (a) a.textContent = sc.textContent; if (b) b.textContent = ck ? ck.textContent : ""; };
     new MutationObserver(sync).observe(sc, {childList:true, characterData:true, subtree:true});
     const ev=$("ev"), mev=$("ms-ev");
-    if (ev && mev) new MutationObserver(() => { mev.innerHTML = [...ev.children].slice(-4).map(li=>li.outerHTML).join(""); }).observe(ev, {childList:true}); // son 4 olay
+    if (ev && mev) new MutationObserver(() => { mev.innerHTML = [...ev.children].slice(-2).map(li=>li.outerHTML).join(""); }).observe(ev, {childList:true}); // son 2 olay (telefonda 1)
     if (ck) new MutationObserver(sync).observe(ck, {childList:true, characterData:true, subtree:true});
     new IntersectionObserver(es => { for (const e of es) mini.classList.toggle("on", !e.isIntersecting); }).observe(box);
     sync();
@@ -3638,12 +3651,8 @@ function sfx(kind, mine){
     else if (kind==="miss") noise(0.9, 600, 350, 0.15);
   } catch(e){}
 }
-function goalFx(mine){
-  if (typeof document==="undefined" || typeof document.querySelector!=="function") return;
-  const box = document.querySelector("#play .score"); if (!box || SPEEDS[S.speed]===0) return;
-  const d = document.createElement("div"); d.className = "golfx "+(mine?"golfx-me":"golfx-op"); d.textContent = mine?"GOL!":"GOL…";
-  box.style.position="relative"; box.appendChild(d); setTimeout(()=>d.remove(), 1500);
-}
+// Skorun üstüne büyük "GOL!" yazısı konmaz (yeni skoru kapatıyordu); gol anını golAni (30b) skor tabelasının altında gösterir.
+function goalFx(){}
 function paintSoundBtn(){ /* ses ayarı sadece ⚙️ Ayarlar menüsünde */ }
 // ---------- gol anı: skor tabelası vurgusu + golcü mini kartı (yaklaşık 1,3 sn) ----------
 // Maç ekranında gol olunca (15-mac-ekrani-devre-arasi.js, goalFx'in yanında) çağrılır. ANINDA hızında ve DOM yokken hiçbir şey yapmaz.

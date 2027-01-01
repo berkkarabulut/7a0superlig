@@ -12,7 +12,7 @@ const M3 = (() => {
   const L = 52.5, W = 34, GW = 3.66, GH = 2.44, R0 = .125;            // yarı boy, yarı en, yarı kale, kale yüksekliği, top yarıçapı (metre)
   let T, rd, scene, cam, sun, ball, led, crowdU, O, hash, nets = [], P = [[],[]], HK = [], ort = {}, box = null, hud = {}, raf = 0, last = 0, live = false, io = null, seen = true;
   let V = 0, hold = false, poss = {side:0, own:null, next:0}, fly = null, hl = null, kur = null, rp = null, camM = {mode:"tv", cut:true, p:null, l:null, fov:30}, slow = 0, frames = 0, quality = 2, seed = 1;
-  let vt = 1, hiz = 1, bekle = [], son = [], sonKam = "", kartM = null, devam = null, TAM = false;
+  let agir = 0, vt = 1, hiz = 1, bekle = [], son = [], sonKam = "", kartM = null, devam = null, TAM = false;
   const q3 = () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
   const clamp = (x,a,b) => Math.max(a, Math.min(b, x)), mix = (a,b,t) => a+(b-a)*t, ease = t => t*t*(3-2*t), now = () => performance.now()/1000, hyp = Math.hypot;
   const HEP = () => [...P[0],...P[1]];
@@ -114,7 +114,7 @@ const M3 = (() => {
   // ---- hava ve saat: gündüz, akşamüstü, gece, yağmur ----
   const ORT = {
     gece:  {gok:["#050814","#0c1530","#1b2444"], sis:"#070b18", hemi:.62, hc:"#dfe6f5", gun:2.3, gc:"#fff4e0", rim:.6, isik:1, poz:[16,46,26], exp:.95, sehir:1},
-    gunduz:{gok:["#3f7fc4","#86b7e2","#d5e6f1"], sis:"#b7cfe0", hemi:.95, hc:"#e4f0ff", gun:3.1, gc:"#fff3da", rim:.25, isik:0, poz:[-24,44,18], exp:.64, sehir:0},
+    gunduz:{gok:["#3f7fc4","#86b7e2","#b4d4ee"], sis:"#a6c6e0", hemi:.95, hc:"#e4f0ff", gun:3.1, gc:"#fff3da", rim:.25, isik:0, poz:[-24,44,18], exp:.64, sehir:0},
     aksam: {gok:["#2b3566","#b0658a","#ffb066"], sis:"#8a6a80", hemi:.7, hc:"#ffdcd0", gun:2.7, gc:"#ffc48a", rim:.5, isik:.55, poz:[34,26,20], exp:.78, sehir:.5},
     yagmur:{gok:["#0a0e18","#1a2233","#2c3646"], sis:"#141b28", hemi:.72, hc:"#cfdcf0", gun:1.7, gc:"#eaf1ff", rim:.9, isik:1, poz:[10,48,22], exp:.95, sehir:.6}
   };
@@ -126,7 +126,7 @@ const M3 = (() => {
       if (k==="gunduz"||k==="aksam") for (let i=0;i<46;i++){ const x=q3()*w, y=h*(.12+q3()*.38), r=18+q3()*46, g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,k==="aksam"?"#ffe0c84a":"#ffffff66"); g.addColorStop(1,"#ffffff00"); c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2); }
       if (o.sehir) for (let i=0;i<420*o.sehir;i++){ c.fillStyle=["#ffd89a66","#cfe0ff55","#ffb07a55"][i%3]; c.fillRect(q3()*w, h*.56+q3()*h*.05, 1.5, 1.5); } }); ort.gok.material.needsUpdate = true;
     ort.cim.roughness = k==="yagmur" ? .62 : 1; ort.cim.color.set(k==="yagmur" ? "#c9d4cf" : "#ffffff");
-    if (k==="yagmur" && !ort.yag){ const a = []; for (let i=0;i<1500;i++){ const x=(q3()-.5)*70, y=q3()*24, z=(q3()-.5)*56; for (const d of [0,24]) a.push(x,y+d,z, x+.05,y+d-.55,z); } const g = new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(a,3)); ort.yag = new T.LineSegments(g, new T.LineBasicMaterial({color:"#bcd0ea", transparent:true, opacity:.22, depthWrite:false, fog:false})); ort.yag.frustumCulled = false; scene.add(ort.yag); }
+    if (k==="yagmur" && !ort.yag){ const a = []; for (let i=0;i<1500;i++){ const x=(q3()-.5)*70, y=q3()*24, z=(q3()-.5)*56; for (const d of [0,24]) a.push(x,y+d,z, x+.05,y+d-.55,z); } const g = new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(a,3)); ort.yag = new T.LineSegments(g, new T.LineBasicMaterial({color:"#bcd0ea", transparent:true, opacity:.42, depthWrite:false, fog:false})); ort.yag.frustumCulled = false; scene.add(ort.yag); }
     if (ort.yag) ort.yag.visible = k==="yagmur";
   }
 
@@ -137,7 +137,7 @@ const M3 = (() => {
     return [me, op];
   }
   const ESKI = s => { const y = parseInt(s,10); return y>0 && y<1997; };
-  function kitObj(c, p, gk, side, des){ const lum = x => inkOn(x)==="#fff", tp = O.tip(p.n, p.no, gk, ESKI(p.season)); let a = gk ? (side ? ["#2fb7c9","#e8e04a"] : ["#39b54a","#ff8a3c"])[hash(c[0])%2] : c[0]; const b = gk ? "#101418" : c[1]; if (gk) des = 0;
+  function kitObj(c, p, gk, side, des){ const lum = x => inkOn(x)==="#fff", tp = O.tip(p.n, p.no, gk, ESKI(p.season)); let a = gk ? (side ? ["#2fb7c9","#e8e04a"] : ["#39b54a","#8f5bff"])[hash(c[0])%2] : c[0]; const b = gk ? "#101418" : c[1]; if (gk) des = 0;
     const koyu = lum(a) ? a : b, sr = gk ? "#101418" : des ? (lum(a)||lum(b) ? koyu : b) : c[1];
     return {ad:p.n, tip:tp, t:tp.ten, h:tp.sac, a, b, desen:des, kol:des===4||des===6||!des ? a : a, yaka:b, s:sr, ss: renkYakin(sr,a)?b:a, o: gk ? a : a, ob:b, cb:hash(c[0])%2, eski:ESKI(p.season), kaptan:p.kaptan, g: gk ? "#f4f4f4" : null,
       n: lum(a) ? (renkYakin(a,b)||!lum(b) ? b==="#111111"?"#fff":b : "#fff") : (lum(b) ? b : "#14161c"), nz: des===1||des===2||des===3||des===6 ? a : null}; }
@@ -203,7 +203,7 @@ const M3 = (() => {
     ayir(dt);
   }
   // kimse kimsenin içinden geçmesin
-  function ayir(dt){ const A = HEP(); for (let i=0;i<A.length;i++) for (let j=i+1;j<A.length;j++){ const a=A[i], b=A[j], dx=a.x-b.x, dz=a.z-b.z, d=hyp(dx,dz); if (d<.85 && d>.01){ const k=(.85-d)*Math.min(1,dt*6)/d*.5; if (!a.kilit){ a.x+=dx*k; a.z+=dz*k; } if (!b.kilit){ b.x-=dx*k; b.z-=dz*k; } } } }
+  function ayir(dt){ const A = HEP(); for (let i=0;i<A.length;i++) for (let j=i+1;j<A.length;j++){ const a=A[i], b=A[j], dx=a.x-b.x, dz=a.z-b.z, d=hyp(dx,dz); if (d<.85 && d>.01){ const k=(.85-d)*Math.min(1,dt*6)/d*.5; if (!a.kilit){ a.x+=dx*k; a.z+=dz*k; } else if (!a.ana){ a.ix=(a.ix||0)+dx*k*2; a.iz=(a.iz||0)+dz*k*2; } if (!b.kilit){ b.x-=dx*k; b.z-=dz*k; } else if (!b.ana){ b.ix=(b.ix||0)-dx*k*2; b.iz=(b.iz||0)-dz*k*2; } } } }
   function go(p, tx, tz, vmax, dt){
     const dx = tx-p.x, dz = tz-p.z, d = hyp(dx,dz), want = Math.min(vmax, d*1.5), a = 1-Math.exp(-dt*3.6);
     p.vx += ((d>.05?dx/d*want:0)-p.vx)*a; p.vz += ((d>.05?dz/d*want:0)-p.vz)*a; p.x += p.vx*dt; p.z += p.vz*dt; p.sp = hyp(p.vx,p.vz);
@@ -229,7 +229,7 @@ const M3 = (() => {
   const STR = {pas:1,vur1:1,vur2:1,vur3:1,vole:1,kafa:1,kafa2:1};
   function yolKur(h){ // her oyuncunun zaman çizelgesi; vuruş hareketlerinde ayak tam topa gelir
     const {sc, rol, m} = h, w = (x,z) => [x*m, z*m]; h.iz = new Map(); h.olay = [];
-    for (const r in rol){ const p = rol[r]; if (h.iz.has(p)) continue; const pts = (sc.P[r]||[]).map(a=>{ const q = w(a[1],a[2]); return {t:a[0], x:q[0], z:q[1]}; }); h.iz.set(p, {pts, kl:[]}); }
+    for (const r in rol){ const p = rol[r]; if (h.iz.has(p)) continue; const pts = (sc.P[r]||[]).map(a=>{ const q = w(a[1],a[2]); return {t:a[0], x:q[0], z:q[1]}; }); h.iz.set(p, {pts, kl:[], son:sc.te+.25}); }
     for (const E of sc.E){ const p = rol[E.w]; if (!p) continue; const I = h.iz.get(p), A = {k:E.k, t0:E.t, E};
       if (STR[E.k] && !E.bos){
         const c = O.H[E.k], at = w(E.at[0],E.at[2]), to = w(E.to[0],E.to[2]), th = Math.atan2(to[0]-at[0],to[1]-at[1]), mir = E.k==="kafa"||E.k==="kafa2" ? false : p.tip.sol, f = O.temas(E.k,mir,p.boy), ges = E.k==="kafa"||E.k==="kafa2" ? 0 : .1, [sn,cs] = vec(th), kx = at[0]-(cs*f[0]+sn*(f[2]+ges)), kz = at[1]-(-sn*f[0]+cs*(f[2]+ges));
@@ -241,7 +241,7 @@ const M3 = (() => {
     h.top = sc.B.map(b=>({...b, p:rol[b.w], a:b.a&&[...w(b.a[0],b.a[2]),b.a[1]], b:b.b&&[...w(b.b[0],b.b[2]),b.b[1]]}));
   }
   function izde(I, t){ // yumuşak yol
-    const k = I.kl.find(q=>t>=q.t0&&t<=q.t1); if (k) return [...k.yer(t), k.th]; const p = I.pts, n = p.length; if (!n) return null; if (t<=p[0].t) return [p[0].x,p[0].z]; if (t>p[n-1].t) return null;
+    const k = I.kl.find(q=>t>=q.t0&&t<=q.t1); if (k) return [...k.yer(t), k.th]; const p = I.pts, n = p.length; if (!n) return null; if (n===1) return t<(I.son||1.5) ? [p[0].x,p[0].z] : null; if (t<=p[0].t) return [p[0].x,p[0].z]; if (t>p[n-1].t) return null;
     let i = 0; while (i<n-2 && t>p[i+1].t) i++; const a=p[i], b=p[i+1], d=b.t-a.t, s=(t-a.t)/d, q=p[i-1], r=p[i+2], ta = q ? [(b.x-q.x)/(b.t-q.t),(b.z-q.z)/(b.t-q.t)] : [(b.x-a.x)/d,(b.z-a.z)/d], tb = r ? [(r.x-a.x)/(r.t-a.t),(r.z-a.z)/(r.t-a.t)] : [(b.x-a.x)/d,(b.z-a.z)/d], s2=s*s, s3=s2*s;
     return [(2*s3-3*s2+1)*a.x+(s3-2*s2+s)*d*ta[0]+(-2*s3+3*s2)*b.x+(s3-s2)*d*tb[0], (2*s3-3*s2+1)*a.z+(s3-2*s2+s)*d*ta[1]+(-2*s3+3*s2)*b.z+(s3-s2)*d*tb[1]];
   }
@@ -249,9 +249,10 @@ const M3 = (() => {
   function sahne(e, kind, id, yumusak){
     const ters = /^(kart|sakat|faul)$/.test(id), s = id==="faul"||id==="sakat" ? e.side : ters ? 1-e.side : e.side, sc = M3_POZ.kur(id, kind, q3); sc.metin = e.text; if (ters){ sc.hakem = sc.hakem||false; sc.sakatAt = id!=="kart"; }
     const h = {e, id, kind, s, m:s?-1:1, sc, t0:vt, ts:sc.ts, te:sc.te, u:0, kay:[]}; h.rol = rolDagit(s, e, sc); h.sh = h.rol.sh; h.K = h.rol.gk; h.as = h.rol.as||h.sh; yolKur(h);
+    if (sc.baraj) for (const q of ["d1","d2","d3","d4"]) if (h.rol[q]) h.baraj = (h.baraj||[]).concat(h.rol[q]);
     h.to = sc.to; h.kam = ters ? "faul" : kamSec(h); if (yumusak) h.kam = sc.dur ? h.kam : "tv";
     const bas = h.top[0], b0 = bas && (bas.a ? [bas.a[0],bas.a[1]] : izde(h.iz.get(bas.p),0)) || [0,0];
-    if (!yumusak) for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.act = null; p.kilit = false; p.hedefT = 0; p.of = null; if (q){ p.x = q[0]; p.z = q[1]; } else { const b = home(p, b0[0]+(sc.dur?9*h.m:6*h.m), b0[1]); p.x = b[0]+(q3()-.5)*3; p.z = b[1]+(q3()-.5)*3; if (p.side!==s && !p.gk && p.x*h.m<L-36) p.x = mix(p.x, (L-34)*h.m, sc.hizbas?0:.55); } p.vx = p.vz = 0; p.dir = Math.atan2(b0[0]-p.x,b0[1]-p.z); if (q){ const r = izde(I,.1); if (r && hyp(r[0]-q[0],r[1]-q[1])>.2){ p.vx=(r[0]-q[0])*10; p.vz=(r[1]-q[1])*10; p.sp=hyp(p.vx,p.vz); p.dir = Math.atan2(p.vx,p.vz); } } }
+    if (!yumusak) for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.act = null; p.kilit = false; p.hedefT = 0; p.of = null; p.ix = p.iz = 0; if (q){ p.x = q[0]; p.z = q[1]; } else { const b = home(p, b0[0]+(sc.dur?9*h.m:6*h.m), b0[1]); p.x = b[0]+(q3()-.5)*3; p.z = b[1]+(q3()-.5)*3; if (p.side!==s && !p.gk && p.x*h.m<L-36) p.x = mix(p.x, (L-34)*h.m, sc.hizbas?0:.55); } p.vx = p.vz = 0; p.dir = Math.atan2(b0[0]-p.x,b0[1]-p.z); if (q){ const r = izde(I,.1); if (r && hyp(r[0]-q[0],r[1]-q[1])>.2){ p.vx=(r[0]-q[0])*10; p.vz=(r[1]-q[1])*10; p.sp=hyp(p.vx,p.vz); p.dir = Math.atan2(p.vx,p.vz); } } }
     else for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.hedefT = 0; p.of = q ? [p.x-q[0],p.z-q[1]] : null; }
     if (!yumusak || sc.dur){ HK[0].x = b0[0]-h.m*8; HK[0].z = clamp(b0[1]*.5-6,-24,24); }
     // kaleci planı
@@ -279,12 +280,13 @@ const M3 = (() => {
     const h = hl, sc = h.sc, u = t-h.t0, m = h.m, B = ball.position; h.u = u; turn.dt = dt;
     for (const o of h.olay){ const A = o[1]; if (o.ok || u<A.t0) continue; o.ok = 1; const p = o[0], E = A.E; if (E.k==="ucus"){ kalede(h, {...E, z:E.z}, h.t0+A.t0); continue; }
       p.act = {k:E.k, t:h.t0+A.t0, mir:A.mir, yum:A.yum, d:E.k==="stop"?(E.y>.8?.6:.5):E.d||1, y:E.y, tut:E.tut}; if (E.k!=="stop" && p!==h.K && p.side===h.s) tag(p); if (E.k==="dus") p.dus = {x:p.x, z:p.z, d:p.dir, t:h.t0+A.t0}; }
+    if (h.baraj && !h.brj){ h.brj = 1; for (const p of h.baraj) p.act = {k:"baraj", t, zip:h.t0+sc.ts+.12+q3()*.08}; } if (h.baraj && u>sc.ts+.95 && h.brj===1){ h.brj = 2; for (const p of h.baraj) p.act = null; }
     if (h.gk && !h.gkOk && u>=h.gk.t){ h.gkOk = 1; kalede(h, h.gk, t); }
     for (const p of HEP()){
       const I = h.iz.get(p), q = I && izde(I,u); p.kilit = !!q;
       if (p.kay){ const k = clamp((t-p.kay.t)/p.kay.d,0,1), e = 1-(1-k)*(1-k); p.x = mix(p.kay.x0,p.kay.x1,e); p.z = mix(p.kay.z0,p.kay.z1,e); p.vx = p.vz = p.sp = 0; p.kilit = true; if (!p.act) p.kay = null; continue; }
       if (p.dus){ const c = O.H.dus, f = (t-p.dus.t)*30, y = O.yol("dus", Math.min(f, p.act&&p.act.tut!=null?p.act.tut:c.n-1), false), [a,b] = vec(p.dus.d); p.x = p.dus.x+(b*y[0]+a*y[1])*.75; p.z = p.dus.z+(-a*y[0]+b*y[1])*.75; p.sp = 0; p.vx = p.vz = 0; p.kilit = true; if (!p.act) p.dus = null; continue; }
-      if (q){ let x = q[0], z = q[1]; if (p.of){ const k = Math.exp(-u*1.9); x += p.of[0]*k; z += p.of[1]*k; } const vx = (x-p.x)/Math.max(dt,.001), vz = (z-p.z)/Math.max(dt,.001), a = Math.min(1,dt*14); if (hyp(vx,vz)<14){ p.vx = mix(p.vx,vx,a); p.vz = mix(p.vz,vz,a); } p.x = x; p.z = z; p.sp = hyp(p.vx,p.vz);
+      if (q){ let x = q[0], z = q[1]; if (p.of){ const k = Math.exp(-u*1.9); x += p.of[0]*k; z += p.of[1]*k; } p.ana = p===h.sh || p===h.as || p===h.K || I.kl.some(c=>u>c.t0-.4&&u<c.t1+.1); if (p.ana){ p.ix = p.iz = 0; } else if (p.ix||p.iz){ x += p.ix; z += p.iz; const s = Math.exp(-dt*.8); p.ix *= s; p.iz *= s; } const vx = (x-p.x)/Math.max(dt,.001), vz = (z-p.z)/Math.max(dt,.001), a = Math.min(1,dt*14); if (hyp(vx,vz)<14){ p.vx = mix(p.vx,vx,a); p.vz = mix(p.vz,vz,a); } p.x = x; p.z = z; p.sp = hyp(p.vx,p.vz);
         const kl = I.kl.find(c=>u>c.t0-.22&&u<c.t1), top = Math.atan2(B.x-x,B.z-z), yol = Math.atan2(p.vx,p.vz); if (p===h.K) turn(p, top, dt*9); else if (kl) turn(p, kl.th, dt*(u>kl.t0?16:9)); else { let f = Math.abs(top-yol)%(Math.PI*2); if (f>Math.PI) f = Math.PI*2-f; turn(p, p.sp<1 || (p.side!==h.s && p.sp<4.6 && f>.8) ? top : yol, dt*9); } }
       else if (h.kind==="goal" && u>h.te+.15 && sc.sut) sevin(p, h, u, dt);
       else if (h.pen){ go(p, p.x, p.z, 0, dt); if (p!==h.sh && p!==h.K && !p.act) p.act = {k:"sarıl", t:0, d:9}; }
@@ -353,10 +355,10 @@ const M3 = (() => {
       case "arkaduran": return [[f[0]-8.5*Math.cos(a)-1.2*Math.sin(a), 2.5, f[2]-8.5*Math.sin(a)+1.2*Math.cos(a)], [L,1.5,to[2]*.25], 30*q, 5];
       case "kalearka": return [[L+8.6,4.6,(f[2]>0?-4:4)], [mix(bx,42,.4),.9,bz*.55], 40*q, 5];
       case "direk": return [[L+2.9,.95,(to[2]>0?-1:1)*5.4], [mix(bx,46,.25),1.1,bz*.8], 42*q, 6];
-      case "kornerkam": return [[L+3.5,10.5,Math.sign(f[2]>0?1:-1)*1+(sc.P.as&&sc.P.as[0][2]>0?41:-41)], [mix(bx,46,.5),1,mix(bz,0,.55)], 30*q, 4];
+      case "kornerkam": { const y = sc.P.as&&sc.P.as[0][2]>0?1:-1; return [[L-9,8.2,y*29], [mix(bx,47.5,.55),1.1,mix(bz,0,.72)], 27*q, 4]; };
       case "yan": return [[clamp(bx,24,48)-1.5,1.9,(f[2]>=0?1:1)*Math.min(31,f[2]+13)], [mix(bx,L-3,.25),1.25,bz*.9], 30*q, 5];
-      case "tepe": return [[38,30,m*.01], [45,0,bz*.35], 30*q, 4];
-      case "yakin": return [[clamp(mix(bx,34,.45),12,38), 6.6, 30*m], [mix(bx,L-5,.24),1,bz*.8], 20.5*Math.min(1.2,tall), 4];
+      case "tepe": return [[mix(bx,42,.35)-7,24,bz*.6], [mix(bx,44,.35),0,bz*.75], 30*q, 6];
+      case "yakin": return [[clamp(mix(bx,34,.45),12,38), 8.2, 37*m], [mix(bx,L-5,.24),1,bz*.8], 20.5*Math.min(1.2,tall), 4];
       case "faul": { const y = sc.yer||[0,0]; return [[y[0]-5.5,2.1,y[1]+(m>0?1:-1)*8.5], [mix(bx,y[0],.8),.9,mix(bz,y[1],.8)], 34*q, 4]; }
       case "pen": return [[L-11-8.4-(1-Math.min(1,h.u||0))*1.4,2.45,(h.sh.tip.sol?-1:1)*2.2], [L,1.3,0], 32*q, 6];
       default: return [[29,9.5,41*m], [mix(bx,48,.36),1.1,bz*.7], 18.5*Math.min(1.16,tall), 4];
@@ -370,8 +372,8 @@ const M3 = (() => {
       else if (sc.hakem && u>sc.te-.15){ if (!h.cc){ h.cc = 1; camM.cut = true; } const H = HK[0], [a,b] = vec(H.dir); p = [H.x+a*3.9+b*1.5,1.75,H.z+b*3.9-a*1.5]; l = [H.x,1.62,H.z]; f = 30*Math.sqrt(tall); k = 5; }
       else if (sc.bayrak && u>sc.te+.1){ if (!h.cc){ h.cc = 1; camM.cut = true; } const H = HK[h.s?2:1], i = H.z>0?-1:1; p = [H.x+2.4*m,1.7,H.z+5.5*i]; l = [H.x,1.5,H.z]; f = 30*Math.sqrt(tall); }
       else if (sc.hakem===false && h.id==="sakat" && u>1.5){ p = [S1.x+3.2,2,S1.z+4.6]; l = [S1.x,.45,S1.z]; f = 30*Math.sqrt(tall); k = 2.5; }
-      else { const c = acilar(h.kam, h, B, tall); p = [c[0][0]*m,c[0][1],c[0][2]*m]; l = [c[1][0]*m,c[1][1],c[1][2]*m]; f = c[2]; k = c[3]; if (h.kam==="tv" && TAM && !h.pen){ const x = clamp(B.x,-38,38); p = [x*.84,19.5,56]; l = [x+m*3,.5,B.z*.62-1]; f = 16*Math.min(1.06,tall); k = 2.6; } } }
-    else { const x = clamp(B.x,-40,40); p = [x*.82, 20, 57]; l = [x+(poss.side?-1:1)*2, .5, B.z*.62-1]; f = 15.5*Math.min(1.06,tall); k = 2.2; }
+      else { const c = acilar(h.kam, h, B, tall); p = [c[0][0]*m,c[0][1],c[0][2]*m]; l = [c[1][0]*m,c[1][1],c[1][2]*m]; f = c[2]; k = c[3]; if (h.kam==="tv" && TAM && !h.pen){ const x = clamp(B.x,-38,38); p = [x*.84,19.5,56]; l = [x+m*3,.5,B.z*.62-1]; f = 16*(cam.aspect<1.35?.88:1); k = 2.6; } } }
+    else { const x = clamp(B.x,-40,40); p = [x*.82, 20, 57]; l = [x+(poss.side?-1:1)*2, .5, B.z*.62-1]; f = 15.5*(cam.aspect<1.35?.88:1); k = 2.2; }
     if (camM.sabit){ [p,l,f] = camM.sabit; camM.cut = true; }
     const near = !(p[2]>W+4); if (stands.g[3].visible!==near){ stands.g[3].visible = near; stands.im.count = near ? stands.all : stands.farN; }
     const a = camM.cut ? 1 : 1-Math.exp(-dt*k); camM.cut = false;
@@ -396,7 +398,7 @@ const M3 = (() => {
     for (const x of led.user) x.offset.x = (vt*.02)%1;
     camera(vt,dt); rd.render(scene,cam); tagStep();
     // yavaş cihaz: önce çözünürlük, sonra gölge düşer
-    frames++; slow += ham>.045 ? 1 : 0; if (frames>=50){ if (slow>28 && quality>0){ quality--; size(); if (quality===0){ rd.shadowMap.enabled = false; sun.castShadow = false; } } frames = slow = 0; }
+    frames++; slow += ham>.045 ? 1 : 0; if (frames>=50){ if (slow>28 && quality>0){ quality--; size(); if (quality===0){ rd.shadowMap.enabled = false; sun.castShadow = false; } } else if (slow>34 && quality===0 && ++agir===3) kumanda(); frames = slow = 0; }
   }
   function adim(t, dt){
     turn.dt = dt;
@@ -441,7 +443,7 @@ const M3 = (() => {
   }
   const SONUC = {goal:"goal", save:"save", post:"post", wide:"wide", penS:"save", penM:"wide"};
   function kumanda(){ const k = $("m3kum"); if (!k) return; if (!live){ k.hidden = true; return; } k.hidden = false; const m = M3_MOD();
-    k.innerHTML = `<button type="button" class="m3-k" aria-pressed="${m==="ozet"}" onclick="M3.mod('ozet')">${esc(I3("Özet","Highlights","Resumen"))}</button><button type="button" class="m3-k" aria-pressed="${m==="tam"}" onclick="M3.mod('tam')">${esc(I3("90 dakika","90 minutes","90 minutos"))}</button>${TAM?`<button type="button" class="m3-k m3-hz" aria-label="${esc(I3("Hız","Speed","Velocidad"))}" onclick="M3.hizla()">${hiz}x ${esc(I3("hız","speed","vel."))}</button>`:""}<button type="button" class="m3-k m3-eski" onclick="M3.kapat()">${esc(I3("Eski modda devam et","Continue in classic mode","Seguir en modo clásico"))}</button>`; }
+    k.innerHTML = `<button type="button" class="m3-k" aria-pressed="${m==="ozet"}" onclick="M3.mod('ozet')">${esc(I3("Özet","Highlights","Resumen"))}</button><button type="button" class="m3-k" aria-pressed="${m==="tam"}" onclick="M3.mod('tam')">${esc(I3("90 dakika","90 minutes","90 minutos"))}</button>${TAM?`<button type="button" class="m3-k m3-hz" aria-label="${esc(I3("Hız","Speed","Velocidad"))}" onclick="M3.hizla()">${hiz}x ${esc(I3("hız","speed","vel."))}</button>`:""}<button type="button" class="m3-k m3-eski" onclick="M3.kapat()">${esc(I3("Eski modda devam et","Continue in classic mode","Seguir en modo clásico"))}</button>${agir>=3?`<p class="m3-not">${esc(I3("Telefonun 3D'de zorlanıyor. Eski modda maç daha akıcı olur.","3D is heavy for this device. Classic mode will run smoother.","El 3D va justo en este dispositivo. El modo clásico irá más fluido."))}</p>`:store.get("m3ipucu",0)<3?`<p class="m3-not">${esc(I3("Beklemek istemezsen ekrana dokun, pozisyon geçilir.","Tap the screen to skip a scene.","Toca la pantalla para saltar la jugada."))}</p>`:""}`; }
   const api = {
     kupa, ORT, ortam:k=>live&&ortam(k), sahne:(e,k,id)=>sahne(e,k,id), get _h(){ return hl; }, _kam(x){ camM.sabit = x; }, _dur(f){ hold = true; const A=[...P[0],...P[1],...HK]; f(A); }, get _p(){ return P; }, get _b(){ return ball.position; },
     get on(){ return live; }, get tam(){ return live && TAM; },
@@ -452,7 +454,7 @@ const M3 = (() => {
         el.prepend(rd.domElement); hud = {tag:el.querySelector(".m3-tag"), tp:null, acik:1}; rd.domElement.onclick = () => { if (wake) wake(); };
         devam = [M,TT,o]; rp = null; kur = null; camM = {mode:"tv", cut:true, p:null, l:null, fov:27}; hold = false; hl = null; V = 0; bekle = [];
         { const r = q3(); ortam(r<.42?"gece":r<.68?"gunduz":r<.85?"aksam":"yagmur"); }
-        setSquads(M,TT,o,true); size(); last = now(); live = true; kumanda();
+        setSquads(M,TT,o,true); size(); last = now(); live = true; store.set("m3ipucu", Math.min(3,store.get("m3ipucu",0)+1)); kumanda();
         if (!raf) frame(); if (!api.ro && typeof ResizeObserver!=="undefined") api.ro = new ResizeObserver(size); if (api.ro){ api.ro.disconnect(); api.ro.observe(el); }
         if (io) io.disconnect(); if (typeof IntersectionObserver!=="undefined"){ io = new IntersectionObserver(x=>{ seen = x[0].isIntersecting; }); io.observe(el); }
         return true;

@@ -57,7 +57,7 @@ function openKart(c){
     <div class="kl-btns"><button class="btn ghost" id="klflip" onclick="kartFlip()">Arkasını çevir</button><button class="btn" onclick="closeKart()">Kapat</button></div></div>`;
   d.addEventListener("click", e => { if (e.target===d || e.target.classList.contains("kl-wrap")) closeKart(); });
   KL = { el:d, prev:(typeof document!=="undefined" ? document.activeElement : null), key:e => { if (e.key==="Escape"){ e.preventDefault(); closeKart(); } else if ((e.key==="Enter"||e.key===" ") && e.target && e.target.id==="klcard"){ e.preventDefault(); kartFlip(); } } };
-  document.body.appendChild(d); document.body.classList.add("kl-lock");
+  document.body.appendChild(d); document.body.classList.add("kl-lock"); kartEgim($("klcard"));
   document.addEventListener("keydown", KL.key);
   try { $("klx").focus(); } catch(e){}
   try { if (typeof translateNode==="function" && LANG!=="tr") translateNode(d); } catch(e){}
@@ -87,4 +87,12 @@ function kartSeritHTML(p, pos, r, closeJs){
   return `<div class="ks" id="kserit" role="region" aria-label="${esc(L("Seçilen oyuncu"))}"><div class="ks-mk">${miniKart(p,{r})}</div>
     <div class="ks-i"><div class="ks-n">${esc(p.n)}</div><div class="ks-s">${esc(season)} ${esc(team)} · ${esc(pos ? NAME[pos] : kartPosNames(p))}</div>
     <div class="ks-b"><button class="btn gold" onclick="openKart(KS)">Kartı aç</button><button class="chip" onclick="${closeJs}">Seçimi bırak</button></div></div></div>`;
+}
+
+// kart parmağı/fareyi takip ederek hafifçe eğilir, parlaklık kayar (3D his)
+function kartEgim(c){
+  if (!c || !c.addEventListener || (typeof matchMedia!=="undefined" && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+  const set = (x,y) => { c.style.transform = `perspective(900px) rotateX(${(-y*14).toFixed(1)}deg) rotateY(${(x*18).toFixed(1)}deg)`; c.style.setProperty("--px", (50+x*70).toFixed(0)+"%"); c.style.setProperty("--py", (50+y*70).toFixed(0)+"%"); };
+  c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); set(Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)), Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5))); });
+  for (const k of ["pointerleave","pointerup","pointercancel"]) c.addEventListener(k, () => { c.style.transform = ""; });
 }

@@ -904,6 +904,9 @@ body.kl-lock{overflow:hidden}
 .kc-leg span{display:inline-flex;align-items:center;gap:5px}
 .kc-sw{display:inline-block;width:18px;height:0;border-top:3px solid #fff}
 .kc-sw-club{border-top:2px dashed #7fd4ff}.kc-sw-duo{border-top:3px solid #ffd23f}
+
+.kl-card{transition:transform .18s ease-out;touch-action:pan-y}
+.kl-front::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--px,30%) var(--py,15%),#ffffff40,#ffffff00 55%)}
 /* ===== maçta karar anı (kr-) ===== */
 .kr{border:1px solid var(--gold);border-left-width:4px;margin:10px 0 4px;padding:12px;background:#170528}
 .kr-red{border-color:#ff4d6d}
@@ -1802,7 +1805,7 @@ function openKart(c){
     <div class="kl-btns"><button class="btn ghost" id="klflip" onclick="kartFlip()">Arkasını çevir</button><button class="btn" onclick="closeKart()">Kapat</button></div></div>`;
   d.addEventListener("click", e => { if (e.target===d || e.target.classList.contains("kl-wrap")) closeKart(); });
   KL = { el:d, prev:(typeof document!=="undefined" ? document.activeElement : null), key:e => { if (e.key==="Escape"){ e.preventDefault(); closeKart(); } else if ((e.key==="Enter"||e.key===" ") && e.target && e.target.id==="klcard"){ e.preventDefault(); kartFlip(); } } };
-  document.body.appendChild(d); document.body.classList.add("kl-lock");
+  document.body.appendChild(d); document.body.classList.add("kl-lock"); kartEgim($("klcard"));
   document.addEventListener("keydown", KL.key);
   try { $("klx").focus(); } catch(e){}
   try { if (typeof translateNode==="function" && LANG!=="tr") translateNode(d); } catch(e){}
@@ -1832,6 +1835,14 @@ function kartSeritHTML(p, pos, r, closeJs){
   return `<div class="ks" id="kserit" role="region" aria-label="${esc(L("Seçilen oyuncu"))}"><div class="ks-mk">${miniKart(p,{r})}</div>
     <div class="ks-i"><div class="ks-n">${esc(p.n)}</div><div class="ks-s">${esc(season)} ${esc(team)} · ${esc(pos ? NAME[pos] : kartPosNames(p))}</div>
     <div class="ks-b"><button class="btn gold" onclick="openKart(KS)">Kartı aç</button><button class="chip" onclick="${closeJs}">Seçimi bırak</button></div></div></div>`;
+}
+
+// kart parmağı/fareyi takip ederek hafifçe eğilir, parlaklık kayar (3D his)
+function kartEgim(c){
+  if (!c || !c.addEventListener || (typeof matchMedia!=="undefined" && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+  const set = (x,y) => { c.style.transform = `perspective(900px) rotateX(${(-y*14).toFixed(1)}deg) rotateY(${(x*18).toFixed(1)}deg)`; c.style.setProperty("--px", (50+x*70).toFixed(0)+"%"); c.style.setProperty("--py", (50+y*70).toFixed(0)+"%"); };
+  c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); set(Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)), Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5))); });
+  for (const k of ["pointerleave","pointerup","pointercancel"]) c.addEventListener(k, () => { c.style.transform = ""; });
 }
 // ---------- draft: takım çekilince kartlar kapalı gelir, sırayla kendiliğinden açılır ----------
 // Seçim mantığı aynı: pick / place / canPick / fits / natural / penaltyFor. Burası sadece görünüm + açılma durumu.
@@ -2609,7 +2620,7 @@ async function runMatchInner(rid){
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
       if (M3.on){ M3.hud(a+"-"+b, null, e.text.replace(/^[^\wÀ-žİ(]+/,""), e.side); if (e.type==="red"||e.type==="inj"||e.type==="sub") M3.squads(M,T,o); }
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
-      if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?` · 🟥 Rakip ${11-rr[1]} kişi`:""); }
+      if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?`${rr[0]?" · ":""}🟥 Rakip ${11-rr[1]} kişi`:""); }
       if (u3) await m3b(()=>M3.after(e));
       else if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
@@ -5410,7 +5421,7 @@ const M3 = (() => {
     return {a, b, s: gk ? "#101418" : c[1], o: gk ? a : c[0], n: lum(a) ? (renkYakin(a,b)||!lum(b) ? b==="#111111"?"#fff":b : "#fff") : (lum(b) ? b : "#14161c"), t:SKIN[h%SKIN.length], h:HAIR[(h>>>3)%HAIR.length], hs:(h>>>9)%60, f:["#f2f2f2","#16181d","#e8362e","#27c4d9"][(h>>>6)%4], g: gk ? "#f4f4f4" : null}; }
   function squads(M, TT, o){
     const [cm, co] = kits(o), mine = TT.xi.map((s,k)=>({p:slotPlayer(M,TT,k), l:(s.x-50)/100, d:clamp((93-s.y)/86,0,1), gk:s.pos==="GK"})).filter(x=>x.p);
-    const LD = {GK:0, DF:.2, MF:.5, FW:.84}, op = oppXI(o).map(z=>({p:z.p, l:(z.x-50)/100, d:LD[z.p.pos]??.5, gk:z.p.pos==="GK"}));
+    const LD = {GK:0, DF:.2, MF:.5, FW:.84}, gone = new Set(M.ev.slice(0,M._shown??0).filter(e=>e.side===1&&e.type==="red"&&e.p).map(e=>e.p.n)), op = oppXI(o).filter(z=>!gone.has(z.p.n)).map(z=>({p:z.p, l:(z.x-50)/100, d:LD[z.p.pos]??.5, gk:z.p.pos==="GK"}));
     return {c:[cm,co], s:[mine, op]};
   }
   function setSquads(M, TT, o, first){
@@ -5553,7 +5564,6 @@ const M3 = (() => {
       if (h.kind==="goal" && u>h.te+.55){ if (!h.cc){ h.cc = 1; camM.cut = true; } p = [h.sh.x+m*5.2, 1.7, h.sh.z+(h.sh.z>0?-3.2:4.2)]; l = [h.sh.x,1.3,h.sh.z]; f = 30*Math.sqrt(tall); k = 5; }
       else { p = [m*29, 9.5, 41]; l = [mix(B.x,m*48,.5), 1.2, B.z*.55]; f = 21*Math.min(1.16,tall); k = 4; } }
     else { const x = clamp(B.x,-40,40); p = [x*.8, 21, 58]; l = [x, .5, B.z*.62-1]; f = 15.5*Math.min(1.06,tall); k = 2.4; }
-    if (camM.mode==="dbg"){ p=[0,1.6,14.2]; l=[0,1.25,10]; f=34; for (const q of [...P[0],...P[1]]) if (q.fix){ q.z=10; q.dir=0; q.sp=0; } }
     const near = camM.mode==="pen" || !!(h && h.cc); if (stands.g[3].visible!==near){ stands.g[3].visible = near; stands.im.count = near ? stands.all : stands.farN; }
     const a = camM.cut ? 1 : 1-Math.exp(-dt*k); camM.cut = false;
     camM.p = camM.p ? camM.p.map((v,i)=>mix(v,p[i],a)) : p; camM.l = camM.l ? camM.l.map((v,i)=>mix(v,l[i],a)) : l; camM.fov = mix(camM.fov,f,a);
@@ -5611,7 +5621,6 @@ const M3 = (() => {
   }
   const api = {
     kupa,
-    dbg(){ hl=null; hold=true; for (const q of [...P[0],...P[1]]){ q.act=null; } const a=P[0].slice(5,9).concat(P[1].slice(6,8)); a.forEach((q,i)=>{ q.x=-2+i*.8; q.z=10; q.dir=0; q.fix=1; }); camM.mode='dbg'; camM.cut=true; },
     get on(){ return live; },
     async start(el, M, TT, o){
       live = false; if (!el || !M3_ACIK() || !HIZ() || typeof requestAnimationFrame==="undefined" || !webgl()) return false;

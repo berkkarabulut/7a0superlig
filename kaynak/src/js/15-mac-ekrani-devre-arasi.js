@@ -158,7 +158,7 @@ async function runMatchInner(rid){
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
       if (M3.on){ M3.hud(a+"-"+b, null, e.text.replace(/^[^\wÀ-žİ(]+/,""), e.side); if (e.type==="red"||e.type==="inj"||e.type==="sub") M3.squads(M,T,o); }
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
-      if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?` · 🟥 Rakip ${11-rr[1]} kişi`:""); }
+      if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?`${rr[0]?" · ":""}🟥 Rakip ${11-rr[1]} kişi`:""); }
       if (u3) await m3b(()=>M3.after(e));
       else if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }

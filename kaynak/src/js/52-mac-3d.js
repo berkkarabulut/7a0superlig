@@ -187,7 +187,7 @@ const M3 = (() => {
     return {a, b, s: gk ? "#101418" : c[1], o: gk ? a : c[0], n: lum(a) ? (renkYakin(a,b)||!lum(b) ? b==="#111111"?"#fff":b : "#fff") : (lum(b) ? b : "#14161c"), t:SKIN[h%SKIN.length], h:HAIR[(h>>>3)%HAIR.length], hs:(h>>>9)%60, f:["#f2f2f2","#16181d","#e8362e","#27c4d9"][(h>>>6)%4], g: gk ? "#f4f4f4" : null}; }
   function squads(M, TT, o){
     const [cm, co] = kits(o), mine = TT.xi.map((s,k)=>({p:slotPlayer(M,TT,k), l:(s.x-50)/100, d:clamp((93-s.y)/86,0,1), gk:s.pos==="GK"})).filter(x=>x.p);
-    const LD = {GK:0, DF:.2, MF:.5, FW:.84}, op = oppXI(o).map(z=>({p:z.p, l:(z.x-50)/100, d:LD[z.p.pos]??.5, gk:z.p.pos==="GK"}));
+    const LD = {GK:0, DF:.2, MF:.5, FW:.84}, gone = new Set(M.ev.slice(0,M._shown??0).filter(e=>e.side===1&&e.type==="red"&&e.p).map(e=>e.p.n)), op = oppXI(o).filter(z=>!gone.has(z.p.n)).map(z=>({p:z.p, l:(z.x-50)/100, d:LD[z.p.pos]??.5, gk:z.p.pos==="GK"}));
     return {c:[cm,co], s:[mine, op]};
   }
   function setSquads(M, TT, o, first){
@@ -330,7 +330,6 @@ const M3 = (() => {
       if (h.kind==="goal" && u>h.te+.55){ if (!h.cc){ h.cc = 1; camM.cut = true; } p = [h.sh.x+m*5.2, 1.7, h.sh.z+(h.sh.z>0?-3.2:4.2)]; l = [h.sh.x,1.3,h.sh.z]; f = 30*Math.sqrt(tall); k = 5; }
       else { p = [m*29, 9.5, 41]; l = [mix(B.x,m*48,.5), 1.2, B.z*.55]; f = 21*Math.min(1.16,tall); k = 4; } }
     else { const x = clamp(B.x,-40,40); p = [x*.8, 21, 58]; l = [x, .5, B.z*.62-1]; f = 15.5*Math.min(1.06,tall); k = 2.4; }
-    if (camM.mode==="dbg"){ p=[0,1.6,14.2]; l=[0,1.25,10]; f=34; for (const q of [...P[0],...P[1]]) if (q.fix){ q.z=10; q.dir=0; q.sp=0; } }
     const near = camM.mode==="pen" || !!(h && h.cc); if (stands.g[3].visible!==near){ stands.g[3].visible = near; stands.im.count = near ? stands.all : stands.farN; }
     const a = camM.cut ? 1 : 1-Math.exp(-dt*k); camM.cut = false;
     camM.p = camM.p ? camM.p.map((v,i)=>mix(v,p[i],a)) : p; camM.l = camM.l ? camM.l.map((v,i)=>mix(v,l[i],a)) : l; camM.fov = mix(camM.fov,f,a);
@@ -388,7 +387,6 @@ const M3 = (() => {
   }
   const api = {
     kupa,
-    dbg(){ hl=null; hold=true; for (const q of [...P[0],...P[1]]){ q.act=null; } const a=P[0].slice(5,9).concat(P[1].slice(6,8)); a.forEach((q,i)=>{ q.x=-2+i*.8; q.z=10; q.dir=0; q.fix=1; }); camM.mode='dbg'; camM.cut=true; },
     get on(){ return live; },
     async start(el, M, TT, o){
       live = false; if (!el || !M3_ACIK() || !HIZ() || typeof requestAnimationFrame==="undefined" || !webgl()) return false;

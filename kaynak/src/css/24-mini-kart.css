@@ -151,3 +151,6 @@ body.kl-lock{overflow:hidden}
 .kc-leg span{display:inline-flex;align-items:center;gap:5px}
 .kc-sw{display:inline-block;width:18px;height:0;border-top:3px solid #fff}
 .kc-sw-club{border-top:2px dashed #7fd4ff}.kc-sw-duo{border-top:3px solid #ffd23f}
+
+.kl-card{transition:transform .18s ease-out;touch-action:pan-y}
+.kl-front::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--px,30%) var(--py,15%),#ffffff40,#ffffff00 55%)}

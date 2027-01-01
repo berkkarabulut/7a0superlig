@@ -6,13 +6,16 @@ const M3_MOD = () => { const m = store.get("macizle", null); return m==="ozet"||
 const M3_MODYAZ = m => { store.set("macizle", m); store.set("mac3d", m!=="eski"); };
 const M3_ACIK = () => M3_MOD()!=="eski";
 const M3_MODLAR = () => [["ozet",I3("3D özet","3D highlights","Resumen 3D"),I3("Önemli anlar, yaklaşık 1,5 dakika","Key moments, about 1.5 minutes","Momentos clave, 1,5 minutos")],["tam",I3("90 dakika","Full 90 minutes","90 minutos"),I3("Maçın tamamı, yaklaşık 8 dakika, 4 kata kadar hızlanır","The whole match, about 8 minutes, up to 4x speed","Todo el partido, unos 8 minutos, hasta 4x")],["eski",I3("Eski mod","Classic mode","Modo clásico"),I3("3D yok, yazılı anlatım ve diziliş","No 3D, text and line-ups","Sin 3D, texto y alineaciones")]];
-const M3_MODHTML = tik => `<div class="izle">${M3_MODLAR().map(([k,a,b])=>`<button type="button" class="izle-b ${M3_MOD()===k?"on":""}" aria-pressed="${M3_MOD()===k}" onclick="M3_MODYAZ('${k}');${k==="eski"?"M3.stop();":""}${tik}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join("")}<p class="izle-a">${esc((M3_MODLAR().find(x=>x[0]===M3_MOD())||["","",""])[2])}</p></div>`;
+// seçim: maç sürüyorsa hemen uygulanır, değilse sıradaki maç için kaydedilir
+const M3_SEC = m => { if (M3.macta()) m==="eski" ? M3.kapat() : M3.on ? M3.mod(m) : M3.ac(m); else M3_MODYAZ(m); };
+const M3_MODHTML = tik => `<div class="izle">${M3_MODLAR().map(([k,a,b])=>`<button type="button" class="izle-b ${M3_MOD()===k?"on":""}" aria-pressed="${M3_MOD()===k}" onclick="M3_SEC('${k}');${tik}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join("")}<p class="izle-a">${esc((M3_MODLAR().find(x=>x[0]===M3_MOD())||["","",""])[2])}</p></div>`;
 const M3 = (() => {
   const SRC = ["uc-boyut/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"];
   const L = 52.5, W = 34, GW = 3.66, GH = 2.44, R0 = .125;            // yarı boy, yarı en, yarı kale, kale yüksekliği, top yarıçapı (metre)
   let T, rd, scene, cam, sun, ball, led, crowdU, O, hash, nets = [], P = [[],[]], HK = [], ort = {}, box = null, hud = {}, raf = 0, last = 0, live = false, io = null, seen = true;
   let V = 0, hold = false, poss = {side:0, own:null, next:0}, fly = null, hl = null, kur = null, rp = null, camM = {mode:"tv", cut:true, p:null, l:null, fov:30}, slow = 0, frames = 0, quality = 2, seed = 1;
   let agir = 0, vt = 1, hiz = 1, bekle = [], son = [], sonKam = "", kartM = null, devam = null, TAM = false;
+  const kurCoz = () => { const k = kur; kur = null; if (k) k.coz(); }; // yerleşme yarıda kesilirse bekleyen maç kilitlenmesin
   const q3 = () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
   const clamp = (x,a,b) => Math.max(a, Math.min(b, x)), mix = (a,b,t) => a+(b-a)*t, ease = t => t*t*(3-2*t), now = () => performance.now()/1000, hyp = Math.hypot;
   const HEP = () => [...P[0],...P[1]];
@@ -169,7 +172,7 @@ const M3 = (() => {
     else { X = -42+p.d*62+clamp(x*.42,-13,21); Z = p.l*62*(.86)+z*.22; X = Math.min(X, 47); }
     return [X*m, clamp(Z*m,-W+1.5,W-1.5)];
   }
-  function kickoff(side){ hl = null; fly = null; kur = null; poss = {side, own:P[side].filter(p=>!p.gk).sort((a,b)=>b.d-a.d)[0]||P[side][0], next:vt+.5}; for (const p of HEP()) p.act = null; }
+  function kickoff(side){ hl = null; fly = null; kurCoz(); poss = {side, own:P[side].filter(p=>!p.gk).sort((a,b)=>b.d-a.d)[0]||P[side][0], next:vt+.5}; for (const p of HEP()) p.act = null; }
 
   // ---- olaylar arası akan oyun ----
   const vec = d => [Math.sin(d), Math.cos(d)], yakinlik = (a,b) => hyp(a.x-b.x,a.z-b.z);
@@ -258,7 +261,7 @@ const M3 = (() => {
     // kaleci planı
     if (!sc.gkyok && sc.sut && h.K){ const z = sc.to[2], y = sc.to[1], D = sc.D; h.gk = kind==="save" ? {t:sc.ts+Math.max(0,D-.52), k:Math.abs(z)<1.15&&y<1.6?(sc.yakin?"ayak":"tut"):"ucus", z, y, d:Math.min(.5,D*.9)} : D>1.05 && q3()<.35 ? {t:sc.ts+.35, k:"ucus", z:z*.8, y, d:.6} : sc.yakin && q3()<.5 ? {t:sc.ts-.1, k:"acil", z, y, d:.8} : q3()<.16 ? {t:sc.ts+.25, k:"ucus", z:-z*.6, y:.6, d:.5} : {t:sc.ts+Math.max(.06,D-.5), k:"ucus", z:z*.82, y:clamp(y,.4,1.9), d:clamp(D*.9,.34,.6)}; }
     h.tutar = kind==="save" && !sc.gkyok && (h.gk && h.gk.k==="tut" || (!/korner/.test(String(e.text)) && q3()<.45)); h.korner = /korner/.test(String(e.text));
-    fly = null; kur = null; poss.own = null; poss.side = s; hl = h; camM.mode = "hl"; camM.cut = !yumusak || h.kam!=="tv"; tag(bas && bas.p || h.sh); if (kartM) kartM.visible = false; return h;
+    fly = null; kurCoz(); poss.own = null; poss.side = s; hl = h; camM.mode = "hl"; camM.cut = !yumusak || h.kam!=="tv"; tag(bas && bas.p || h.sh); if (kartM) kartM.visible = false; return h;
   }
   function pen3(k){
     const s = k.side, m = 1, K = P[1-s].find(p=>p.gk) || P[1-s][0], sh = P[s].find(p=>p.n===k.p.n) || P[s].find(p=>!p.gk), tz = q3()<.5?-1:1, same = q3()<.45, r = (a,b) => a+(b-a)*q3();
@@ -267,7 +270,7 @@ const M3 = (() => {
     const ts = kosu+.55, yn = sh.tip.sol?-1:1, sc = {id:"pen", P:{sh:[[0,L-14.6,yn*-2],[.45,L-14.6,yn*-2]], gk:[[0,L-.2,0],[ts,L-.2,0]]}, E:[{t:ts,w:"sh",k:kl,at:[L-11,R0,0],to,son:1}], B:[{t0:0,t1:ts,tip:"dur",a:[L-11,R0,0]},{t0:ts,t1:ts+D,tip:"uc",a:[L-11,R0,0],b:to,hava:panenka,egri:0}], ts, te:ts+D, to, from:[L-11,R0,0], D, sut:kl, kl:[]};
     const h = {e:{side:s,p:k.p}, id:"pen", kind, pen:true, s, m, sc, rol:{sh,gk:K}, sh, as:sh, K, t0:vt, ts, te:ts+D, u:0, kay:[], to, kam:"pen", gk:{t:ts-.06, k:"ucus", z: kind==="save"?to[2]:(panenka?tz:same||kind!=="goal"?tz:-tz)*2.3, y:kind==="save"?to[1]:r(.5,1.3), d:.52}};
     yolKur(h); let i = 0; for (const p of HEP()){ p.act=null; p.of=null; p.kay=p.dus=null; p.kilit=false; p.hedefT=0; p.vx=p.vz=p.sp=0; const I = h.iz.get(p), q = I && izde(I,0); if (q){ p.x=q[0]; p.z=q[1]; p.dir = p===K ? -Math.PI/2 : Math.PI/2; continue; } p.x = -2+(p.side?4:-4); p.z = -14+(i++%11)*1.3+(p.side?14:0); p.dir = Math.PI/2; p.sarili = 1; }
-    HK[0].x = L-13; HK[0].z = -9; h.tutar = kind==="save" && q3()<.25; fly = null; kur = null; poss.own = null; hl = h; camM.mode = "hl"; camM.cut = true; tag(sh); return h;
+    HK[0].x = L-13; HK[0].z = -9; h.tutar = kind==="save" && q3()<.25; fly = null; kurCoz(); poss.own = null; hl = h; camM.mode = "hl"; camM.cut = true; tag(sh); return h;
   }
   function kalede(h, g, t){ // kaleci müdahalesi
     const K = h.K, zw = g.z*h.m, xw = g.x!=null ? g.x*h.m : null, dz = zw-K.z, uz = Math.abs(dz); K.dir = -h.m*Math.PI/2;
@@ -451,10 +454,10 @@ const M3 = (() => {
     get on(){ return live; }, get tam(){ return live && TAM; },
     async start(el, M, TT, o){
       live = false; if (!el || !M3_ACIK() || S.speed==="Anında" || typeof requestAnimationFrame==="undefined" || !webgl()) return false;
-      try { await lib(); if (!el.isConnected) return false; if (!rd) build(); seed = (hash(o.name)+Math.floor(Math.random()*1e6))%2147483646+1; TAM = M3_MOD()==="tam"; if (!hud.acik) hiz = 1;
+      try { await lib(); if (!el.isConnected) return false; if (!rd) build(); seed = (hash(o.name)+Math.floor(Math.random()*1e6))%2147483646+1; TAM = M3_MOD()==="tam";
         box = el; el.hidden = false; el.innerHTML = `<div class="m3-tag" aria-hidden="true"></div><div class="m3-bug" aria-hidden="true"><span>${esc(myName())}</span><b id="m3-sc">0-0</b><span>${esc(shortName(o.name))}</span><i id="m3-ck">0'</i></div><div class="m3-tekrar" aria-hidden="true"></div><div class="m3-alt" id="m3-alt" aria-hidden="true"></div>`;
-        el.prepend(rd.domElement); hud = {tag:el.querySelector(".m3-tag"), tp:null, acik:1}; rd.domElement.onclick = () => { if (wake) wake(); };
-        devam = [M,TT,o]; rp = null; kur = null; camM = {mode:"tv", cut:true, p:null, l:null, fov:27}; hold = false; hl = null; V = 0; bekle = [];
+        el.prepend(rd.domElement); hud = {tag:el.querySelector(".m3-tag"), tp:null}; rd.domElement.onclick = () => { if (wake) wake(); };
+        devam = [M,TT,o]; rp = null; kurCoz(); camM = {mode:"tv", cut:true, p:null, l:null, fov:27}; hold = false; hl = null; V = 0; for (const b of bekle.slice()) b.bit();
         { const r = q3(); ortam(r<.42?"gece":r<.68?"gunduz":r<.85?"aksam":"yagmur"); }
         setSquads(M,TT,o,true); size(); last = now(); live = true; store.set("m3ipucu", Math.min(3,store.get("m3ipucu",0)+1)); kumanda();
         if (!raf) frame(); if (!api.ro && typeof ResizeObserver!=="undefined") api.ro = new ResizeObserver(size); if (api.ro){ api.ro.disconnect(); api.ro.observe(el); }
@@ -462,11 +465,12 @@ const M3 = (() => {
         return true;
       } catch(e){ live = false; if (el){ el.hidden = true; el.innerHTML = ""; } kumanda(); return false; }
     },
-    bagla(...x){ devam = x; },
+    bagla(...x){ devam = x; hiz = 1; api.ck = "0'"; },
+    macta(){ return !!(devam && $("m3d") && $("m3ac") && S.speed!=="Anında"); },
     // panel kapanınca (devre arası, karar anı) sahne yeniden ekrana gelsin
     gel(){ if (!live) return; const k = y => { try { if (live && Math.abs($("m3d").getBoundingClientRect().top)>24) $("m3d").scrollIntoView({block:"start",behavior:y}); } catch(e){} }; setTimeout(()=>k("smooth"),30); setTimeout(()=>k("auto"),900); },
     bar(v){ V = clamp(v||0,-1,1); },
-    hud(sc, ck, txt, side){ if (!live) return; const a=$("m3-sc"), b=$("m3-ck"), c=$("m3-alt"); if (a && sc!=null) a.textContent = sc; if (b && ck!=null) b.textContent = ck; if (c && txt!=null){ c.textContent = txt; c.className = "m3-alt on "+(side?"op":"me"); } },
+    hud(sc, ck, txt, side){ if (ck!=null) api.ck = ck; if (!live) return; const a=$("m3-sc"), b=$("m3-ck"), c=$("m3-alt"); if (a && sc!=null) a.textContent = sc; if (b && ck!=null) b.textContent = ck; if (c && txt!=null){ c.textContent = txt; c.className = "m3-alt on "+(side?"op":"me"); } },
     pause(x){ hold = !!x; },
     squads(M,TT,o){ if (live) setSquads(M,TT,o,false); },
     // 90 dakika modunda bir maç dakikası (sahne saatiyle)
@@ -495,19 +499,19 @@ const M3 = (() => {
     },
     async kick(k){ if (!live || !seen || document.hidden) return false; const h = pen3(k); await api.bitir(h, .15); return true; },
     async kickAfter(){ if (live){ const h = hl; await wait(1.15*Math.max(.6,HIZ())); if (TAM && h) await tekrar(h,.55); } },
-    end(){ devam = null; { const b = $("m3ac"), a = $("m3-alt"), g = $("mgrid"); if (b) b.hidden = true; if (a) a.classList.remove("on"); if (g) g.classList.remove("m3-var"); } hold = true; camM.mode = "tv"; rp = null; rozet(""); if (hl){ hl = null; kickoff(0); } hud.acik = 0; if ($("m3kum")) $("m3kum").hidden = true; },
-    stop(){ live = false; rp = null; for (const b of bekle.slice()) b.bit(); if (wake) wake(); if (box){ box.hidden = true; } kumanda(); },
+    end(){ devam = null; { const b = $("m3ac"), a = $("m3-alt"), g = $("mgrid"); if (b) b.hidden = true; if (a) a.classList.remove("on"); if (g) g.classList.remove("m3-var"); } hold = true; camM.mode = "tv"; rp = null; rozet(""); if (hl){ hl = null; kickoff(0); } if ($("m3kum")) $("m3kum").hidden = true; },
+    stop(){ live = false; rp = null; kurCoz(); for (const b of bekle.slice()) b.bit(); if (wake) wake(); if (box){ box.hidden = true; } kumanda(); },
     hizla(){ hiz = hiz>=4 ? 1 : hiz*2; kumanda(); },
     mod(m){ if (M3_MOD()===m && live) return; M3_MODYAZ(m); TAM = m==="tam"; if (!TAM) hiz = 1; for (const b of bekle.slice()) if (m!=="tam") b.bit(); kumanda(); if (api.degis) api.degis(); },
     // maçın ortasında eski ekrana geç; maç kaldığı dakikadan sürer
     kapat(){ M3_MODYAZ("eski"); api.stop(); const b = $("m3ac"); if (b) b.hidden = false; if (api.degis) api.degis(); },
-    async ac(m){ if (!devam) return; M3_MODYAZ(m||"ozet"); const el = $("m3d"), b = $("m3ac"); if (el && await api.start(el, ...devam)){ if (b) b.hidden = true; if (devam[0]._sc) api.hud(devam[0]._sc.join("-")); if (api.degis) api.degis(); try { el.scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){} } }
+    async ac(m){ if (!devam) return; M3_MODYAZ(m||"ozet"); const el = $("m3d"), b = $("m3ac"); if (el && await api.start(el, ...devam)){ if (b) b.hidden = true; if (devam) api.hud((devam[0]._sc||[0,0]).join("-"), api.ck); if (api.degis) api.degis(); try { el.scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){} } }
   };
   // 90 dakika modu: kamera kesilmeden pozisyona giriş; oyuncular yerlerini alırken top hücum başlatana gider
   function hazirla(e, kind, id){ return new Promise(r => {
     const s0 = seed; sahne(e, kind, id, true); const h = hl; hl = null; camM.mode = "tv"; camM.cut = false; const yer = new Map(); for (const [p,I] of h.iz){ const q = izde(I,0); if (q) yer.set(p,q); p.of = null; } const ilk = h.top[0], bas = ilk && ilk.p || h.rol.d1, b0 = yer.get(bas) || [0,0];
     const bit = () => { if (kur && kur.bit===bit) kur = null; if (!live){ r(); return; } h.t0 = vt; h.kay = []; for (const p of HEP()){ const q = yer.get(p); p.of = q ? [p.x-q[0],p.z-q[1]] : null; p.hedefT = 0; } hl = h; poss.own = null; poss.side = h.s; fly = null; camM.mode = "hl"; if (hyp(ball.position.x-b0[0],ball.position.z-b0[1])>9){ camM.cut = true; for (const p of HEP()) p.of = null; } r(); };
     if (hyp(ball.position.x-b0[0],ball.position.z-b0[1])>46 || !bas){ seed = s0; for (const p of HEP()) p.of = null; hl = null; r(); return; }
-    poss.side = poss.side; if (!poss.own) poss.own = P[h.s].filter(p=>!p.gk).sort((a,b)=>hyp(a.x-ball.position.x,a.z-ball.position.z)-hyp(b.x-ball.position.x,b.z-ball.position.z))[0]; poss.side = poss.own.side; poss.next = vt+.2; kur = {h, yer, bas, b0, t:vt, ok:bit, bit}; setTimeout(()=>{ if (kur && kur.bit===bit) bit(); }, 9000/hiz); }); }
+    poss.side = poss.side; if (!poss.own) poss.own = P[h.s].filter(p=>!p.gk).sort((a,b)=>hyp(a.x-ball.position.x,a.z-ball.position.z)-hyp(b.x-ball.position.x,b.z-ball.position.z))[0]; poss.side = poss.own.side; poss.next = vt+.2; kur = {h, yer, bas, b0, t:vt, ok:bit, bit, coz:r}; setTimeout(()=>{ if (kur && kur.bit===bit) bit(); }, 9000/hiz); }); }
   return api;
 })();

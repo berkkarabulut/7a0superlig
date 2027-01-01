@@ -181,6 +181,7 @@ async function runMatchInner(rid){
       const r = await kararAni(M, T, o, {m, kind:why.kind, who:why.who, a, b, left, style:curStyle}); if (S.runId!==rid) throw "iptal";
       M3.pause(false); M3.squads(M,T,o);
       $("after").innerHTML = "";
+      if (ms) M3.gel();
       if (r.how==="sure") add(`<li class="penh"><span>⏱️ Süre doldu, maç devam ediyor</span></li>`);
       if (r.style!==curStyle){ curStyle = r.style; add(`<li class="penh"><span>📋 Tarz değişti: ${STYLES[curStyle].e} ${esc(curStyle)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[curStyle].e} ${curStyle}`; }
       { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
@@ -194,7 +195,7 @@ async function runMatchInner(rid){
   if (ms){ const h = await halfTime(M,a,b,curStyle); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
   { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
   M3.pause(false); M3.squads(M,T,o);
-  if (ms && M3.on) try { $("m3d").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){}
+  if (ms) M3.gel();
   await playHalf(46,90,2);
   let et=false;
   if (isKo && M.g[0]===M.g[1]){ et=true; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
@@ -253,6 +254,7 @@ async function runMatchInner(rid){
   const last = T.out || T.i===7;
   $("after").innerHTML = `${msg}${sideNotes.length&&!last?`<div class="mut" style="margin-top:6px">${sideNotes.join("<br>")}</div>`:""}${tsHTML(T,false,true)}<div class="row" style="margin-top:10px"><button class="btn ${last?"gold":""}" onclick="${last?"finish()":"nextStep()"}">${last?"Sonucu gör":"Sonraki maç: "+STAGES[T.i]}</button></div>`;
   kayitAl("after");
+  if (M3.on && innerWidth<700) try { $("mgrid").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){}
 }
 
 // asıl skor tabelası görünmüyorsa üstte küçük skor şeridini göster; skor ve dakika #sc / #clk'tan kopyalanır

@@ -46,6 +46,7 @@ const M3_OYUNCU = (T, scene, cv) => {
   function part(A, G, color, bone, fn){ const P = G.attributes.position, n = P.count, c = lin(color), q = new T.Color(), col = [], si = [], sw = []; for (let i=0;i<n;i++){ q.copy(c); if (fn) fn(q,i,P); col.push(q.r,q.g,q.b); const b = typeof bone==="function" ? bone(P.getY(i)) : [bone,1,0]; si.push(b[0],b[2]||0,0,0); sw.push(b[1],1-b[1],0,0); } G.setAttribute("color",new T.Float32BufferAttribute(col,3)); G.setAttribute("skinIndex",new T.Uint16BufferAttribute(si,4)); G.setAttribute("skinWeight",new T.Float32BufferAttribute(sw,4)); G.setAttribute("c2",new T.Float32BufferAttribute(new Array(n*3).fill(0),3)); G.setAttribute("pt",new T.Float32BufferAttribute(new Array(n).fill(0),1)); A.push(G); }
   const sp = (r,x,y,z,sx=1,sy=1,sz=1,s=12) => { const g = new T.SphereGeometry(r,s,Math.max(5,s-3)); g.scale(sx,sy,sz); g.translate(x,y,z); return g; };
   // yüz: çene, elmacık, kaş çıkıntısı, burun, dudak tek parçada; sakal rengi yüzeye işlenir
+  const TEL = Math.min(innerWidth, innerHeight)<700; // telefonda daha az üçgen
   const KR = .104, KY = 1.69, KZ = .012;
   function yuzN(x,y,z){ // birim küre → kafa
     const lo = Math.max(0,-y), up = Math.max(0,y), fr = Math.max(0,z); let X = x*.83*(1-lo*.1-lo*lo*.3)*(1+.07*Math.exp(-((y+.55)**2)/.03)), Z = z*(1-lo*.06)+(z>0?lo*.13:lo*.1), Y = y*(y<0?1.18:1.2);
@@ -58,7 +59,7 @@ const M3_OYUNCU = (T, scene, cv) => {
     return [X,Y-up*.02,Z];
   }
   function kafa(A, k){
-    const t = k.t, g = new T.SphereGeometry(1,36,28), q = g.attributes.position, U = []; for (let i=0;i<q.count;i++){ const x=q.getX(i), y=q.getY(i), z=q.getZ(i), v = yuzN(x,y,z); U.push([x,y,z]); q.setXYZ(i,v[0]*KR,KY+v[1]*KR,KZ+v[2]*KR); } g.computeVertexNormals();
+    const t = k.t, g = new T.SphereGeometry(1,TEL?28:36,TEL?22:28), q = g.attributes.position, U = []; for (let i=0;i<q.count;i++){ const x=q.getX(i), y=q.getY(i), z=q.getZ(i), v = yuzN(x,y,z); U.push([x,y,z]); q.setXYZ(i,v[0]*KR,KY+v[1]*KR,KZ+v[2]*KR); } g.computeVertexNormals();
     const sk = k.tip.sakal, hc = lin(k.h), dud = lin(t).lerp(lin("#7a2a28"),.62), gol = lin(t).multiplyScalar(.72), yanak = lin(t).lerp(lin("#b4523c"),.14);
     part(A, g, t, 2, (c,i) => { const [x,y,z] = U[i]; if (z>.3) c.lerp(yanak, Math.exp(-((y+.15)**2)/.03)*.8);
       c.lerp(gol, .55*Math.exp(-((y-.1)**2)/.008)*Math.exp(-((Math.abs(x)-.36)**2)/.03)*(z>.3)); c.lerp(gol, .5*Math.max(0,-y-.55)*(z<.6));
@@ -77,7 +78,7 @@ const M3_OYUNCU = (T, scene, cv) => {
   function sac(A, k){
     const b = k.tip.bic; if (b==="B") return;
     const uz = b==="U"||b==="L", kalin = {Z:.04,K:.075,R:.1,D:.17,U:.12,T:.07,A:.42,V:.2,M:.07,O:.07,L:.1}[b]||.08, sifir = b==="Z", hs = hash(k.ad)%100;
-    const g = new T.SphereGeometry(1,30,24), p = g.attributes.position, ic = []; for (let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), ax = Math.abs(x);
+    const g = new T.SphereGeometry(1,TEL?24:30,24), p = g.attributes.position, ic = []; for (let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), ax = Math.abs(x);
       // saç çizgisi: alın, şakak, favori, kulak arkası, ense
       let cz = z>.3 ? .5+(ax>.45?-.12:0)+(k.tip.bic==="R"?.04*Math.sign(x):0) : z>.02 ? .16 : z>-.18 ? .1 : uz ? -1 : -.52; if (b==="O" && y>.55 && z>-.45) cz = 2; if (b==="D"&&z>.3) cz -= .1;
       const v = yuzN(x,y*.96,z*.96), on = sm(y,cz-.05,cz+.07); let d = 1+kalin;
@@ -215,7 +216,7 @@ const M3_OYUNCU = (T, scene, cv) => {
         else if (A.k==="sevinc"){ const v = A.v, j = Math.sin(t*7+p.ph*2), e = Math.min(1,s/.3); bak = 0;
           if (v===0){ ko(o,3,-.2,0,2.6+j*.12,e); ko(o,5,-.2,0,-2.6+j*.12,e); ko(o,4,-.2,0,0,e); ko(o,6,-.2,0,0,e); ek(o,2,-.25*e,0,0); if (p.sp<2){ up = Math.max(0,j)*.3; ek(o,8,.35,0,0); ek(o,10,.35,0,0); } }
           else if (v===1){ ko(o,3,0,0,1.5+j*.08,e); ko(o,5,0,0,-1.5+j*.08,e); ko(o,4,0,0,0,e); ko(o,6,0,0,0,e); egik = 0; ek(o,1,.1,0,Math.sin(t*2.2)*.22); } // uçak
-          else if (v===2){ const w = ease(clamp((s-.55)/.25,0,1)); if (s<.55){ ko(o,3,-.2,0,1.9,e); ko(o,5,-.2,0,-1.9,e); } y = mix(y,.35,w); egik = -.3*w; ko(o,7,-.15,0,.16,w); ko(o,9,-.15,0,-.16,w); ko(o,8,1.95,0,0,w); ko(o,10,1.95,0,0,w); ko(o,11,1.1,0,0,w); ko(o,12,1.1,0,0,w); ko(o,1,-.15,0,0,w); ko(o,3,-.3,0,2.1+j*.08,w); ko(o,5,-.3,0,-2.1-j*.08,w); ko(o,4,-.35,0,0,w); ko(o,6,-.35,0,0,w); ek(o,2,-.35*w,0,0); } // dizüstü kayma
+          else if (v===2){ const w = ease(clamp((s-.55)/.25,0,1)); if (s<.55){ ko(o,3,-.2,0,1.9,e); ko(o,5,-.2,0,-1.9,e); } y = mix(y,.42,w); egik = -.3*w; ko(o,7,-.15,0,.16,w); ko(o,9,-.15,0,-.16,w); ko(o,8,1.95,0,0,w); ko(o,10,1.95,0,0,w); ko(o,11,1.1,0,0,w); ko(o,12,1.1,0,0,w); ko(o,1,-.15,0,0,w); ko(o,3,-.3,0,2.1+j*.08,w); ko(o,5,-.3,0,-2.1-j*.08,w); ko(o,4,-.35,0,0,w); ko(o,6,-.35,0,0,w); ek(o,2,-.35*w,0,0); } // dizüstü kayma
           else if (v===3){ const z = (s*1.15)%1, h = Math.sin(z*Math.PI); up = p.sp<4?h*.5:h*.2; ko(o,5,-2.7-h*.3,0,-.15,e); ko(o,6,mix(-1.5,-.2,h),0,0,e); ko(o,3,-.3,0,.35,e); ko(o,4,-1.5,0,0,e); ek(o,8,.9*h,0,0); ek(o,10,.5*h,0,0); } // yumruk
           else { ko(o,5,-1.35,0,.62,e); ko(o,6,-1.95,0,.1,e); ko(o,3,0,0,1.25,e); ko(o,4,-.15,0,0,e); ek(o,2,-.1,0,0); } } // arma öpme
         else if (A.k==="sarıl"){ const e = Math.min(1,s/.3); ko(o,3,-1.35,0,.25,e); ko(o,5,-1.35,0,-.25,e); ko(o,4,-.9,0,-.5,e); ko(o,6,-.9,0,.5,e); up = Math.max(0,Math.sin(t*6+p.ph))*.12; }

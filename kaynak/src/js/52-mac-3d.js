@@ -6,7 +6,7 @@ const M3_MOD = () => { const m = store.get("macizle", null); return m==="ozet"||
 const M3_MODYAZ = m => { store.set("macizle", m); store.set("mac3d", m!=="eski"); };
 const M3_ACIK = () => M3_MOD()!=="eski";
 const M3_MODLAR = () => [["ozet",I3("3D özet","3D highlights","Resumen 3D"),I3("Önemli anlar, yaklaşık 1,5 dakika","Key moments, about 1.5 minutes","Momentos clave, 1,5 minutos")],["tam",I3("90 dakika","Full 90 minutes","90 minutos"),I3("Maçın tamamı, yaklaşık 8 dakika, 4 kata kadar hızlanır","The whole match, about 8 minutes, up to 4x speed","Todo el partido, unos 8 minutos, hasta 4x")],["eski",I3("Eski mod","Classic mode","Modo clásico"),I3("3D yok, yazılı anlatım ve diziliş","No 3D, text and line-ups","Sin 3D, texto y alineaciones")]];
-const M3_MODHTML = tik => `<div class="izle">${M3_MODLAR().map(([k,a,b])=>`<button type="button" class="izle-b ${M3_MOD()===k?"on":""}" aria-pressed="${M3_MOD()===k}" onclick="M3_MODYAZ('${k}');${k==="eski"?"M3.stop();":""}${tik}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join("")}</div>`;
+const M3_MODHTML = tik => `<div class="izle">${M3_MODLAR().map(([k,a,b])=>`<button type="button" class="izle-b ${M3_MOD()===k?"on":""}" aria-pressed="${M3_MOD()===k}" onclick="M3_MODYAZ('${k}');${k==="eski"?"M3.stop();":""}${tik}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join("")}<p class="izle-a">${esc((M3_MODLAR().find(x=>x[0]===M3_MOD())||["","",""])[2])}</p></div>`;
 const M3 = (() => {
   const SRC = ["uc-boyut/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"];
   const L = 52.5, W = 34, GW = 3.66, GH = 2.44, R0 = .125;            // yarı boy, yarı en, yarı kale, kale yüksekliği, top yarıçapı (metre)
@@ -52,7 +52,7 @@ const M3 = (() => {
     scene = new T.Scene(); scene.background = new T.Color("#070b18"); scene.fog = new T.Fog("#070b18", 110, 240); O = M3_OYUNCU(T, scene, cv); hash = O.hash;
     cam = new T.PerspectiveCamera(30, 16/9, .3, 400);
     ort.hemi = new T.HemisphereLight("#dfe6f5", "#2a3330", .55); scene.add(ort.hemi);
-    sun = new T.DirectionalLight("#fff4e0", 2.3); sun.castShadow = true; sun.shadow.mapSize.set(1536,1536); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+    sun = new T.DirectionalLight("#fff4e0", 2.3); sun.castShadow = true; sun.shadow.mapSize.set(...(Math.min(innerWidth,innerHeight)<700 ? [1024,1024] : [1536,1536])); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
     Object.assign(sun.shadow.camera, {left:-34, right:34, top:28, bottom:-28, near:5, far:110}); scene.add(sun, sun.target);
     const rim = new T.DirectionalLight("#9fb8ff", .55); rim.position.set(-30,35,-60); scene.add(rim); ort.rim = rim;
     const g = new T.Mesh(new T.PlaneGeometry(2*(L+6), 2*(W+6)), ort.cim = grassMat()); g.rotation.x = -Math.PI/2; g.receiveShadow = true; scene.add(g);
@@ -116,7 +116,7 @@ const M3 = (() => {
     gece:  {gok:["#050814","#0c1530","#1b2444"], sis:"#070b18", hemi:.62, hc:"#dfe6f5", gun:2.3, gc:"#fff4e0", rim:.6, isik:1, poz:[16,46,26], exp:.95, sehir:1},
     gunduz:{gok:["#3f7fc4","#86b7e2","#b4d4ee"], sis:"#a6c6e0", hemi:.95, hc:"#e4f0ff", gun:3.1, gc:"#fff3da", rim:.25, isik:0, poz:[-24,44,18], exp:.64, sehir:0},
     aksam: {gok:["#2b3566","#b0658a","#ffb066"], sis:"#8a6a80", hemi:.7, hc:"#ffdcd0", gun:2.7, gc:"#ffc48a", rim:.5, isik:.55, poz:[34,26,20], exp:.78, sehir:.5},
-    yagmur:{gok:["#0a0e18","#1a2233","#2c3646"], sis:"#141b28", hemi:.72, hc:"#cfdcf0", gun:1.7, gc:"#eaf1ff", rim:.9, isik:1, poz:[10,48,22], exp:.95, sehir:.6}
+    yagmur:{gok:["#0a0e18","#1a2233","#2c3646"], sis:"#141b28", hemi:.72, hc:"#cfdcf0", gun:1.7, gc:"#eaf1ff", rim:.45, isik:1, poz:[10,48,22], exp:.95, sehir:.6}
   };
   function ortam(k){
     const o = ORT[k]; ort.k = k; ort.o = o; scene.background.set(o.sis); scene.fog.color.set(o.sis); ort.hemi.intensity = o.hemi; ort.hemi.color.set(o.hc); sun.intensity = o.gun; sun.color.set(o.gc); ort.rim.intensity = o.rim; rd.toneMappingExposure = o.exp;
@@ -125,7 +125,7 @@ const M3 = (() => {
     ort.gok.material.map = cv(1024,512,(c,w,h)=>{ const q=c.createLinearGradient(0,0,0,h*.62); o.gok.forEach((r,i)=>q.addColorStop(i/2,r)); c.fillStyle=q; c.fillRect(0,0,w,h);
       if (k==="gunduz"||k==="aksam") for (let i=0;i<46;i++){ const x=q3()*w, y=h*(.12+q3()*.38), r=18+q3()*46, g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,k==="aksam"?"#ffe0c84a":"#ffffff66"); g.addColorStop(1,"#ffffff00"); c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2); }
       if (o.sehir) for (let i=0;i<420*o.sehir;i++){ c.fillStyle=["#ffd89a66","#cfe0ff55","#ffb07a55"][i%3]; c.fillRect(q3()*w, h*.56+q3()*h*.05, 1.5, 1.5); } }); ort.gok.material.needsUpdate = true;
-    ort.cim.roughness = k==="yagmur" ? .62 : 1; ort.cim.color.set(k==="yagmur" ? "#c9d4cf" : "#ffffff");
+    ort.cim.roughness = k==="yagmur" ? .9 : 1; ort.cim.color.set(k==="yagmur" ? "#c9d4cf" : "#ffffff");
     if (k==="yagmur" && !ort.yag){ const a = []; for (let i=0;i<1500;i++){ const x=(q3()-.5)*70, y=q3()*24, z=(q3()-.5)*56; for (const d of [0,24]) a.push(x,y+d,z, x+.05,y+d-.55,z); } const g = new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(a,3)); ort.yag = new T.LineSegments(g, new T.LineBasicMaterial({color:"#bcd0ea", transparent:true, opacity:.42, depthWrite:false, fog:false})); ort.yag.frustumCulled = false; scene.add(ort.yag); }
     if (ort.yag) ort.yag.visible = k==="yagmur";
   }
@@ -156,7 +156,7 @@ const M3 = (() => {
       old.forEach(O.kill);
     }
     if (first){
-      HK.forEach(O.kill); HK = [0,1,2].map(i=>{ const t = O.tip("hakem"+Math.floor(q3()*900)+i, null, false, false); t.boy = 180; t.bant = false; const sari = !HEP().some(p=>0) && renkYakin(q.c[0][0],"#15171c")||renkYakin(q.c[1][0],"#15171c"), a = sari ? "#f2e04a" : "#15171c"; return {hk:1, yan:i, n:"", x:i===1?10:i===2?-10:0, z:i===1?-W-1.2:i===2?W+1.2:5, vx:0, vz:0, dir:i===2?Math.PI:0, ph:i*2, faz:0, sp:0, act:null, pace:1, gk:0, d:.5, l:0, ...O.man({ad:"h"+i, tip:t, t:t.ten, h:t.sac, a, b:"#f4f4f4", desen:0, kol:a, yaka:"#f4f4f4", s:"#15171c", ss:"#15171c", o:"#15171c", ob:"#15171c", g:null, n:"#fff"}, null)}; });
+      HK.forEach(O.kill); HK = [0,1,2].map(i=>{ const t = O.tip("hakem"+Math.floor(q3()*900)+i, null, false, false); t.boy = 180; t.bant = false; const a = ["#15171c","#f2e04a","#19c3c9","#ff6fae"].find(x=>!renkYakin(q.c[0][0],x)&&!renkYakin(q.c[1][0],x)&&!(q.des[0]&&renkYakin(q.c[0][1],x))&&!(q.des[1]&&renkYakin(q.c[1][1],x)))||"#15171c"; return {hk:1, yan:i, n:"", x:i===1?10:i===2?-10:0, z:i===1?-W-1.2:i===2?W+1.2:5, vx:0, vz:0, dir:i===2?Math.PI:0, ph:i*2, faz:0, sp:0, act:null, pace:1, gk:0, d:.5, l:0, ...O.man({ad:"h"+i, tip:t, t:t.ten, h:t.sac, a, b:"#f4f4f4", desen:0, kol:a, yaka:"#f4f4f4", s:"#15171c", ss:"#15171c", o:"#15171c", ob:"#15171c", g:null, n:"#fff"}, null)}; });
       for (const i of [1,2]){ const f = new T.Group(), s = new T.Mesh(new T.CylinderGeometry(.01,.01,.55,5), new T.MeshStandardMaterial({color:"#222"})), b = new T.Mesh(new T.PlaneGeometry(.34,.28), new T.MeshStandardMaterial({color:"#ff5a1f", side:T.DoubleSide, emissive:"#7a2200"})); b.position.set(.17,-.16,0); f.add(s,b); f.position.set(0,-.5,.02); HK[i].b[6].add(f); }
       kartM = new T.Mesh(new T.PlaneGeometry(.11,.15), new T.MeshBasicMaterial({color:"#ffd400", side:T.DoubleSide, toneMapped:false})); kartM.position.set(0,-.36,.03); kartM.visible = false; HK[0].b[6].add(kartM);
       crowdColors(q.c[0], q.c[1]); for (const p of HEP()){ const b = home(p,0,0); p.x = b[0]; p.z = b[1]; p.dir = p.side ? -Math.PI/2 : Math.PI/2; } kickoff(q3()<.5?0:1); }
@@ -252,7 +252,7 @@ const M3 = (() => {
     if (sc.baraj) for (const q of ["d1","d2","d3","d4"]) if (h.rol[q]) h.baraj = (h.baraj||[]).concat(h.rol[q]);
     h.to = sc.to; h.kam = ters ? "faul" : kamSec(h); if (yumusak) h.kam = sc.dur ? h.kam : "tv";
     const bas = h.top[0], b0 = bas && (bas.a ? [bas.a[0],bas.a[1]] : izde(h.iz.get(bas.p),0)) || [0,0];
-    if (!yumusak) for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.act = null; p.kilit = false; p.hedefT = 0; p.of = null; p.ix = p.iz = 0; if (q){ p.x = q[0]; p.z = q[1]; } else { const b = home(p, b0[0]+(sc.dur?9*h.m:6*h.m), b0[1]); p.x = b[0]+(q3()-.5)*3; p.z = b[1]+(q3()-.5)*3; if (p.side!==s && !p.gk && p.x*h.m<L-36) p.x = mix(p.x, (L-34)*h.m, sc.hizbas?0:.55); } p.vx = p.vz = 0; p.dir = Math.atan2(b0[0]-p.x,b0[1]-p.z); if (q){ const r = izde(I,.1); if (r && hyp(r[0]-q[0],r[1]-q[1])>.2){ p.vx=(r[0]-q[0])*10; p.vz=(r[1]-q[1])*10; p.sp=hyp(p.vx,p.vz); p.dir = Math.atan2(p.vx,p.vz); } } }
+    if (!yumusak) for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.act = null; p.kay = p.dus = null; p.kilit = false; p.hedefT = 0; p.of = null; p.ix = p.iz = 0; if (q){ p.x = q[0]; p.z = q[1]; } else { const b = home(p, b0[0]+(sc.dur?9*h.m:6*h.m), b0[1]); p.x = b[0]+(q3()-.5)*3; p.z = b[1]+(q3()-.5)*3; if (p.side!==s && !p.gk && p.x*h.m<L-36) p.x = mix(p.x, (L-34)*h.m, sc.hizbas?0:.55); } p.vx = p.vz = 0; p.dir = Math.atan2(b0[0]-p.x,b0[1]-p.z); if (q){ const r = izde(I,.1); if (r && hyp(r[0]-q[0],r[1]-q[1])>.2){ p.vx=(r[0]-q[0])*10; p.vz=(r[1]-q[1])*10; p.sp=hyp(p.vx,p.vz); p.dir = Math.atan2(p.vx,p.vz); } } }
     else for (const p of HEP()){ const I = h.iz.get(p), q = I && izde(I,0); p.hedefT = 0; p.of = q ? [p.x-q[0],p.z-q[1]] : null; }
     if (!yumusak || sc.dur){ HK[0].x = b0[0]-h.m*8; HK[0].z = clamp(b0[1]*.5-6,-24,24); }
     // kaleci planı
@@ -266,7 +266,7 @@ const M3 = (() => {
     const to = kind==="goal" ? panenka ? [L+.1,1.5,r(-.4,.4)] : [L+.1,r(.2,2.1),tz*r(2.1,3.3)] : kind==="save" ? [L-.7,r(.3,1.4),tz*r(1.6,2.7)] : kind==="post" ? q3()<.5 ? [L,GH,tz*r(.5,2)] : [L,r(.5,1.8),tz*GW] : [L+3,q3()<.6?GH+r(.6,2):r(.4,1.4),q3()<.6?tz*r(.3,3):tz*(GW+r(.5,1.4))];
     const ts = kosu+.55, yn = sh.tip.sol?-1:1, sc = {id:"pen", P:{sh:[[0,L-14.6,yn*-2],[.45,L-14.6,yn*-2]], gk:[[0,L-.2,0],[ts,L-.2,0]]}, E:[{t:ts,w:"sh",k:kl,at:[L-11,R0,0],to,son:1}], B:[{t0:0,t1:ts,tip:"dur",a:[L-11,R0,0]},{t0:ts,t1:ts+D,tip:"uc",a:[L-11,R0,0],b:to,hava:panenka,egri:0}], ts, te:ts+D, to, from:[L-11,R0,0], D, sut:kl, kl:[]};
     const h = {e:{side:s,p:k.p}, id:"pen", kind, pen:true, s, m, sc, rol:{sh,gk:K}, sh, as:sh, K, t0:vt, ts, te:ts+D, u:0, kay:[], to, kam:"pen", gk:{t:ts-.06, k:"ucus", z: kind==="save"?to[2]:(panenka?tz:same||kind!=="goal"?tz:-tz)*2.3, y:kind==="save"?to[1]:r(.5,1.3), d:.52}};
-    yolKur(h); let i = 0; for (const p of HEP()){ p.act=null; p.of=null; p.kilit=false; p.hedefT=0; p.vx=p.vz=p.sp=0; const I = h.iz.get(p), q = I && izde(I,0); if (q){ p.x=q[0]; p.z=q[1]; p.dir = p===K ? -Math.PI/2 : Math.PI/2; continue; } p.x = -2+(p.side?4:-4); p.z = -14+(i++%11)*1.3+(p.side?14:0); p.dir = Math.PI/2; p.sarili = 1; }
+    yolKur(h); let i = 0; for (const p of HEP()){ p.act=null; p.of=null; p.kay=p.dus=null; p.kilit=false; p.hedefT=0; p.vx=p.vz=p.sp=0; const I = h.iz.get(p), q = I && izde(I,0); if (q){ p.x=q[0]; p.z=q[1]; p.dir = p===K ? -Math.PI/2 : Math.PI/2; continue; } p.x = -2+(p.side?4:-4); p.z = -14+(i++%11)*1.3+(p.side?14:0); p.dir = Math.PI/2; p.sarili = 1; }
     HK[0].x = L-13; HK[0].z = -9; h.tutar = kind==="save" && q3()<.25; fly = null; kur = null; poss.own = null; hl = h; camM.mode = "hl"; camM.cut = true; tag(sh); return h;
   }
   function kalede(h, g, t){ // kaleci müdahalesi
@@ -300,7 +300,7 @@ const M3 = (() => {
   // kaçan pozisyonda el başa, kurtarışta kaleciye tebrik
   function tepki(h, t){ h.tepki = 1; if (h.kind==="goal") return; h.sh.act = {k:"uzgun", t:t+.15, d:9}; if (h.as!==h.sh && q3()<.5) h.as.act = {k:"uzgun", t:t+.3, d:9}; if (h.kind==="save"){ const d = P[1-h.s].filter(p=>!p.gk).sort((a,b)=>yakinlik(a,h.K)-yakinlik(b,h.K))[0]; if (d) d.act = {k:"sevinc", v:3, t:t+.3, d:9}; } }
   function hakemHL(h, u, t, dt){ const H = HK[0], sc = h.sc, B = ball.position; if (sc.hakem==null){ hakemler(t,dt); if (sc.bayrak && u>sc.te-.35){ const y = HK[h.s?2:1]; if (!y.act) y.act = {k:"bayrak", t, d:9}; if (!H.act && u>sc.te+.1) H.act = {k:"duduk", t, d:2, ok:1}; } return; }
-    hakemler(t,dt); const y = [sc.yer[0]*h.m,sc.yer[1]*h.m]; if (u>1.05){ H.kilit = true; go(H, y[0]+h.m*.6, y[1]+2.2, 6.6, dt); if (H.sp<1.5 && h.rol.d1) turn(H, Math.atan2(h.rol.d1.x-H.x,h.rol.d1.z-H.z), dt*7); if (!h.ddk){ h.ddk = 1; H.act = {k:"duduk", t, d:.7}; } if (sc.hakem && u>sc.te && !h.krt){ h.krt = 1; H.act = {k:"kart", t, d:9}; kartM.material.color.set(h.e.type==="red"?"#f0142a":"#ffd400"); kartM.visible = true; } } }
+    hakemler(t,dt); const y = [sc.yer[0]*h.m,sc.yer[1]*h.m]; if (u>1.05){ H.kilit = true; if (h.krt) go(H,H.x,H.z,0,dt); else go(H, y[0]+h.m*.6, y[1]+2.2, 6.6, dt); if (!h.krt && H.sp<1.5 && h.rol.d1) turn(H, Math.atan2(h.rol.d1.x-H.x,h.rol.d1.z-H.z), dt*7); if (!h.ddk){ h.ddk = 1; H.act = {k:"duduk", t, d:.7}; } if (sc.hakem && u>sc.te && !h.krt){ h.krt = 1; H.act = {k:"kart", t, d:9}; kartM.material.color.set(h.e.type==="red"?"#e01020":"#ffd400").convertSRGBToLinear(); kartM.visible = true; } } }
   function topHL(h, u, t, dt){
     const B = ball.position, sc = h.sc, set = (x,y,z) => roll(x,Math.max(R0,y),z), b = h.top.find(q=>u>=q.t0&&u<q.t1);
     if (b){ if (h.sonB!==b){ h.sonB = b; h.bb = [B.x,B.y,B.z]; }
@@ -344,7 +344,7 @@ const M3 = (() => {
     [...HEP(),...HK].forEach((p,j)=>{ const A = a.a, B = b.a, o = j*w, g = x => mix(A[o+x],B[o+x],k); if (o+w>A.length) return; p.x = g(0); p.z = g(1); let d = B[o+2]-A[o+2]; d = Math.atan2(Math.sin(d),Math.cos(d)); p.dir = A[o+2]+d*k; p.ry = g(3); p.uu = g(4); p.tl = g(5); p.eg = g(6); for (let q=0;q<n;q+=4){ let s = 0; for (let z=0;z<4;z++) s += A[o+10+q+z]*B[o+10+q+z]; const f = s<0?-k:k; let l = 0; for (let z=0;z<4;z++){ const v = A[o+10+q+z]*(1-k)+B[o+10+q+z]*f; p.cq[q+z] = v; l += v*v; } l = 1/Math.sqrt(l||1); for (let z=0;z<4;z++) p.cq[q+z] *= l; } O.uygula(p); });
     ball.position.set(mix(a.b[0],b.b[0],k),mix(a.b[1],b.b[1],k),mix(a.b[2],b.b[2],k)); ball.quaternion.copy(a.q).slerp(b.q,k); if (!r.net && r.h.kind==="goal" && r.u>=r.h.te){ r.net = 1; net([r.h.to[0]*r.h.m,r.h.to[1],r.h.to[2]*r.h.m]); }
   }
-  async function tekrar(h, hz){ if (!live || h.kay.length<20 || rp || quality===0 && !TAM) return; const a = Math.max(h.kay[0].u, h.ts-(h.sc.sut==="kafa"||h.sc.sut==="vole"?.95:.75)), b = Math.min(h.te+.42, h.kay[h.kay.length-1].u); const l = ["kalearka","yan","arka","tepe","direk"].filter(x=>x!==h.kam); rp = {h, u:a, hz, kam: h.pen ? ["kalearka","yan","direk"][Math.floor(q3()*3)] : l[Math.floor(q3()*l.length)]}; camM.cut = true; rozet(I3("TEKRAR","REPLAY","REPETICIÓN")); tag(h.sh); await wait((b-a)/hz+.12+.3/hz*.3); rp = null; rozet(""); camM.cut = true; }
+  async function tekrar(h, hz){ if (!live || h.kay.length<20 || rp || quality===0 && !TAM) return; const a = Math.max(h.kay[0].u, h.ts-(h.sc.sut==="kafa"||h.sc.sut==="vole"?.95:.75)), b = Math.min(h.te+.42, h.kay[h.kay.length-1].u); const l = ["kalearka","yan","arka","tepe","direk"].filter(x=>x!==h.kam && !(x==="tepe"&&cam.aspect<1.35)); rp = {h, u:a, hz, kam: h.pen ? ["kalearka","yan","direk"][Math.floor(q3()*3)] : l[Math.floor(q3()*l.length)]}; camM.cut = true; rozet(I3("TEKRAR","REPLAY","REPETICIÓN")); tag(h.sh); await wait((b-a)/hz+.12+.3/hz*.3); rp = null; rozet(""); camM.cut = true; }
   function rozet(x){ const e = box && box.querySelector(".m3-tekrar"); if (e){ e.textContent = x; e.classList.toggle("on", !!x); } }
 
   // ---- kamera ----
@@ -369,12 +369,14 @@ const M3 = (() => {
     else if (camM.mode==="hl" && h){ const u = h.u||0, m = h.m, S1 = h.sh, sc = h.sc;
       if (h.kind==="goal" && sc.sut && u>h.te+(h.pen?.75:.62)){ if (!h.cc){ h.cc = 1+Math.floor(q3()*3); camM.cut = true; } const d = S1.dir, [a,b] = vec(d), s = h.sv&&h.sv.v===2;
         p = h.cc===1 ? [S1.x+a*5+b*1.6,s?1:1.65,S1.z+b*5-a*1.6] : h.cc===2 ? [S1.x+a*3.9-b*2.2,1.2,S1.z+b*3.9+a*2.2] : [S1.x+a*7+b*3,3.1,S1.z+b*7-a*3]; l = [S1.x,s&&S1.sp<4?.95:1.32,S1.z]; f = 30*Math.sqrt(tall); k = 4.5; }
-      else if (sc.hakem && u>sc.te-.15){ if (!h.cc){ h.cc = 1; camM.cut = true; } const H = HK[0], [a,b] = vec(H.dir); p = [H.x+a*3.9+b*1.5,1.75,H.z+b*3.9-a*1.5]; l = [H.x,1.62,H.z]; f = 30*Math.sqrt(tall); k = 5; }
+      else if (sc.hakem && u>sc.te-.15){ if (!h.cc){ h.cc = 1; camM.cut = true; } const H = HK[0], [a,b] = vec(H.dir); p = [H.x+a*4.7+b*1.5,1.75,H.z+b*4.7-a*1.5]; l = [H.x-b*.22,1.72,H.z+a*.22]; f = 30*Math.sqrt(tall); k = 5; }
       else if (sc.bayrak && u>sc.te+.1){ if (!h.cc){ h.cc = 1; camM.cut = true; } const H = HK[h.s?2:1], i = H.z>0?-1:1; p = [H.x+2.4*m,1.7,H.z+5.5*i]; l = [H.x,1.5,H.z]; f = 30*Math.sqrt(tall); }
       else if (sc.hakem===false && h.id==="sakat" && u>1.5){ p = [S1.x+3.2,2,S1.z+4.6]; l = [S1.x,.45,S1.z]; f = 30*Math.sqrt(tall); k = 2.5; }
       else { const c = acilar(h.kam, h, B, tall); p = [c[0][0]*m,c[0][1],c[0][2]*m]; l = [c[1][0]*m,c[1][1],c[1][2]*m]; f = c[2]; k = c[3]; if (h.kam==="tv" && TAM && !h.pen){ const x = clamp(B.x,-38,38); p = [x*.84,19.5,56]; l = [x+m*3,.5,B.z*.62-1]; f = 16*(cam.aspect<1.35?.88:1); k = 2.6; } } }
     else { const x = clamp(B.x,-40,40); p = [x*.82, 20, 57]; l = [x+(poss.side?-1:1)*2, .5, B.z*.62-1]; f = 15.5*(cam.aspect<1.35?.88:1); k = 2.2; }
     if (camM.sabit){ [p,l,f] = camM.sabit; camM.cut = true; }
+    // sevinç kamerasının önünü kapatan olmasın
+    { const yk = !rp && h && h.cc && h.sh; for (const q of HEP()){ let g = true; if (yk && q!==h.sh){ const ax=h.sh.x-p[0], az=h.sh.z-p[2], n=hyp(ax,az)||1, bx2=q.x-p[0], bz2=q.z-p[2], o=(bx2*ax+bz2*az)/n, y=Math.abs(bx2*az-bz2*ax)/n; if (o>-1 && o<n-.5 && y<.35+o*.16) g = false; } q.G.visible = g; } }
     const near = !(p[2]>W+4); if (stands.g[3].visible!==near){ stands.g[3].visible = near; stands.im.count = near ? stands.all : stands.farN; }
     const a = camM.cut ? 1 : 1-Math.exp(-dt*k); camM.cut = false;
     camM.p = camM.p ? camM.p.map((v,i)=>mix(v,p[i],a)) : p; camM.l = camM.l ? camM.l.map((v,i)=>mix(v,l[i],a)) : l; camM.fov = mix(camM.fov,f,a);
@@ -384,8 +386,8 @@ const M3 = (() => {
   function tag(p){ hud.tp = p; if (hud.tag) hud.tag.textContent = p && p.n ? short(p.n) : ""; }
   function tagStep(){
     if (!hud.tag) return; if (!hl && !rp && poss.own && hud.tp!==poss.own) tag(poss.own); const p = hud.tp, H = hl; if (!p || (H && H.pen && !H.cc) || (H && !H.cc && H.u>H.te+.3) || (H && H.sc.hakem && H.cc)){ hud.tag.style.opacity = 0; return; }
-    const v = tagStep.v || (tagStep.v = new T.Vector3()); v.set(p.x,2.2*p.boy+(p.G.position.y||0),p.z).project(cam); const w = box.clientWidth, h = box.clientHeight, x = (v.x+1)/2*w, y = (1-v.y)/2*h, hw = hud.tag.offsetWidth/2+4;
-    hud.tag.style.opacity = x>-20 && x<w+20 && y>26 && v.z<1 ? 1 : 0; hud.tag.style.transform = `translate(${clamp(x,hw,w-hw).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+    const v = tagStep.v || (tagStep.v = new T.Vector3()); v.set(p.x,2.2*p.boy+(p.G.position.y||0),p.z).project(cam); const w = box.clientWidth, h = box.clientHeight, x = (v.x+1)/2*w, y = (1-v.y)/2*h, hw = hud.tag.offsetWidth/2+4, yy = Math.max(y, y<62 && w<700 ? 62 : 0);
+    hud.tag.style.opacity = x>-20 && x<w+20 && y>26 && v.z<1 ? 1 : 0; hud.tag.style.transform = `translate(${clamp(x,hw,w-hw).toFixed(1)}px,${yy.toFixed(1)}px) translate(-50%,-100%)`;
   }
 
   function frame(){
@@ -442,7 +444,7 @@ const M3 = (() => {
     } catch(e){ el.hidden = true; return false; }
   }
   const SONUC = {goal:"goal", save:"save", post:"post", wide:"wide", penS:"save", penM:"wide"};
-  function kumanda(){ const k = $("m3kum"); if (!k) return; if (!live){ k.hidden = true; return; } k.hidden = false; const m = M3_MOD();
+  function kumanda(){ const k = $("m3kum"); if (!k) return; { const g = $("mgrid"); if (g) g.classList.toggle("m3-var", live); } if (!live){ k.hidden = true; return; } k.hidden = false; const m = M3_MOD();
     k.innerHTML = `<button type="button" class="m3-k" aria-pressed="${m==="ozet"}" onclick="M3.mod('ozet')">${esc(I3("Özet","Highlights","Resumen"))}</button><button type="button" class="m3-k" aria-pressed="${m==="tam"}" onclick="M3.mod('tam')">${esc(I3("90 dakika","90 minutes","90 minutos"))}</button>${TAM?`<button type="button" class="m3-k m3-hz" aria-label="${esc(I3("Hız","Speed","Velocidad"))}" onclick="M3.hizla()">${hiz}x ${esc(I3("hız","speed","vel."))}</button>`:""}<button type="button" class="m3-k m3-eski" onclick="M3.kapat()">${esc(I3("Eski modda devam et","Continue in classic mode","Seguir en modo clásico"))}</button>${agir>=3?`<p class="m3-not">${esc(I3("Telefonun 3D'de zorlanıyor. Eski modda maç daha akıcı olur.","3D is heavy for this device. Classic mode will run smoother.","El 3D va justo en este dispositivo. El modo clásico irá más fluido."))}</p>`:store.get("m3ipucu",0)<3?`<p class="m3-not">${esc(I3("Beklemek istemezsen ekrana dokun, pozisyon geçilir.","Tap the screen to skip a scene.","Toca la pantalla para saltar la jugada."))}</p>`:""}`; }
   const api = {
     kupa, ORT, ortam:k=>live&&ortam(k), sahne:(e,k,id)=>sahne(e,k,id), get _h(){ return hl; }, _kam(x){ camM.sabit = x; }, _dur(f){ hold = true; const A=[...P[0],...P[1],...HK]; f(A); }, get _p(){ return P; }, get _b(){ return ball.position; },
@@ -456,11 +458,13 @@ const M3 = (() => {
         { const r = q3(); ortam(r<.42?"gece":r<.68?"gunduz":r<.85?"aksam":"yagmur"); }
         setSquads(M,TT,o,true); size(); last = now(); live = true; store.set("m3ipucu", Math.min(3,store.get("m3ipucu",0)+1)); kumanda();
         if (!raf) frame(); if (!api.ro && typeof ResizeObserver!=="undefined") api.ro = new ResizeObserver(size); if (api.ro){ api.ro.disconnect(); api.ro.observe(el); }
-        if (io) io.disconnect(); if (typeof IntersectionObserver!=="undefined"){ io = new IntersectionObserver(x=>{ seen = x[0].isIntersecting; }); io.observe(el); }
+        if (io) io.disconnect(); if (typeof IntersectionObserver!=="undefined"){ io = new IntersectionObserver(x=>{ seen = x[x.length-1].intersectionRatio>=.3; }, {threshold:[0,.3,.6]}); io.observe(el); }
         return true;
       } catch(e){ live = false; if (el){ el.hidden = true; el.innerHTML = ""; } kumanda(); return false; }
     },
     bagla(...x){ devam = x; },
+    // panel kapanınca (devre arası, karar anı) sahne yeniden ekrana gelsin
+    gel(){ if (!live) return; const k = y => { try { if (live && Math.abs($("m3d").getBoundingClientRect().top)>24) $("m3d").scrollIntoView({block:"start",behavior:y}); } catch(e){} }; setTimeout(()=>k("smooth"),30); setTimeout(()=>k("auto"),900); },
     bar(v){ V = clamp(v||0,-1,1); },
     hud(sc, ck, txt, side){ if (!live) return; const a=$("m3-sc"), b=$("m3-ck"), c=$("m3-alt"); if (a && sc!=null) a.textContent = sc; if (b && ck!=null) b.textContent = ck; if (c && txt!=null){ c.textContent = txt; c.className = "m3-alt on "+(side?"op":"me"); } },
     pause(x){ hold = !!x; },
@@ -470,11 +474,11 @@ const M3 = (() => {
     // olayı oynatır; top kaleye/dışarı varınca döner. Görünmüyorsa beklemez.
     async play(e){
       if (!live || !seen || document.hidden) return false; const hz = HIZ(); if (!hz) return false; const kind = SONUC[e.type];
-      if (kind && (e.pen || /^pen/.test(e.type))){ const h = pen3({side:e.side, p:e.p, goal:e.type==="goal", save:e.type==="penS"}); await api.bitir(h, .12); return true; }
+      if (kind && $("m3-alt")) $("m3-alt").classList.remove("on"); if (kind && (e.pen || /^pen/.test(e.type))){ const h = pen3({side:e.side, p:e.p, goal:e.type==="goal", save:e.type==="penS"}); await api.bitir(h, .12); return true; }
       let id, k2 = kind; if (kind){ id = M3_POZ.sec(kind, e.text, son, q3); son.push(id); if (son.length>7) son.shift(); }
       else if (e.type==="yellow"||e.type==="red"){ id = "kart"; k2 = "akis"; } else if (e.type==="inj"){ if (!TAM) return false; id = "sakat"; k2 = "akis"; }
       else if (e.type==="flow" && TAM && e.p){ id = M3_POZ.akis(e.text); if (!id || id==="pasoyun") return false; k2 = "akis"; } else return false;
-      const kes = !TAM || {frikik:1,korner:1,karambol:1}[id]; if (TAM && !kes) await hazirla(e, k2, id); if (!live) return false;
+      { const a = $("m3-alt"); if (a) a.classList.remove("on"); } const kes = !TAM || {frikik:1,korner:1,karambol:1}[id]; if (TAM && !kes) await hazirla(e, k2, id); if (!live) return false;
       const h = hl && hl.e===e ? hl : sahne(e, k2, id, false); if (!TAM && hz<.7) h.t0 -= Math.min(.7, Math.max(0,h.ts-1.6));
       await api.bitir(h, .12); return true;
     },
@@ -491,7 +495,7 @@ const M3 = (() => {
     },
     async kick(k){ if (!live || !seen || document.hidden) return false; const h = pen3(k); await api.bitir(h, .15); return true; },
     async kickAfter(){ if (live){ const h = hl; await wait(1.15*Math.max(.6,HIZ())); if (TAM && h) await tekrar(h,.55); } },
-    end(){ hold = true; camM.mode = "tv"; rp = null; rozet(""); if (hl){ hl = null; kickoff(0); } hud.acik = 0; if ($("m3kum")) $("m3kum").hidden = true; },
+    end(){ devam = null; { const b = $("m3ac"), a = $("m3-alt"), g = $("mgrid"); if (b) b.hidden = true; if (a) a.classList.remove("on"); if (g) g.classList.remove("m3-var"); } hold = true; camM.mode = "tv"; rp = null; rozet(""); if (hl){ hl = null; kickoff(0); } hud.acik = 0; if ($("m3kum")) $("m3kum").hidden = true; },
     stop(){ live = false; rp = null; for (const b of bekle.slice()) b.bit(); if (wake) wake(); if (box){ box.hidden = true; } kumanda(); },
     hizla(){ hiz = hiz>=4 ? 1 : hiz*2; kumanda(); },
     mod(m){ if (M3_MOD()===m && live) return; M3_MODYAZ(m); TAM = m==="tam"; if (!TAM) hiz = 1; for (const b of bekle.slice()) if (m!=="tam") b.bit(); kumanda(); if (api.degis) api.degis(); },

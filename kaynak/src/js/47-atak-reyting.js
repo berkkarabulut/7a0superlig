@@ -25,6 +25,7 @@ function atkGoal(M, side){
   atkPaint(M._atk);
 }
 function atkPaint(v){
+  if (typeof M3!=="undefined") M3.bar(v);
   const pct = Math.round(50 + Math.max(-1, Math.min(1, v)) * 42);
   for (const id of ["atk-a", "ms-atk-a"]){ const el = $(id); if (el) el.style.width = pct + "%"; }
 }

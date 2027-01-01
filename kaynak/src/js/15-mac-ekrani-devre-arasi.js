@@ -118,6 +118,7 @@ async function runMatchInner(rid){
   M._shown = 0; M._sc = [0,0];
   $("play").innerHTML = `
     ${pathHTML()}
+    <div class="m3" id="m3d" hidden></div><div class="m3-ac" id="m3ac" ${M3_ACIK()?"hidden":""}><button type="button" class="chip" onclick="store.set('mac3d',true);this.parentElement.innerHTML=esc(I3('Sonraki maç 3D oynanacak.','The next match will be in 3D.','El próximo partido será en 3D.'))">${esc(I3("3D maçı aç","Turn 3D match on","Activar partido 3D"))}</button></div>
     <div class="grid mgrid" id="mgrid">
       <div class="minisc" id="minisc" aria-hidden="true"><div class="ms-row"><span class="ms-t">${esc(myName())}</span><span class="ms-s" id="ms-s">0-0</span><span class="ms-c" id="ms-c">0'</span><span class="ms-t">${esc(o.t.team)}</span></div>${atkHTML(o,"ms-atk-a")}<ul class="events ms-ev" id="ms-ev"></ul></div>
       <div>
@@ -142,19 +143,24 @@ async function runMatchInner(rid){
     </div>`;
   miniScore(); atkInit(M, pw, opw);
   agacKaydir(i-3);
-  const ms = SPEEDS[S.speed]; let a=0,b=0, ei=0;
+  let ms = SPEEDS[S.speed]; let a=0,b=0, ei=0;
+  if (ms && await M3.start($("m3d"), M, T, o)){ if (S.runId!==rid) throw "iptal"; ms *= 1.3; M3.bar(M._atk); try { $("m3d").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){} }
+  if (S.runId!==rid) throw "iptal";
+  const m3b = async f => { const r = await f(); if (S.runId!==rid) throw "iptal"; return r; };
   const ICON={goal:"⚽",save:"🧤",post:"🥅",wide:"↗️",penS:"🧤",penM:"❌",yellow:"🟨",red:"🟥",inj:"🚑",flow:"·",sub:""};
   const add = h => { const el=$("ev"); el.insertAdjacentHTML("beforeend", h); if(el.scrollTop!==undefined) el.scrollTop=el.scrollHeight; };
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
-  const saat = m => { $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; }; // uzatmada süre çubuğu baştan dolar
+  const saat = m => { M3.hud(null, m+"'"); $("clk").textContent=(m>90?"Uzatma ":"")+m+"'"; $("bar").style.width=(m>90 ? (m-90)/30*100 : m/90*100)+"%"; }; // uzatmada süre çubuğu baştan dolar
   const anim = async (m0,m1) => { for (let m=m0;m<=m1;m++){
     if (ms) saat(m); // önce saat, sonra o dakikanın olayları
     while (ei<M.ev.length && M.ev[ei].m<=m){
-      const e=M.ev[ei++]; M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
+      const e=M.ev[ei++]; let u3=false; if (ms && M3.on) u3 = await m3b(()=>M3.play(e)); M._shown=ei; if(e.type==="goal"){ if(e.side===0)a++; else b++; $("sc").textContent=`${a}-${b}`; M._sc=[a,b]; atkGoal(M, e.side); const sc=$("sc"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); sfx("goal", e.side===0); goalFx(e.side===0); golAni(e, o); }
       add(`<li class="${e.side?"away":""} ev-${e.type}"><span class="m">${e.m>90?"U"+(e.m):e.m}'</span><span>${ICON[e.type]||""} ${esc(e.text)}</span></li>`);
+      if (M3.on){ M3.hud(a+"-"+b, null, e.text.replace(/^[^\wÀ-žİ(]+/,""), e.side); if (e.type==="red"||e.type==="inj"||e.type==="sub") M3.squads(M,T,o); }
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
       if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?` · 🟥 Rakip ${11-rr[1]} kişi`:""); }
-      if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
+      if (u3) await m3b(()=>M3.after(e));
+      else if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
     if (ms) atkStep(M, ei, m);
     if (ms){
@@ -171,7 +177,9 @@ async function runMatchInner(rid){
       const why = kararSebep(M.ev.slice(e0), a0, b0); if (!why) continue;
       kararN++;
       const left = 11 - redsTxt()[0];
+      M3.pause(true);
       const r = await kararAni(M, T, o, {m, kind:why.kind, who:why.who, a, b, left, style:curStyle}); if (S.runId!==rid) throw "iptal";
+      M3.pause(false); M3.squads(M,T,o);
       $("after").innerHTML = "";
       if (r.how==="sure") add(`<li class="penh"><span>⏱️ Süre doldu, maç devam ediyor</span></li>`);
       if (r.style!==curStyle){ curStyle = r.style; add(`<li class="penh"><span>📋 Tarz değişti: ${STYLES[curStyle].e} ${esc(curStyle)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[curStyle].e} ${curStyle}`; }
@@ -182,8 +190,11 @@ async function runMatchInner(rid){
   if (missing) $("rc").innerHTML = `Senin takım ${11-missing} kişi`;
   await playHalf(1,45,1);
   $("clk").textContent="Devre arası"; sfx("half"); add(`<li class="penh"><span>⏸️ ${esc(T.ref)} ilk yarıyı bitirdi: ${a}-${b}</span></li>`);
+  M3.pause(true); M3.hud(null, I3("Devre arası","Half-time","Descanso"));
   if (ms){ const h = await halfTime(M,a,b,curStyle); if (S.runId!==rid) throw "iptal"; if (h.style!==T.style || h.ment!=="Aynen devam") add(`<li class="penh"><span>📋 İkinci yarı planı: ${STYLES[h.style].e} ${esc(h.style)} · ${esc(h.ment)}</span></li>`); $("mystyle").textContent=`${S.form} · ${STYLES[h.style].e} ${h.style}`; }
   { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
+  M3.pause(false); M3.squads(M,T,o);
+  if (ms && M3.on) try { $("m3d").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){}
   await playHalf(46,90,2);
   let et=false;
   if (isKo && M.g[0]===M.g[1]){ et=true; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
@@ -195,17 +206,22 @@ async function runMatchInner(rid){
   let pen=null, res = r.g1>r.g2?"W":r.g1<r.g2?"L":"D";
   if (isKo && r.g1===r.g2){
     $("clk").textContent="Penaltılar";
+    M3.pause(true);
     const order = await choosePens(r.onPitch); if (S.runId!==rid) throw "iptal";
     const so = shootout(r.onPitch, o.pl, order); pen=[so.a,so.b];
     add(`<li class="penh"><span>🥅 Penaltı atışları</span></li>`);
     for (const k of so.kicks){
-      if (ms) await nap(Math.max(ms*12, 450));
+      const k3 = ms && M3.on && await m3b(()=>M3.kick(k));
+      if (ms && !k3) await nap(Math.max(ms*12, 450));
       $("sc").innerHTML = `${a}-${b}<div class="pensc">(${k.a}-${k.b})</div>`;
       add(`<li class="${k.side?"away":""} ${k.goal?"pg":"pm"}"><span class="m">${k.a}-${k.b}</span><span>${k.goal?"⚽":"❌"} ${esc(k.p.n)}${k.goal?"":` <small class="mut">${k.save?"kaleci kurtardı":"kaçırdı"}</small>`}</span></li>`);
+      if (k3){ M3.hud(a+"-"+b, `p ${k.a}-${k.b}`, `${short(k.p.n)}: ${k.goal?I3("gol","goal","gol"):k.save?I3("kaleci kurtardı","saved","parado"):I3("kaçırdı","missed","fallado")}`, k.side); await m3b(()=>M3.kickAfter()); }
     }
+    M3.end();
     res = pen[0]>pen[1]?"W":"L";
     add(`<li class="penh"><span>${res==="W"?"✅ Penaltılarla kazandın":"💔 Penaltılarla kaybettin"} (${pen[0]}-${pen[1]})</span></li>`);
   }
+  M3.end(); M3.hud(a+"-"+b, pen ? `p ${pen[0]}-${pen[1]}` : I3("Maç sonu","Full time","Final"));
   // cezalar, sakatlıklar, oyuna girenler
   for (const n of Object.keys(T.outs)) { T.outs[n].n--; if (T.outs[n].n<=0) delete T.outs[n]; }
   for (const n of r.reds) T.outs[n] = {k:"susp", n:1};
@@ -249,7 +265,7 @@ function miniScore(){
     const ev=$("ev"), mev=$("ms-ev");
     if (ev && mev) new MutationObserver(() => { mev.innerHTML = [...ev.children].slice(-2).map(li=>li.outerHTML).join(""); }).observe(ev, {childList:true}); // son 2 olay (telefonda 1)
     if (ck) new MutationObserver(sync).observe(ck, {childList:true, characterData:true, subtree:true});
-    new IntersectionObserver(es => { for (const e of es) mini.classList.toggle("on", !e.isIntersecting); }).observe(box);
+    new IntersectionObserver(es => { for (const e of es) mini.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(box);
     sync();
   } catch(e){}
 }

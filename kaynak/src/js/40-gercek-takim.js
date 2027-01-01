@@ -101,3 +101,13 @@ async function submitReal(entry, path){
     store.set(path+"Id:"+todayKey(), key); return {key, better, old};
   } catch(e){ return null; }
 }
+
+// ---------- kadro sayfasından gelen "Bu kadroyla oyna" linki: /?takim=SEZON|Takım ----------
+function kadroLinkOku(){
+  if (typeof location==="undefined") return;
+  const id = new URLSearchParams(location.search).get("takim"), t = id && findTeam(id);
+  if (!id) return;
+  if (t && realOk(t)) S.kadroIste = t.id;
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+}
+function kadroAc(){ const id = S.kadroIste; if (!id) return; S.kadroIste = null; const t = findTeam(id); S.realSeason = t.cur ? GUNCEL.sezon+"*" : t.season; S.realPick = id; renderRealPicker(); }

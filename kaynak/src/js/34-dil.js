@@ -329,3 +329,5 @@ function applyI18nData(){
   if (LANG==="tr") return;
   Object.assign(TXT, TXT_I18N[LANG]);
 }
+
+DICT_ROWS.push(["Kadro arşivi","Squad archive","Archivo de plantillas"]);

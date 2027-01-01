@@ -21,8 +21,8 @@ h1{font-size:32px;margin:8px 0 6px}h2{margin:0 0 12px;font-size:20px}h3{margin:0
 .mode{cursor:pointer;text-align:left;color:var(--txt);font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .mode.on{border-color:var(--gold)}
 .mode b{display:block;font-size:17px;margin-bottom:4px}
-.grid{display:grid;grid-template-columns:1fr 420px;gap:20px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}
   .grid.draft{grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:12px;align-items:start}
   .grid.draft>.side{position:sticky;top:8px}}
 .pitch{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,var(--grass) 0 10%,var(--grass2) 10% 20%);border:2px solid #2f8a50}

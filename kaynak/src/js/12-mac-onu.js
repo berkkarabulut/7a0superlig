@@ -75,7 +75,7 @@ function renderPre(){
         return `<div class="lrow bench2 ${sel?"sel":""} ${isOut(T,p.n)?"outp":""}" data-drag="b:${k}" data-drop="b:${k}"><span class="grip">⠿</span><span class="pos ${p.p[0]}">${roles(p).map(r=>LABEL[r]).join("/")}</span><span class="ln">${esc(p.n)} ${stat(p)}</span>${mor(p.n)}<span class="rv ${tier(p.base)}">${showR(p.base)}</span></div>`; }).join("")}</div>`:`<p class="mut">Yedek seçmedin.</p>`}
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px">Rakibin 11'i</p>
-      <div style="font-size:13px">${o.pl.slice(0,16).map(p=>`<div class="row" style="gap:6px;padding:2px 0"><span class="pos ${p.pos}">${roles(p).map(r=>LABEL[r]).join("/")}</span>${esc(p.n)}<span class="rt"><span class="rv ${tier(p.r)}">${showR(p.r)}</span></span></div>`).join("")}</div>
+      <div style="font-size:13px">${oppXI(o).map(z=>z.p).map(p=>`<div class="row" style="gap:6px;padding:2px 0"><span class="pos ${p.pos}">${roles(p).map(r=>LABEL[r]).join("/")}</span>${esc(p.n)}<span class="rt"><span class="rv ${tier(p.r)}">${showR(p.r)}</span></span></div>`).join("")}</div>
     </div>
     </div>` : `<div class="wz-body">
       <div class="card">

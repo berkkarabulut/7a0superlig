@@ -74,7 +74,7 @@ function kararAni(M, T, o, k){
       p: x => { touched = true; panel = x; outK = x==="ana" ? null : outK; draw(); },
       s: x => { touched = true; style = x; draw(); },
       o: i => { touched = true; outK = i; panel = "in"; draw(); },
-      i: bi => { touched = true; doSub(bi); draw(); },
+      i: bi => { touched = true; doSub(bi); draw(); const op=$("mpitch"); if (op) op.innerHTML = matchPitchHTML(M,T,o); },
       go: () => finish("devam")
     };
     const tick = () => { if (done) return; if (S.runId!==rid) return finish("iptal");

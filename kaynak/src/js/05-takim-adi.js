@@ -47,7 +47,7 @@ async function saveName(){
   try { const ok = await Promise.race([reserveName(full), new Promise((_,no)=>setTimeout(()=>no("zaman"),6000))]);
     if (!ok){ $("terr").textContent=`"${full}" adı başka biri tarafından alınmış, başka bir ad ya da uzantı dene.`; $("tgo").disabled=false; return; } }
   catch(e){ /* sunucuya ulaşılamazsa adı yine kaydet */ }
-  store.set("team", {name:n, suffix:s}); updateHeaderName(); renderStart();
+  store.set("team", {name:n, suffix:s}); updateHeaderName(); renderStart(); kadroAc();
 }
 function updateHeaderName(){ const el=$("myteam"); if(!el) return; const t=getTeam(); el.textContent = t ? "🛡️ "+myName() : ""; el.classList.toggle("hidden", !t); }
 

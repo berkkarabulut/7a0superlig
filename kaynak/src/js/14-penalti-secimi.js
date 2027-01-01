@@ -11,7 +11,7 @@ function choosePens(avail){
     window.__pp = n => { const k=order.indexOf(n); if(k>=0) order.splice(k,1); else order.push(n); draw(); };
     window.__pauto = () => { order = kickOrder(avail).slice(0,5).map(p=>p.n); draw(); };
     window.__preset = () => { order=[]; draw(); };
-    window.__pgo = () => { T.penOrder = order.slice(); $("after").innerHTML=""; res(order.slice()); };
+    window.__pgo = () => { T.penOrder = order.slice(); $("after").innerHTML=""; try{ document.querySelector("#mgrid .score").scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){} res(order.slice()); };
     draw();
   });
 }

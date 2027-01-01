@@ -91,7 +91,7 @@ function matchPitchHTML(M,T,o,ht){
     if (!p) return `<div class="slot mp-m" style="--x:${s.x};--y:${y}"><div class="dot">🟥</div></div>`;
     meP[k]=p; const pen=penOf(p,s.pos), subIn=M.subs.some(x=>x.in.n===p.n), act = ht ? `data-drag="x:${k}" data-drop="x:${k}"` : "";
     let prev=""; if (selP && sel && sel[0]==="b"){ const pp=penOf(selP,s.pos), pr=Math.round(effR(T,selP,s.pos)); prev=`<div class="prev ${pp?"bad":"good"}">${pp?"▼":"✓"} ${pr}</div>`; }
-    return `<div class="slot full mp-m ${sel==="x:"+k?"selx":""} ${pen?"offp":""}" style="--x:${s.x};--y:${y}" ${act} ${ht?"":`onclick="kartMine(${k})" role="button"`} aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, dup:dupM, drop:pen>0, pre:subIn?"🔁 ":""})}${lrTag(rate(p,0))}${prev}</div>`; }).join("");
+    return `<div class="slot full mp-m ${sel==="x:"+k?"selx":""} ${pen?"offp":""}" style="--x:${s.x};--y:${y}" ${act} ${ht?"":`onclick="kartMine(${k})" role="button"`} aria-label="${esc(p.n)}, ${showR(p.r)}">${miniKart(p, {r:p.r, dup:dupM, drop:pen>0, pre:subIn?"🔁 ":""})}${prev||lrTag(rate(p,0))}</div>`; }).join("");
   MPL = {meP, oppP, T, o};
   return `<div class="pitch mp ${ht?"mp-edit":""}"><div class="mp-lbl mp-lt ${(()=>{const w=Math.max(...String(shortName(o.name)).split(/\s+/).map(x=>x.length));return w>13?"mp-cokuzun":w>10?"mp-uzun":"";})()}" title="${esc(o.name)}">${kit(o.t.team)}${esc(shortName(o.name))}</div><div class="mp-lbl mp-lb">${esc(myName())}</div>${opp}${me}</div>`;
 }
@@ -141,7 +141,8 @@ async function runMatchInner(rid){
       </div>
     </div>`;
   miniScore(); atkInit(M, pw, opw);
-  const ms = SPEEDS[S.speed]; let a=0,b=0, ei=0, len=90;
+  agacKaydir(i-3);
+  const ms = SPEEDS[S.speed]; let a=0,b=0, ei=0;
   const ICON={goal:"⚽",save:"🧤",post:"🥅",wide:"↗️",penS:"🧤",penM:"❌",yellow:"🟨",red:"🟥",inj:"🚑",flow:"·",sub:""};
   const add = h => { const el=$("ev"); el.insertAdjacentHTML("beforeend", h); if(el.scrollTop!==undefined) el.scrollTop=el.scrollHeight; };
   const redsTxt = ()=>{ const rr=[missing,0]; M.ev.slice(0,ei).forEach(e=>{ if(e.type==="red"||(e.type==="inj"&&e.side===0&&/10 kişi/.test(e.text))) rr[e.side]++; }); return rr; };
@@ -185,7 +186,7 @@ async function runMatchInner(rid){
   { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
   await playHalf(46,90,2);
   let et=false;
-  if (isKo && M.g[0]===M.g[1]){ et=true; len=120; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
+  if (isKo && M.g[0]===M.g[1]){ et=true; add(`<li class="penh"><span>⏱️ 90 dakika ${a}-${b} bitti, uzatmalara gidiliyor</span></li>`); if(ms) await nap(ms*18); M.run(91,120,0.85); await anim(91,120); }
   const r = M.result(et);
   M._shown = M.ev.length; M._sc = [r.g1, r.g2]; { const op=$("mpitch"); if(op) op.innerHTML=matchPitchHTML(M,T,o); }
   $("clk").textContent= r.et ? "Uzatmalar bitti" : "Maç sonu"; $("bar").style.width="100%";
@@ -229,7 +230,7 @@ async function runMatchInner(rid){
     const k=i-3, ME=T.R[k][0];
     T.M[k]=[{a:ME,b:o,g1:r.g1,g2:r.g2,pen,et:r.et,w:res==="W"?ME:o}];
     simRound(k,1);
-    $("brk").innerHTML = bracketHTML();
+    $("brk").innerHTML = bracketHTML(); agacKaydir(k);
     if (res==="L") T.out = ({3:"Son 16'da",4:"Çeyrek finalde",5:"Yarı finalde",6:"Finalde"})[i]+" elendin";
   }
   T.i++;

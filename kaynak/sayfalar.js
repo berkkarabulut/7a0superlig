@@ -110,7 +110,7 @@ function teamPage(t){
 <h1><span class="kit" style="--c1:${c1};--c2:${c2}"></span>${t.season} ${esc(t.team)} Kadrosu</h1>
 <p class="sub"><span class="tag ${tagCls}">${t.rank}.</span><b>${esc(fin || rankTxt(t.rank))}</b>${coach ? ` · Teknik direktör: <b>${esc(coach)}</b>` : ""} · ${ps.length} oyuncu · Ortalama reyting <b>${avg}</b></p>
 <div class="box">${about}</div>
-<a class="cta" href="/">▶ Bu efsanelerle 11'ini kur, 7-0 yap</a>
+<a class="cta" href="/?takim=${encodeURIComponent(t.season+"|"+t.team)}">▶ Bu kadroyla oyna</a>
 ${tables}
 <h2>${t.season} sezonunun diğer takımları</h2>
 <div class="grid">${others.map(o => `<a href="${pageName(o.season, o.team)}">${o.rank}. ${esc(o.team)}</a>`).join("")}</div>
@@ -156,7 +156,7 @@ function curPage(t){
 <h1><span class="kit" style="--c1:${c1};--c2:${c2}"></span>${esc(t.team)} ${t.season} Kadrosu</h1>
 <p class="sub"><span class="tag t1">GÜNCEL</span>${coach ? `Teknik direktör: <b>${esc(coach)}</b> · ` : ""}${ps.length} oyuncu · Ortalama reyting <b>${avg}</b> · ${d} itibarıyla</p>
 <div class="box">${esc(t.team)} ${t.season} Süper Lig sezonu güncel kadrosu. Kadronun en yüksek reytingli oyuncuları ${top.map(p => `<b>${esc(p.n)}</b> (${p.r})`).join(", ").replace(/, ([^,]*)$/, " ve $1")}. Süper Lig 7-0'da bu kadroyla 2026-27 Süper Lig turnuvasına çıkabilir ya da Santra'da istediğin takıma karşı tek maç oynayabilirsin.</div>
-<a class="cta" href="/">▶ Bu kadroyla oyna</a>
+<a class="cta" href="/?takim=${encodeURIComponent(t.season+"|"+t.team)}">▶ Bu kadroyla oyna</a>
 ${tables}
 <h2>${t.season} Süper Lig'in diğer takımları</h2>
 <div class="grid">${others.map(o => `<a href="${pageName(o.season, o.team)}">${esc(o.team)}</a>`).join("")}</div>

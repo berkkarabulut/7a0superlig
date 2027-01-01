@@ -33,3 +33,6 @@ function bracketHTML(){
 function ourMatchesHTML(){
   return `<table>${S.T.res.map((r,i)=>`<tr><td class="mut" style="white-space:nowrap">${STAGES[i]}</td><td>${r.team?kit(r.team):""}${esc(r.opp)}</td><td class="${r.res}" style="white-space:nowrap"><b>${r.g1}-${r.g2}</b>${r.et&&!r.pen?` <small>(uz.)</small>`:""}${r.pen?` <small>(uz., pen. ${r.pen[0]}-${r.pen[1]})</small>`:""}</td></tr>`).join("")}</table>`;
 }
+
+// maç ekranındaki dar ağaçta oynanan tur görünür kalsın (yana kaydırmak gerekmesin)
+function agacKaydir(k){ try { const br=document.querySelector("#brk .bracket"), c=br && br.children[Math.max(0,k)]; if (c) br.scrollLeft = c.offsetLeft - br.offsetLeft; } catch(e){} }

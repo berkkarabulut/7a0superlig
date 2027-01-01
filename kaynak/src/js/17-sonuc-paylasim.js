@@ -33,7 +33,7 @@ function finish(){
   $("play").innerHTML = `${pathHTML()}
     <div class="card result am-result sn-kart ${big?"am-big":""} ${seven?"am-gold-win":""}">
       ${confetti}
-      ${big?`<div class="am-trophy sn-kupa am-pop" aria-hidden="true">🏆</div>`:""}
+      ${champ?`<div class="m3-kupa" id="kupa3" aria-hidden="true" hidden></div>`:""}${big?`<div id="kupaE" class="am-trophy sn-kupa am-pop" aria-hidden="true">🏆</div>`:""}
       ${champ
         ? `<div class="rec am-pop ${seven?"gold":"W"}">${recStr()}</div>
       <div class="sn-baslik am-rise W">${esc(title)}</div>
@@ -112,6 +112,7 @@ async function sonucAdVer(){
   adUygula(n, s);
   const box=$("snad"); if (box){ box.classList.add("ok"); box.innerHTML = `<b>✓ ${esc(I3("Takım adın kaydedildi:","Team name saved:","Nombre guardado:"))}</b> <span>${esc(myName())}</span>`; }
   const t=$("am-p-tablo"); if (t && S.T) t.innerHTML = tabloHTML(S.T);
+  if (champ && typeof M3!=="undefined" && M3.kupa) M3.kupa($("kupa3")).then(ok => { if (ok && $("kupaE")) $("kupaE").style.display = "none"; });
 }
 // 7 kutucuk: hedefe (7 galibiyet) ne kadar yaklaştın. Oynanmayan maç boş kalır.
 function progHTML(T){

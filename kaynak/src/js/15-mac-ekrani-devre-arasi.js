@@ -118,7 +118,7 @@ async function runMatchInner(rid){
   M._shown = 0; M._sc = [0,0];
   $("play").innerHTML = `
     ${pathHTML()}
-    <div class="m3" id="m3d" hidden></div><div class="m3-ac" id="m3ac" ${M3_ACIK()?"hidden":""}><button type="button" class="chip" onclick="store.set('mac3d',true);this.parentElement.innerHTML=esc(I3('Sonraki maç 3D oynanacak.','The next match will be in 3D.','El próximo partido será en 3D.'))">${esc(I3("3D maçı aç","Turn 3D match on","Activar partido 3D"))}</button></div>
+    <div class="m3" id="m3d" hidden></div><div class="m3-kum" id="m3kum" hidden></div><div class="m3-ac" id="m3ac" ${M3_ACIK()||!SPEEDS[S.speed]?"hidden":""}><button type="button" class="chip" onclick="M3.ac('ozet')">${esc(I3("3D izle","Watch in 3D","Ver en 3D"))}</button><button type="button" class="chip" onclick="M3.ac('tam')">${esc(I3("90 dakika izle","Watch 90 minutes","Ver 90 minutos"))}</button></div>
     <div class="grid mgrid" id="mgrid">
       <div class="minisc" id="minisc" aria-hidden="true"><div class="ms-row"><span class="ms-t">${esc(myName())}</span><span class="ms-s" id="ms-s">0-0</span><span class="ms-c" id="ms-c">0'</span><span class="ms-t">${esc(o.t.team)}</span></div>${atkHTML(o,"ms-atk-a")}<ul class="events ms-ev" id="ms-ev"></ul></div>
       <div>
@@ -143,8 +143,8 @@ async function runMatchInner(rid){
     </div>`;
   miniScore(); atkInit(M, pw, opw);
   agacKaydir(i-3);
-  let ms = SPEEDS[S.speed]; let a=0,b=0, ei=0;
-  if (ms && await M3.start($("m3d"), M, T, o)){ if (S.runId!==rid) throw "iptal"; ms *= 1.3; M3.bar(M._atk); try { $("m3d").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){} }
+  const baz = SPEEDS[S.speed], msAyar = () => { ms = baz*(!M3.on ? 1 : M3.tam ? 1.3 : 1.05); }; let ms = baz; let a=0,b=0, ei=0; M3.bagla(M,T,o); M3.degis = () => { if (S.runId===rid) msAyar(); };
+  if (ms && await M3.start($("m3d"), M, T, o)){ if (S.runId!==rid) throw "iptal"; msAyar(); M3.bar(M._atk); try { $("m3d").scrollIntoView({block:"start",behavior:"smooth"}); } catch(e){} }
   if (S.runId!==rid) throw "iptal";
   const m3b = async f => { const r = await f(); if (S.runId!==rid) throw "iptal"; return r; };
   const ICON={goal:"⚽",save:"🧤",post:"🥅",wide:"↗️",penS:"🧤",penM:"❌",yellow:"🟨",red:"🟥",inj:"🚑",flow:"·",sub:""};
@@ -160,12 +160,12 @@ async function runMatchInner(rid){
       if (e.type!=="flow"){ const op=$("mpitch"); if(op && ms) op.innerHTML=matchPitchHTML(M,T,o); }
       if (e.type==="red"||e.type==="inj"){ const rr=redsTxt(); $("rc").innerHTML = (rr[0]?`🟥 Senin takım ${11-rr[0]} kişi `:"")+(rr[1]?`${rr[0]?" · ":""}🟥 Rakip ${11-rr[1]} kişi`:""); }
       if (u3) await m3b(()=>M3.after(e));
-      else if (ms){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
+      else if (ms && !(M3.tam && e.type==="flow")){ if (e.type==="goal") await nap(ms*12); else if (e.type!=="flow") await nap(ms*3); }
     }
     if (ms) atkStep(M, ei, m);
     if (ms){
       if (m===105){ $("clk").textContent="Uzatma devresi"; await nap(ms*14); }
-      await nap(ms); } } };
+      if (M3.tam) await m3b(()=>M3.dakika()); else await nap(ms); } } };
   // yarı oynatma: ANINDA'da eskisi gibi toplu; diğer hızlarda dakika dakika (aynı zar dizisi) ve karar anı kontrolü (15b-karar-ani.js)
   let kararN = 0, curStyle = T.style;
   const playHalf = async (m0, m1, half) => {

@@ -9,8 +9,9 @@ const short = n => { const p=n.split(" "); return p.length>1 ? p[0][0]+". "+p.sl
 const price = r => Math.max(1, Math.round(((r-75)**2)/25));
 const todayKey = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const store = {
-  get(k,def){ try{ const v=localStorage.getItem("sl70:"+k); return v?JSON.parse(v):def; }catch(e){ return def; } },
-  set(k,v){ try{ localStorage.setItem("sl70:"+k, JSON.stringify(v)); }catch(e){} }
+  get(k,def){ try{ const v=localStorage.getItem("sl70:"+k); return v?JSON.parse(v):k in store.m?store.m[k]:def; }catch(e){ return k in store.m?store.m[k]:def; } },
+  set(k,v){ try{ localStorage.setItem("sl70:"+k, JSON.stringify(v)); delete store.m[k]; }catch(e){ store.m[k]=v; } },
+  m:{} // kayıt kapalıysa (gizli sekme, dolu depo) ayarlar oturum boyunca burada durur
 };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const $ = id => document.getElementById(id);

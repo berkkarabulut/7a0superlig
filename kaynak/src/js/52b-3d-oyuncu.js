@@ -148,7 +148,7 @@ const M3_OYUNCU = (T, scene, cv) => {
     const G = new T.Group(), b = k.tip.boy/182; G.scale.set(b,b,b); G.add(m); scene.add(G);
     return {G, m, b:bones, dec, boy:b, tip:k.tip, cq:yeniQ(), sq:yeniQ(), tq:yeniQ(), ry:.93, sy:.93, ky:.93, key:"", bt:1};
   }
-  function kill(p){ scene.remove(p.G); p.m.geometry.dispose(); for (const d of p.dec){ d.material.map.dispose(); d.material.dispose(); d.geometry.dispose(); } p.m.skeleton.dispose(); }
+  function kill(p){ scene.remove(p.G); p.G.traverse(m=>{ if (m.isMesh && m!==p.m && !p.dec.includes(m)){ m.geometry.dispose(); m.material.dispose(); } }); p.m.geometry.dispose(); for (const d of p.dec){ d.material.map.dispose(); d.material.dispose(); d.geometry.dispose(); } p.m.skeleton.dispose(); }
 
   // ---- kayıtlı hareketler ----
   const H = {}; { const un = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };

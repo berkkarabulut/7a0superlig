@@ -243,7 +243,7 @@ const M3_OYUNCU = (T, scene, cv) => {
       // basan nokta: önce topuk, sonra burun
       const ty = vT.y, hy = vB.y, es = .034*s, nk = hy<ty-.02 && hy<es ? 2 : ty<es ? 1 : hy<es ? 2 : 0, N = nk===2 ? vB : vT, hT = f.tx==null ? 0 : Math.hypot(vT.x-f.tx,vT.z-f.tz)/dt, hB = f.bx==null ? 0 : Math.hypot(vB.x-f.bx,vB.z-f.bz)/dt, hz = nk===2 ? hB : hT, sal = hz > (f.b?1.05:.6)*(p.sp||0)+(f.b?.5:.3); f.tx = vT.x; f.tz = vT.z; f.bx = vB.x; f.bz = vB.z; // sal: ayak havada öne gidiyor
       if (nk && !sal){ if (!f.b){ f.b = [N.x+f.dx,N.z+f.dz]; f.n = nk; } else if (f.n!==nk){ f.b = [N.x+f.dx,N.z+f.dz]; f.n = nk; }
-        let dx = f.b[0]-N.x, dz = f.b[1]-N.z; const d = Math.hypot(dx,dz), mx = .2*s; if (d>mx){ const g = mx/d; f.b[0] = N.x+dx*g; f.b[1] = N.z+dz*g; dx *= g; dz *= g; if (d>.5) f.b = null; } f.dx = dx; f.dz = dz; }
+        let dx = f.b[0]-N.x, dz = f.b[1]-N.z; const d = Math.hypot(dx,dz), mx = (.2+Math.min(.14,(p.sp||0)*.02))*s; if (d>mx){ const g = mx/d; f.b[0] = N.x+dx*g; f.b[1] = N.z+dz*g; dx *= g; dz *= g; if (d>.5) f.b = null; } f.dx = dx; f.dz = dz; }
       else { f.b = null; const g = Math.exp(-dt*13); f.dx *= g; f.dz *= g; }
       if (Math.abs(f.dx)+Math.abs(f.dz)<.002) continue;
       // iki kemikli çözüm

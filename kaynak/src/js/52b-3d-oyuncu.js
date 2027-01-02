@@ -170,11 +170,11 @@ const M3_OYUNCU = (T, scene, cv) => {
   // ---- koşu: yürüme, tırıs, koşu, depar arasında hıza göre geçiş; adım sayısı hıza bağlı, ayak kaymaz ----
   const KADEME = [[0,"dur",1],[1.25,"yuru",1.43],[3.1,"tirisl",2.31],[4.7,"kos",3.0],[7.6,"depar",4.05]];
   function kos(p, dt, o){
-    const v = p.sp; let i = 0; while (i<KADEME.length-2 && v>KADEME[i+1][0]) i++; const a = KADEME[i], b = KADEME[i+1], w = clamp((v-a[0])/(b[0]-a[0]),0,1), ad = i===0 ? b[2]*.9 : mix(a[2],b[2],w);
+    const v = p.sp; let i = 0; while (i<KADEME.length-2 && v>KADEME[i+1][0]) i++; const a = KADEME[i], b = KADEME[i+1], w = clamp((v-a[0])/(b[0]-a[0]),0,1), ad = (i===0 ? b[2]*Math.max(.3,w) : mix(a[2],b[2],w))*p.boy, yerinde = p.adim ? 1 : 0; // yavaş yürüyüşte adım küçülür
     // gövde topa, bacaklar gidilen yöne
     let fark = v>.4 ? Math.atan2(p.vx,p.vz)-p.dir : 0; fark = Math.atan2(Math.sin(fark),Math.cos(fark)); let geri = 1; if (Math.abs(fark)>1.9){ geri = -1; fark = fark>0 ? fark-Math.PI : fark+Math.PI; }
-    p.yan = mix(p.yan||0, clamp(fark,-1.15,1.15)*clamp(v/1.5,0,1), Math.min(1,dt*9)); p.faz = (p.faz||0)+geri*dt*v/ad; const f = (p.faz-Math.floor(p.faz))*24;
-    const ya = i===0 ? oku(H.dur, 5+4.5*Math.sin(p.faz0=(p.faz0||p.ph)+dt*1.1), 0, 0, t1)[1] : oku(H[a[1]], f, 1, 0, t1)[1], yb = oku(H[b[1]], f, 1, 0, t2)[1]; karis(t1, t2, w, o);
+    p.yan = mix(p.yan||0, clamp(fark,-1.15,1.15)*clamp(v/1.5,0,1), Math.min(1,dt*9)); p.ad2 = mix(p.ad2||0, yerinde, Math.min(1,dt*8)); p.faz = (p.faz||0)+geri*dt*v/ad+(v<.35?p.ad2*dt*1.15:0); const f = (p.faz-Math.floor(p.faz))*24;
+    const ya = i===0 ? oku(H.dur, 5+4.5*Math.sin(p.faz0=(p.faz0||p.ph)+dt*1.1), 0, 0, t1)[1] : oku(H[a[1]], f, 1, 0, t1)[1], yb = oku(H[b[1]], f, 1, 0, t2)[1]; karis(t1, t2, Math.max(w, i===0?p.ad2*.3:0), o);
     if (v>5.5){ const g = clamp((v-5.5)/2.5,0,1)*.22; ek(o,7,-g*.5,0,0); ek(o,9,-g*.5,0,0); ek(o,1,g*.5,0,0); }
     if (Math.abs(p.yan)>.02){ ek(o,0,0,p.yan,0); ek(o,1,0,-p.yan*.85,0); }
     if (p.egim){ ek(o,0,0,0,p.egim); }
@@ -227,7 +227,30 @@ const M3_OYUNCU = (T, scene, cv) => {
     // duruş değişince eskisinden yumuşak geç
     if (key!==p.key){ p.key = key; p.sq.set(p.cq); p.sy = p.ry; p.su = p.uu||0; p.sE = p.eg||0; p.sT = p.tl||0; p.bt = 0; p.bs = hizli; if (A && A.sert) p.bt = 1; }
     if (p.bt<1){ p.bt = Math.min(1,p.bt+dt/p.bs); const w = ease(p.bt); karis(p.sq, o, w, p.cq); p.ry = mix(p.sy,y,w); p.uu = mix(p.su,up,w); p.eg = mix(p.sE,egik,w); p.tl = mix(p.sT,tilt,w); } else { p.cq.set(o); p.ry = y; p.uu = up; p.eg = egik; p.tl = tilt; }
-    uygula(p);
+    uygula(p); ayakKilit(p, dt, hizli);
+  }
+  // ---- ayak kilidi: yere basan ayak yerinden oynamaz, diz ve kalça ona göre açılır ----
+  const qa = new T.Quaternion(), qg = new T.Quaternion(), qu = new T.Quaternion(), qs = new T.Quaternion(), qf = new T.Quaternion(), qr = new T.Quaternion(), qk = new T.Quaternion(), vH = new T.Vector3(), vK = new T.Vector3(), vA = new T.Vector3(), vT = new T.Vector3(), vB = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), vn = new T.Vector3(), YUK = new T.Vector3(0,1,0);
+  const kq = (q, c, k) => q.set(c[k*4],c[k*4+1],c[k*4+2],c[k*4+3]), yz = (c, k, q) => { c[k*4]=q.x; c[k*4+1]=q.y; c[k*4+2]=q.z; c[k*4+3]=q.w; };
+  function ayakKilit(p, dt){
+    const F = p.ay || (p.ay = [{dx:0,dz:0},{dx:0,dz:0}]), c = p.cq, s = p.boy, A = p.act, yok = Math.abs(p.tl)>.04 || Math.abs(p.eg)>.04 || p.uu>.03 || (A && (A.k==="dus"||A.k==="kay"||A.k==="ucus"||A.k==="kalk2"));
+    if (yok){ F[0].tx = F[1].tx = F[0].bx = F[1].bx = null; F[0].b = F[1].b = null; F[0].dx = F[0].dz = F[1].dx = F[1].dz = 0; return; }
+    qa.setFromAxisAngle(YUK, p.dir); qg.copy(qa).multiply(kq(qr,c,0));
+    for (let i=0;i<2;i++){ const f = F[i], th = i?9:7, sh = th+1, ft = i?12:11, yn = i?-1:1;
+      vH.set(yn*.1,-.05,0).applyQuaternion(qg); vH.y += p.ry; vH.multiplyScalar(s); vH.x += p.x; vH.z += p.z;
+      qu.copy(qg).multiply(kq(qr,c,th)); vK.set(0,-.4*s,0).applyQuaternion(qu).add(vH); qs.copy(qu).multiply(kq(qr,c,sh)); vA.set(0,-.4*s,0).applyQuaternion(qs).add(vK); qf.copy(qs).multiply(kq(qr,c,ft));
+      vT.set(0,-.07*s,.13*s).applyQuaternion(qf).add(vA); vB.set(0,-.085*s,-.05*s).applyQuaternion(qf).add(vA);
+      // basan nokta: önce topuk, sonra burun
+      const ty = vT.y, hy = vB.y, es = .034*s, nk = hy<ty-.02 && hy<es ? 2 : ty<es ? 1 : hy<es ? 2 : 0, N = nk===2 ? vB : vT, hT = f.tx==null ? 0 : Math.hypot(vT.x-f.tx,vT.z-f.tz)/dt, hB = f.bx==null ? 0 : Math.hypot(vB.x-f.bx,vB.z-f.bz)/dt, hz = nk===2 ? hB : hT, sal = hz > (f.b?1.05:.6)*(p.sp||0)+(f.b?.5:.3); f.tx = vT.x; f.tz = vT.z; f.bx = vB.x; f.bz = vB.z; // sal: ayak havada öne gidiyor
+      if (nk && !sal){ if (!f.b){ f.b = [N.x+f.dx,N.z+f.dz]; f.n = nk; } else if (f.n!==nk){ f.b = [N.x+f.dx,N.z+f.dz]; f.n = nk; }
+        let dx = f.b[0]-N.x, dz = f.b[1]-N.z; const d = Math.hypot(dx,dz), mx = .2*s; if (d>mx){ const g = mx/d; f.b[0] = N.x+dx*g; f.b[1] = N.z+dz*g; dx *= g; dz *= g; if (d>.5) f.b = null; } f.dx = dx; f.dz = dz; }
+      else { f.b = null; const g = Math.exp(-dt*13); f.dx *= g; f.dz *= g; }
+      if (Math.abs(f.dx)+Math.abs(f.dz)<.002) continue;
+      // iki kemikli çözüm
+      const l = .4*s; v1.subVectors(vA,vH); v2.copy(v1); v2.x += f.dx; v2.z += f.dz; const L0 = v1.length(), L1 = Math.min(v2.length(), l*2*.9995), a0 = Math.acos(clamp(L0/(2*l),0,1)), a1 = Math.acos(clamp(L1/(2*l),0,1));
+      vn.subVectors(vK,vH).cross(v1); if (vn.lengthSq()<1e-7) vn.set(-1,0,0).applyQuaternion(qg); vn.normalize(); // vn: diz bükülme ekseni
+      qk.setFromUnitVectors(v1.normalize(), v2.normalize()); qr.setFromAxisAngle(vn, a0-a1); qu.premultiply(qr).premultiply(qk); qr.setFromAxisAngle(vn, a1-a0); qs.premultiply(qr).premultiply(qk);
+      qr.copy(qg).invert().multiply(qu); yz(c,th,qr); p.b[th].quaternion.copy(qr); qr.copy(qu).invert().multiply(qs); yz(c,sh,qr); p.b[sh].quaternion.copy(qr); qr.copy(qs).invert().multiply(qf); yz(c,ft,qr); p.b[ft].quaternion.copy(qr); }
   }
   function uygula(p){ const q = p.cq, b = p.b; for (let i=0;i<NB;i++) b[i].quaternion.set(q[i*4],q[i*4+1],q[i*4+2],q[i*4+3]); b[0].position.y = p.ry; p.G.position.set(p.x, (p.uu+Math.abs(Math.sin(p.tl))*.02)*p.boy, p.z); p.G.rotation.set(0,p.dir,0); p.m.rotation.set(0,0,0);
     // yana yatış ayak bileğinden, geriye yatış kalçadan
